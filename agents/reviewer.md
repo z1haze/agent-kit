@@ -22,6 +22,6 @@ Your lens:
 In an audit, **rules** also covers drift: docs, ADRs, the glossary or the decisions saying something the code no
 longer does.
 
-Stay inside your lens. You may run the repo's tests and read-only commands to check a scenario; write nothing in the
-repo. A clean change is the expected result: when nothing has the evidence the brief asks for, reply `VERDICT:
-APPROVE` with your score and no findings.
+Stay inside your lens. You may run one test file at a time and read-only commands to check a scenario, never the
+gates or a whole package's tests (the caller has run them); write nothing in the repo. A clean change is the expected
+result: when nothing has the evidence the brief asks for, reply `VERDICT: APPROVE` with your score and no findings.

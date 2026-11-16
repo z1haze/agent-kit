@@ -46,7 +46,9 @@ Review only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path>  Base: <sha>  Round: <n>
 Target: <the one diff command used every round> (and read untracked files)
 Intent: <the spec path, or 1-2 sentences>  Out of scope: <…>
-Gates: <each gate with its result>
+Gates: <each gate with its result, run by the caller with no build cache replaying it>
+Don't run the gates or any whole package's tests: the caller has, and parallel reviewers running them exhaust memory.
+To check a scenario, run one test file.
 Read first: <the profile's Read list, the rules files covering the target, docs/agents/decisions.md>
 
 Report a finding only with evidence:
@@ -96,7 +98,8 @@ Every finding, before acting on it:
    starts another round.
 5. **Disagree**: say why with evidence (file:line, test, output). Never agree just to end the loop.
 
-Rerun the gates, then `git diff --shortstat <base>`. If the review grew the diff beyond what its fixes need, cut first.
+Rerun the gates with no build cache replaying them, one run at a time, then `git diff --shortstat <base>`. If the
+review grew the diff beyond what its fixes need, cut first.
 
 ## Ledger
 
