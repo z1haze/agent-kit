@@ -63,7 +63,7 @@ Anything settled in decisions.md stays settled. Style is not a finding unless a 
 Severity:
 - blocker: an intended case (a spec story or test plan row) is wrong.
 - should: a bug a real caller or actor hits on a path that exists today; a broken rule; a doc that says otherwise;
-  an untestable intended behaviour.
+  an untestable intended behaviour; in an audit, any confirmed consistency, duplication, drift or dead-code finding.
 - nit: everything else.
 
 Reply:
@@ -86,8 +86,8 @@ on a changed line, or as an omission a changed line causes.
 
 Every finding, before acting on it:
 
-1. **Re-rate it yourself.** Another path, a rare case or a small cost is a nit, whatever label it came with. A finding
-   without the evidence the brief asks for is rejected.
+1. **Re-rate it yourself.** Another path, a rare case or a small cost is a nit, whatever label it came with, except an
+   audit's own targets, which stay should. A finding without the evidence the brief asks for is rejected.
 2. **Behaviour**: write the test it names and run it. Red: confirmed. Green: rejected, with the output. **Rule, doc**:
    check the quotes. They match: confirmed. **Untestable**: confirmed when the spec line is real and no seam reaches
    it; the fix is the design change that makes it testable, or dropping the line with the user.
