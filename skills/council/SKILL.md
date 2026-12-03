@@ -1,11 +1,12 @@
 ---
 name: council
-description: Run a review brief past several models at once, as configured in the user's council.md. Invoked by the review contract's Council mode, or when the user says "council".
+description: Run a review brief, or a question, past several models at once, as configured in the user's council.md. Invoked by the review contract's Council mode, or when the user says "council".
 ---
 
 # Council
 
-A council runs one review brief past several reviewers (**seats**) and returns each reply. It belongs to the kit, but
+A council runs one request past several reviewers (**seats**) and returns each reply. The request is a review brief
+from the review contract, or whatever the user said "council" about (see **Asked directly**). It belongs to the kit, but
 its seats are personal: which models, where they run, and what they may cost come from the user's **config**, not
 from here. Every step below says what to do when something it needs is missing; none of them is a reason to stop
 except where it says to reply `council unavailable`.
@@ -16,9 +17,9 @@ The config is the first of these that exists: `$CLAUDE_CONFIG_DIR/council.md`, `
 `${CLAUDE_PLUGIN_ROOT}/templates/council.md`.
 
 - **No config**: reply `council unavailable: no council.md` and stop. The review contract then runs its fallback.
-- Read `members`, `fallback` and the optional `budget_usd` from it. The **spend limit** for this review is the lower
-  of the caller's **Paid seats** cap (from the repo's profile) and `budget_usd`; with no cap from the caller, it is 0
-  and no `via: api` seat can run.
+- Read `members`, `fallback` and the optional `budget_usd` from it. The **spend limit** for this run is the lower
+  of the **Paid seats** cap (the caller's, from the repo's profile, or one the user states for this run) and
+  `budget_usd`; with no cap, it is 0 and no `via: api` seat can run.
 - Never put a different model, instance or effort in a seat than the one the config names.
 
 ## Seat check
@@ -48,11 +49,16 @@ switch to fallback from that round and say so.
 
 ## Run the seats
 
-All seats of a round run in parallel. Don't edit the reviewed files while a review runs. A fallback seat gets the
-brief plus `Lens: <its lens>`; a member seat gets the brief word for word.
+All seats of a round run in parallel. A fallback seat gets the brief plus `Lens: <its lens>`; a member seat gets the
+brief word for word.
+
+Hand each reply to the caller the moment it arrives, so its findings get checked against the code while the other
+seats run. A `t3` or local seat reads the live checkout: leave the reviewed files unedited until every one of
+them has replied. An `api` seat got a copy and holds nothing up.
 
 - **`via: t3`**: `delegate_task` on the seat's instance and model, at its effort (`role: "review"`, `mode: "async"`,
-  a new `clientRequestId` each round). Save each `taskId`; wait for the notices, don't poll.
+  a new `clientRequestId` each round). Save each `taskId`; each finished seat sends a notice, so there is nothing to
+  poll.
 - **Local subagent** (a `t3` seat outside T3): spawn an `agent-kit:reviewer` with the seat's model and the brief.
 - **`via: api`**: write the brief to a temp file and run, as a background shell command,
   `python3 -I ${CLAUDE_SKILL_DIR}/oneshot.py review --model <model> --effort <effort> --repo <repo> --base <base>
@@ -74,8 +80,18 @@ it ran with (`effort not exposed` when the route doesn't say). The caller verifi
 round under its own rules. Seats keep no history: each round starts each seat fresh with the
 caller's new brief.
 
-When the user said "council" directly, with no brief: run `${CLAUDE_PLUGIN_ROOT}/reference/review-contract.md` with
-this council as its reviewers.
+## Asked directly
+
+When the user said "council" themselves, there is no brief yet:
+
+- **About a change** (a diff, a branch, a PR, or the work just done): run
+  `${CLAUDE_PLUGIN_ROOT}/reference/review-contract.md` with this council as its reviewers.
+- **About anything else** (a plan, a design, a decision, a question): one round, with no verdicts, scores or ledger.
+  Write the request once, in the user's words, with the context a seat needs to answer it and the line `Advise only.
+  Do not edit, commit, push, comment on PRs, or start subagents.` Each seat gets it word for word: a `t3` or local
+  seat also gets the files to read; an `api` seat gets them as `--include`, with no `--base`. Reply to the user with
+  what the seats agree on, where they disagree with each side's reason, and the next step you recommend. Check any
+  claim a seat makes about the code against the code before repeating it.
 
 ## Report
 

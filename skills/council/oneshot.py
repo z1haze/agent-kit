@@ -4,10 +4,11 @@
   oneshot.py check
       Prints the key's remaining limit and the account's remaining credit as JSON. Exit 2 when no key is stored.
 
-  oneshot.py review --model M --effort E --repo DIR --base SHA --brief FILE [--paths SPEC ...] [--include PATH ...]
+  oneshot.py review --model M --effort E --repo DIR --brief FILE [--base SHA] [--paths SPEC ...] [--include PATH ...]
                     [--max-usd X] [--max-output N]
       Sends the brief, `git diff <base>`, every changed or untracked file in full, and each --include file (the brief's
-      Read-first docs) as one prompt. Prints {"reply", "cost_usd", "estimate_usd", "finish_reason", ...} as JSON.
+      Read-first docs) as one prompt. Without --base (a question, not a change) it sends only the brief and the
+      --include files. Prints {"reply", "cost_usd", "estimate_usd", "finish_reason", ...} as JSON.
       Exit 3 when the estimate exceeds --max-usd (nothing is sent), 4 when OpenRouter refuses or fails.
 
 The key comes from OPENROUTER_API_KEY, or the macOS keychain (service "openrouter").
@@ -26,9 +27,9 @@ TOTAL_CAP = 600_000  # characters for the whole prompt
 CHARS_PER_TOKEN = 3.5  # conservative, so estimates run high
 
 NOTE = """You are reviewing in one pass, with no tools: you can't open files or run commands. Everything you may use is
-below: the brief, the diff, the full text of every changed file, and the docs the brief asks you to read. Where the
-brief asks for evidence from a test or command you ran, cite the lines below instead, and name the test that would go
-red. Reply in the brief's format and nothing else."""
+below: the brief and, where they apply, the diff, the full text of every changed file, and the docs the brief asks
+you to read. Where the brief asks for evidence from a test or command you ran, cite the lines below instead, and name
+the test that would go red. Reply in the brief's format and nothing else."""
 
 
 def key():
@@ -65,11 +66,14 @@ def read(path):
 def build_prompt(a):
     with open(a.brief, encoding="utf-8") as f:
         brief = f.read()
-    spec = ["--", *a.paths] if a.paths else []
-    diff = git(a.repo, "diff", a.base, *spec)
-    changed = git(a.repo, "diff", "--name-only", a.base, *spec).split()
-    untracked = git(a.repo, "ls-files", "--others", "--exclude-standard", *spec).split()
-    parts = [NOTE, "# Brief\n\n" + brief, "# Diff\n\n```diff\n" + diff + "\n```"]
+    parts = [NOTE, "# Brief\n\n" + brief]
+    changed = untracked = []
+    if a.base:
+        spec = ["--", *a.paths] if a.paths else []
+        diff = git(a.repo, "diff", a.base, *spec)
+        changed = git(a.repo, "diff", "--name-only", a.base, *spec).split()
+        untracked = git(a.repo, "ls-files", "--others", "--exclude-standard", *spec).split()
+        parts.append("# Diff\n\n```diff\n" + diff + "\n```")
     skipped = []
     for title, paths in (("Changed and untracked files", changed + untracked), ("Read-first docs", a.include or [])):
         section = []
@@ -145,7 +149,7 @@ def main():
     r.add_argument("--model", required=True)
     r.add_argument("--effort", default="high")
     r.add_argument("--repo", required=True)
-    r.add_argument("--base", required=True)
+    r.add_argument("--base", help="omit for a question with no change to review")
     r.add_argument("--brief", required=True)
     r.add_argument("--paths", nargs="*", help="limit the diff and files to these pathspecs (an audit area)")
     r.add_argument("--include", nargs="*")

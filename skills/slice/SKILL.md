@@ -86,7 +86,8 @@ Name the slice's kind in one line: **feature**, **bug**, or **no-code** (docs, c
 
 1. **Read** the spec, every doc in the profile's Read list, the ADRs the spec touches, and the rules.
 2. **TDD**: call the Skill tool with `mattpocock-skills:tdd`, one test per test plan row, in the file the row names.
-   Write no test, guard or handler without a row. A real scenario found while building gets a row first, with its
+   The rows' **Test lives in** column holds tdd's pre-agreed seams, confirmed with the user in Shape, so tdd's seam
+   question is already answered. Write no test, guard or handler without a row. A real scenario found while building gets a row first, with its
    source, and is guarded only when the criteria say so. Done when every row's test passes and the tree is green.
 3. **Smoke**: run each of the profile's Smoke runs whose condition the slice meets, first adding or extending a scenario
    that covers the change where the profile says to. Done when every one passes.
@@ -105,10 +106,15 @@ Name the slice's kind in one line: **feature**, **bug**, or **no-code** (docs, c
    - every line added to the rules, the criteria or the decisions;
    - the proposed commit message, in the profile's Commits style.
 
-   Then ship. If a `full-send` skill is available and the user asked for full send, hand it the branch: it files, waits
-   on and merges the PR. Otherwise ask permission, and on yes: squash the `wip:` commits into one (`git reset --soft
-   <base>`, then commit), `git checkout <base>`, `git merge --ff-only slice/<slug>`, then close the spec as the
-   profile's Tracker says. A change to the kit itself (its skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for the kit's repo.
+   Then ship, one of two ways:
+   - **Through a PR**, when the user asked for full send or full stop and that skill is available: squash the `wip:`
+     commits into one (`git reset --soft <base>`, then commit) and hand it the branch. Tell it this review stands in
+     for its own feedback step, and that the review contract's `## Review` block goes in the PR description. Close
+     the spec as the profile's Tracker says once the PR is merged.
+   - **Locally** otherwise: ask permission, and on yes squash the `wip:` commits the same way, `git checkout <base>`,
+     `git merge --ff-only slice/<slug>`, then close the spec as the profile's Tracker says.
+
+   A change to the kit itself (its skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for the kit's repo.
 
 When the user overrules a recommendation for a reason that would apply again, propose that reason as a rule: in a
 pack's standards when it holds for every repo using the pack, otherwise as the next **R*n*.** in the `CLAUDE.md` or

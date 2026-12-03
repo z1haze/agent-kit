@@ -28,4 +28,5 @@ and where detail that doesn't fit an item goes. The **criteria** are `${CLAUDE_P
 4. **Write** each item in the backlog's existing format, in glossary terms. Detail that doesn't fit (examples, edge
    cases, open options) goes where the profile's Backlog section says. Show the items and any detail; on approval,
    write them.
-5. Tell the user the item is ready for `/slice` from the base branch. Leave committing to the user.
+5. **Commit**, when the backlog is a file in the repo: commit the change on the base branch in the profile's commit
+   style, so `/slice` starts from a clean tree. Then tell the user the item is ready for `/slice`.

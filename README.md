@@ -42,4 +42,6 @@ Only the profile is required. Without `council.md`, every review uses the kit's 
 Every review, in `/agent-kit:slice` and `/agent-kit:audit`, runs under `reference/review-contract.md`: one brief,
 findings only with evidence (a source and a test that would fail), blocker/should/nit severities, a ledger across
 rounds, and a stop rule the repo's profile tunes. Council, when you've configured it, runs that brief past the seats
-in your `council.md`, which can be T3 Code agent threads or one-shot OpenRouter requests.
+in your `council.md`, which can be T3 Code agent threads or one-shot OpenRouter requests. Saying "council" yourself
+runs that review on the change at hand, or, for a plan or a question, asks each seat once and reports where they
+agree and disagree.

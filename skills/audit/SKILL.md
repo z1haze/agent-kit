@@ -41,7 +41,9 @@ thing, which is why the default is the scope.
    whatever the contract left stuck: as a table with one row each, an example (state and actions → what the actor
    sees) and the proposed outcome, chosen by the criteria. An outcome is a fix, no change, or **deferred**: a backlog
    item written the way `/idea` writes one, its decisions line reading `deferred to <item>`. Record each outcome in the
-   decisions. Proceed on the rest without asking. Done when every such finding has an agreed outcome.
+   decisions. When the code is right and an ADR is what drifted, replace the ADR as `mattpocock-skills:domain-modeling`'s
+   ADR format says: a new ADR for the decision the code now holds, the old approach under its Considered Options, the
+   old ADR deleted. Proceed on the rest without asking. Done when every such finding has an agreed outcome.
 6. **Prune**: remove each decisions line whose code is gone. Done when every line still names live code.
 7. **Smoke**: run every one of the profile's Smoke runs. A failure is a finding; fix it under the contract. Done when
    every run passes.

@@ -37,6 +37,12 @@ The mode holds for every round of this review, unless council becomes unavailabl
 the fallback and the report says from which round. The report names the mode that ran. A fallback run is
 never reported as a council.
 
+## Before the first round
+
+Reviewers get finished work. Every gate is green, every issue you already know of is fixed, and, when the change
+has a pull request, its open review comments are answered. A fix you already know is made now, before the brief goes
+out; a reviewer's round spent rediscovering it is wasted.
+
 ## Brief
 
 Fill in the `<…>` and send it word for word. Round 2 onward adds the ledger section.
@@ -84,6 +90,11 @@ on a changed line, or as an omission a changed line causes.
 
 ## Verify
 
+Start on each reply the moment it arrives, while the other reviewers still run: re-rate its findings, check their
+quotes against the code and decide each fix. Those steps only read. Hold every edit (a finding's test, a fix) until
+every reviewer has replied, so none reads a tree that changes under it; a council's one-shot
+seats got a copy of the code and hold nothing up.
+
 Every finding, before acting on it:
 
 1. **Re-rate it yourself.** Another path, a rare case or a small cost is a nit, whatever label it came with, except an
@@ -128,6 +139,9 @@ reviewer that ran, in every round, with `no score` when one gave none and `no re
 means the review didn't run as this contract says; say so. Then the findings fixed and rejected, one line each; the
 nits declined, as follow-ups; and the diff size before and after review. When the mode was fallback because the user
 has no council configured, end with: `No council configured; run /agent-kit:setup to add one.`
+
+When the change ships through a pull request, the `## Review` block below also goes in the PR's description: edit the
+description of an open PR, and keep it out of PR comments. With no PR, it goes in the final reply only.
 
 ```markdown
 ## Review
