@@ -15,13 +15,14 @@ itself in a few files under `docs/agents/`.
 ## Install
 
 ```
+/plugin marketplace add mattpocock/skills
 /plugin marketplace add z1haze/agent-kit
 /plugin install agent-kit@agent-kit
 ```
 
 Run these once per machine. A repo that lists the plugin in its `.claude/settings.json` registers the marketplace
 for you, so only the install is needed, but it doesn't install the plugin by itself. Installing agent-kit also
-installs the `mattpocock-skills` plugin it depends on. For a private copy of this repo, your git needs
+installs the `mattpocock-skills` plugin it depends on, from Matt Pocock's own marketplace, which must be added first. For a private copy of this repo, your git needs
 to reach it without a prompt (`gh auth login`, then `gh auth setup-git`).
 
 Then run `/agent-kit:setup` inside the repo.

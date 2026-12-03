@@ -24,7 +24,7 @@ Rules for every step:
    account `claude auth status` reports. Done when both are stated.
 2. **Dependencies**: `/agent-kit:slice` uses the `mattpocock-skills` plugin's `grilling`, `domain-modeling`, `tdd`,
    `diagnosing-bugs` and `codebase-design` skills. When they aren't in this session's skill list, give the user
-   `/plugin install mattpocock-skills@claude-plugins-official`, then `/reload-plugins`. Done when they're listed or the
+   `/plugin marketplace add mattpocock/skills` and `/plugin install mattpocock-skills@mattpocock`, then `/reload-plugins`. Done when they're listed or the
    user has the commands.
 3. **Profile**: the repo's `docs/agents/workflow.md`, in the format of `${CLAUDE_PLUGIN_ROOT}/templates/workflow.md`.
    - **Missing**: offer to draft it. Read the build files (`package.json`, `pom.xml`, `Makefile` or the like), the CI

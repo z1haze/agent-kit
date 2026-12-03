@@ -7,7 +7,7 @@
   "dependencies": [
     {
       "name": "mattpocock-skills",
-      "marketplace": "claude-plugins-official"
+      "marketplace": "mattpocock"
     }
   ]
 }
