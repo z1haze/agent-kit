@@ -19,9 +19,10 @@ apply below. With no profile, tell the user to run `/agent-kit:setup`, which dra
 **Green**, the **rules**, the **criteria**, the **decisions** and the **review contract** are as `/slice` defines them
 (`${CLAUDE_PLUGIN_ROOT}/skills/slice/SKILL.md`).
 
-The **scope** is `git diff <last audit commit>` (the profile's Commits section), or the whole codebase when there is
-none or the argument is `full`. Run `full` only when the user asks: a whole-codebase review keeps finding one more
-thing, which is why the default is the scope.
+The **scope** is `git diff <last audit commit>` (the profile's Commits section). With no audit commit yet, it is the
+last three slices, counted as the profile's Slices since the last audit says. The whole codebase only with the
+argument `full`, and only when the user asks: a whole-codebase review keeps finding one more thing, which is why the
+default is the scope.
 
 ## Steps
 
@@ -30,11 +31,12 @@ thing, which is why the default is the scope.
 2. **Setup**: state the scope and its commit range in one line.
 3. **Areas**: use the areas in `docs/agents/audit-areas.md`, limited to those holding scoped files. When it's missing,
    split the codebase into three to six areas, each small enough for one agent to read whole, and write them there; a
-   new path outside every area joins the closest one in that file.
+   new path outside every area joins the closest one in that file. Docs, ADRs and the glossary belong to the area
+   whose code they describe, never an area of their own: drift only shows with the doc and its code in one review.
 4. **Review**: group the scoped areas into as few reviews as one reviewer can read whole, diff plus the callers it
    touches (roughly 1,500 changed lines per review); merge areas that share files or concepts first, since
    consistency and duplication only show inside one review. A scope under that is a single review. Run the review
-   contract once per group, in parallel, with the target the scope's diff limited to the group's paths, and as the intent the five things this skill looks for (listed above), so it reviews only those.
+   contract once per group, at most three groups at a time (a group starts when another finishes), with the target the scope's diff limited to the group's paths, and as the intent the five things this skill looks for (listed above), so it reviews only those.
    Keep its ledger in the notes. Done when every area's contract stops at agreed or stuck.
 5. **Settle** with the user every confirmed finding an actor would notice, every drift where it's unclear whether the
    code or the doc is right, every one too big for this branch (it needs its own grill, or reshapes a module), and

@@ -20,10 +20,8 @@ Your lens:
   Check each one's evidence in the code and git history yourself, then score or pick exactly as the brief says. Low
   scores are the expected result when the friction is small.
 - **cross-slice** (audits): do two changes solve one kind of thing two ways or name one concept two ways? Is logic,
-  a helper or a test repeated across them? Is code, config, a test or a decisions line no longer reached?
-
-In an audit, **rules** also covers drift: docs, ADRs, the glossary or the decisions saying something the code no
-longer does.
+  a helper or a test repeated across them? Is code, config, a test or a decisions line no longer reached? Does the
+  changed code break a rule, or do docs, ADRs, the glossary or the decisions say something the code no longer does?
 
 Stay inside your lens. You may run one test file at a time and read-only commands to check a scenario, never the
 gates or a whole package's tests (the caller has run them); write nothing in the repo. A clean change is the expected
