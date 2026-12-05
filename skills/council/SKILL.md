@@ -6,7 +6,8 @@ description: Run a review brief, or a question, past several models at once, as 
 # Council
 
 A council runs one request past several reviewers (**seats**) and returns each reply. The request is a review brief
-from the review contract, or whatever the user said "council" about (see **Asked directly**). It belongs to the kit, but
+from the review contract, an advice request from `/architecture` or `/slice` (sent word for word, one round, no
+verdicts or ledger), or whatever the user said "council" about (see **Asked directly**). It belongs to the kit, but
 its seats are personal: which models, where they run, and what they may cost come from the user's **config**, not
 from here. Every step below says what to do when something it needs is missing; none of them is a reason to stop
 except where it says to reply `council unavailable`.
@@ -49,8 +50,8 @@ switch to fallback from that round and say so.
 
 ## Run the seats
 
-All seats of a round run in parallel. A fallback seat gets the brief plus `Lens: <its lens>`; a member seat gets the
-brief word for word.
+All seats of a round run in parallel. A fallback seat gets the brief plus `Lens: <its lens>` (an advice request:
+`Lens: ranking`); a member seat gets the brief word for word.
 
 Hand each reply to the caller the moment it arrives, so its findings get checked against the code while the other
 seats run. A `t3` or local seat reads the live checkout: leave the reviewed files unedited until every one of

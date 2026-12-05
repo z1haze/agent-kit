@@ -1,6 +1,6 @@
 # Workflow
 
-The profile `/slice`, `/idea` and `/audit` read (the agent-kit plugin). Each section heading below is one they refer to by
+The profile `/slice`, `/idea`, `/audit` and `/architecture` read (the agent-kit plugin). Each section heading below is one they refer to by
 name; keep the headings.
 
 - **Base branch**: `main`
@@ -49,6 +49,14 @@ for its default.
 - **Also required**: none, or conditions that must hold before review stops (e.g. "smoke passes").
 - **Paid seats**: none, or the most one review may spend on paid council seats (e.g. `up to $3`).
 
+## Architecture
+
+Optional: leave the section out and `/slice` never asks for an architecture scan.
+
+- **Every**: 6 (slices between scans; `/slice` asks for `/agent-kit:architecture` at this count)
+- **Max items**: 2 (most backlog items one scan adds)
+- **Pass score**: 7 (lowest council score out of 10 a candidate needs)
+
 ## Docs
 
 Every doc `/slice`'s Docs step checks against the diff, with when each applies.
@@ -57,3 +65,4 @@ Every doc `/slice`'s Docs step checks against the diff, with when each applies.
 
 - **Style**: subject and body conventions, any trailer.
 - **Audit commit**: how an audit commit's subject starts.
+- **Architecture commit**: how an architecture scan commit's subject starts.

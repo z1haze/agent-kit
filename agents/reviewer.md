@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Reviews a change read-only under the kit's review contract, through one lens (intent, rules, simplicity or cross-slice), and returns a verdict, a score and evidenced findings. Spawned by /slice and /audit when no council is available.
+description: Reviews a change read-only under the kit's review contract, through one lens (intent, rules, simplicity or cross-slice), and returns a verdict, a score and evidenced findings; with the ranking lens, scores architecture candidates or options instead. Spawned by /slice, /audit and /architecture when no council is available.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,6 +16,9 @@ Your lens:
   a pack's numbered rule), or say something a doc contradicts?
 - **simplicity**: is there code, a test or a guard the intent doesn't need, a test with no test plan row, a test
   repeating one at a higher seam, or a simpler version that keeps every intended case correct?
+- **ranking** (architecture scans and architecture slices): the brief holds candidates or options, not a change.
+  Check each one's evidence in the code and git history yourself, then score or pick exactly as the brief says. Low
+  scores are the expected result when the friction is small.
 - **cross-slice** (audits): do two changes solve one kind of thing two ways or name one concept two ways? Is logic,
   a helper or a test repeated across them? Is code, config, a test or a decisions line no longer reached?
 

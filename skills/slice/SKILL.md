@@ -45,13 +45,22 @@ State the phase, the branch, the spec (if any) and the last ledger line in one l
 1. Read the backlog, `git log --oneline <base>`, `git branch --no-merged <base>` and the open specs.
 2. Count the slices merged since the last audit commit, as the profile's Tracker says. At three or more, tell the user
    to run `/agent-kit:audit` first. Stop.
+   When the profile has an `## Architecture` section, count the same way from the last architecture commit (from the
+   first slice when there is none). At its **Every** or more, tell the user to run `/agent-kit:architecture` first.
+   Stop.
 3. Propose the next slice by the profile's Backlog rule. Offer up to two alternatives, one line each.
 4. Once the user agrees: `git pull` on the base branch, then `git checkout -b slice/<slug>`.
 5. Continue straight into **Shape**.
 
 ## Shape
 
-Name the slice's kind in one line: **feature**, **bug**, or **no-code** (docs, config, tooling only).
+Name the slice's kind in one line: **feature**, **bug**, **architecture** (a backlog item `/agent-kit:architecture`
+marked so), or **no-code** (docs, config, tooling only).
+
+An **architecture** slice changes no behaviour an actor would notice, so council stands in for the user in Grill and
+Test plan, below. The user is asked only what council leaves open: options the seats split on, an ADR the design would
+contradict, a can't-produce row no design change reaches. When the design turns out to change what an actor sees, it
+is a feature: say so, and shape it with the user.
 
 1. **Diagnose**, for a bug whose cause isn't known: call the Skill tool with `mattpocock-skills:diagnosing-bugs`. Done
    when a reproduction confirms the root cause; that reproduction is the test plan's first row.
@@ -63,6 +72,15 @@ Name the slice's kind in one line: **feature**, **bug**, or **no-code** (docs, c
    function names or row labels. Ask only about real scenarios: check one you're unsure of yourself first, and ask with
    the evidence or with what you tried. This overrides domain-modeling's "invent scenarios" and grilling's "ask the
    whole frontier". Done when the user confirms shared understanding.
+
+   For **architecture**: instead of grilling, call the Skill tool with `mattpocock-skills:codebase-design` and design
+   the deepened module's interface twice, as its design-it-twice pattern says, starting from the item's card. Then
+   invoke `agent-kit:council` (on `council unavailable`, two `agent-kit:reviewer` agents with the lens `ranking`) with
+   the request: the item, its card, each interface option, `Advise only. Do not edit, commit, push, comment on PRs, or
+   start subagents.`, and "Pick one option by the criteria at `${CLAUDE_PLUGIN_ROOT}/reference/criteria.md`, and name
+   which tests move to the new interface and which are deleted as covered there. Reply: OPTION: <n> REASON: <one
+   line>." Take the option every seat picks; name new terms in the glossary as `mattpocock-skills:domain-modeling`
+   says. Done when the seats agree, or the user picks between the options they split on.
 3. **Test plan**, except for no-code: write the spec template's Test plan table yourself, from the user stories and
    every probe the slice touches; a probe with nothing real behind it is dropped in one line. For each row, find the
    existing test file and the closest existing test it goes beside, and how a test makes it happen. Show the user only:
@@ -73,6 +91,10 @@ Name the slice's kind in one line: **feature**, **bug**, or **no-code** (docs, c
    - the probes you dropped, one line each.
 
    Done when every row has a test that can produce it, and the user agrees the changes and cuts.
+
+   For **architecture**: the rows are the behaviours the existing tests of the touched modules cover, each now tested
+   at the new interface, as the option council picked says. Tests of the modules the deepening absorbs are moved or
+   deleted, never kept beside their replacement. Show the user only rows no design change reaches.
 4. **Size**: when the agreed work spans more than two audit areas, or splits into parts that each deliver value alone,
    propose a split. This slice keeps the first part; the rest go to the backlog the way `/idea` writes items. Done when
    the user agrees the scope.

@@ -1,0 +1,92 @@
+---
+name: architecture
+description: Scan the code changed since the last scan for deepening opportunities with evidence, rank them by council, and add the top ones to the backlog.
+disable-model-invocation: true
+---
+
+An **architecture scan** finds where the code that recent slices kept changing would be easier to change as a deeper
+module, and turns the best of those into backlog items that `/slice` builds. It runs `mattpocock-skills`'
+`improve-codebase-architecture` method without its interactive ends: candidates are ranked by council instead of picked
+by the user, and they become backlog items instead of a grilling session. **Nothing** is a normal result: most scans
+should end with no item, and a scan that finds nothing with evidence says so and stops.
+
+Read the repo's **profile**, `docs/agents/workflow.md`, first. With no profile, tell the user to run `/agent-kit:setup`
+and stop. Its `## Architecture` section gives **Max items** (default 2) and **Pass score** (default 7); its Commits
+section gives the **Architecture commit**. **Criteria**, **decisions** and the **review contract** are as `/slice`
+defines them (`${CLAUDE_PLUGIN_ROOT}/skills/slice/SKILL.md`).
+
+The **log** is `docs/agents/architecture.md`: a `## Scans` list (date, commit range, result, one line each) and a
+`## Parked` list (each candidate that didn't make the backlog: its files, its score, why, and its evidence). Create it
+with those headings the first time.
+
+The **method** is Matt's skill folder: find it with
+`find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins" -path '*improve-codebase-architecture/SKILL.md'`, newest version.
+Missing: tell the user to install `mattpocock-skills` (`/agent-kit:setup` step 2) and stop.
+
+## Evidence
+
+A candidate is **real** only with evidence of friction in the scope, each item cited by commit, file:line or path:
+
+- **churn**: its files changed in three or more slices in the scope;
+- **spread**: one slice in the scope had to change several of its modules for one concept (`git log --stat`);
+- **untestable**: a spec's test plan row marked can't produce, or a Shape design change, that it would remove;
+- **found**: a review finding, an audit finding deferred as too big, or a decisions line (an unverified risk, a
+  rejection) that points at it.
+
+"It could be deeper" with none of these is imagined: drop it, however good the design looks. A parked candidate comes
+back only with evidence newer than its parking.
+
+## Steps
+
+1. **Scope**: on the base branch with a clean tree. The scope is `<last architecture commit>..HEAD`, or the last 50
+   commits when there is none. State the range and the number of slices in it in one line.
+2. **Explore**: read the method's `SKILL.md`, then call the Skill tool with `mattpocock-skills:codebase-design`. Spawn
+   one subagent with a fresh context to run the method's **1. Explore** in the scope's hot spots, giving it the
+   glossary, the ADRs, the decisions, the log's Parked list and the Evidence section above. It returns each candidate
+   as: files, problem, solution, benefits (locality, leverage, what tests improve), strength (`Strong`, `Worth
+   exploring`, `Speculative`), the evidence, and any ADR it contradicts. Drop each candidate without evidence, and
+   each one the decisions or a parked line already settles. None left: go to step 6 with the result `nothing with
+   evidence`.
+3. **Rank**: invoke `agent-kit:council` with the ranking brief below and the profile's Paid seats cap. On `council
+   unavailable`, spawn two `agent-kit:reviewer` agents in parallel with the brief and the lens `ranking`. Act on each
+   reply as it arrives: check every claim about the code before using it. A candidate's **score** is its lowest seat
+   score; the seats **split** on it when their scores are 3 or more apart. It **passes** at the Pass score or above,
+   with no split and evidence every seat verified. Done when every seat has replied or is `no reply`; with fewer than
+   two replies, nothing passes.
+4. **Report**: write a self-contained HTML report to `${TMPDIR:-/tmp}/architecture-scan-<timestamp>.html`, built as the
+   method's `HTML-REPORT.md` says, open it, and give the absolute path. Passing candidates come first, by score, each
+   card adding its evidence and each seat's score and reason; the rest follow, collapsed, marked parked or split. Its
+   last section is the proposal: the passing candidates up to Max items, or "no change". With nothing passing, skip the
+   report.
+5. **Approve**: show the proposal as a table (rank, candidate in glossary terms, score, seats agree or split, strength)
+   and, under it, each item as `/idea` would write it: the backlog's format, marked `architecture`, placed where the
+   profile's Pick rule puts it, with its card (files, problem, solution, benefits, evidence, seat scores) where the
+   Backlog section says detail goes. Ask for one of: approve, pick some, edit one, or reject one with a reason.
+   A rejection whose reason a later scan would need goes to the decisions; offer an ADR when the reason is a design
+   decision, as `mattpocock-skills:domain-modeling`'s format says. Done when every proposed item is approved or
+   rejected.
+6. **Record**: write the approved items and their detail, every candidate that didn't pass (or was cut by Max items)
+   to Parked, and the scan's line to Scans. Remove each Parked line whose files are gone. Commit on the base branch
+   with the Architecture commit's subject, so `/slice` counts slices from it. Tell the user the result in one line:
+   the items added, or `No candidates with evidence; next scan after <n> more slices.`
+
+## Ranking brief
+
+Fill in the `<…>` and send it word for word to every seat.
+
+```
+Advise only. Do not edit, commit, push, comment on PRs, or start subagents.
+Repo: <abs path>  Scope: <commit range>
+Read first: <the profile's Read list>, docs/agents/decisions.md, docs/agents/architecture.md, the ADRs under docs/adr/
+Candidates:
+<C1..Cn: files, problem, solution, benefits, evidence>
+
+For each candidate, first check its evidence in the code and git history. Then score it 0-10: how much easier the
+next changes to these files get (the churn and spread its evidence shows), against what it costs (files and modules
+touched, new names, tests to move). Under 7 is the expected score when the friction is small: leaving the code as it
+is is a good outcome. Score 0 when its evidence doesn't hold, when it contradicts an ADR or a decisions line without
+naming what changed since, or when it adds a module, seam or adapter with one caller today.
+
+Reply, one line per candidate:
+C<n> SCORE: <n>/10 EVIDENCE: verified | not found: <what> REASON: <one line, in the codebase-design vocabulary>
+```
