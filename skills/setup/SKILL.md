@@ -43,6 +43,10 @@ Rules for every step:
      - *Paid seats*: don't ask here; write `none`. Step 4 offers to change it if the user sets up paid seats.
 
    Done when the profile exists with every template section, or the user declines.
+   - **The charter** (optional, for `/agent-kit:auto`): when `docs/agents/charter.md` is missing, ask "To run slices
+     unattended, the kit needs your goals, how you usually decide, and what must always wait for you. Draft that now?
+     Recommended: only if you'll use `/agent-kit:auto`." On yes, draft it from
+     `${CLAUDE_PLUGIN_ROOT}/templates/charter.md` the same way.
 4. **Council** (optional). Ask first, before checking anything about it: "Reviews normally use three Claude
    reviewers, which need no setup. A council instead runs each review past models you choose: other Claude models,
    or GPT and Gemini through OpenRouter (paid). Set one up? Recommended: no, unless you want outside models." On no,

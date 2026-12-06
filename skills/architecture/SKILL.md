@@ -23,6 +23,14 @@ The **method** is Matt's skill folder: find it with
 `find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins" -path '*improve-codebase-architecture/SKILL.md'`, newest version.
 Missing: tell the user to install `mattpocock-skills` (`/agent-kit:setup` step 2) and stop.
 
+## Auto mode
+
+`/agent-kit:architecture auto` is how `/agent-kit:auto` runs a scan unattended. Every step holds, except: skip the
+HTML report, and at Approve the passing candidates up to Max items are approved without asking, since council already
+ranked them; the decider (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) settles only a candidate the seats split on,
+and one it can't is parked in the log. End with one line,
+`AUTO: <done architecture | failed: <why>> - — <the items added, or nothing>`.
+
 ## Evidence
 
 A candidate is **real** only with evidence of friction in the scope, each item cited by commit, file:line or path:

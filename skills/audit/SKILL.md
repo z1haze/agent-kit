@@ -24,6 +24,15 @@ last three slices, counted as the profile's Slices since the last audit says. Th
 argument `full`, and only when the user asks: a whole-codebase review keeps finding one more thing, which is why the
 default is the scope.
 
+## Auto mode
+
+`/agent-kit:audit auto` is how `/agent-kit:auto` runs an audit unattended; `full` never runs this way. Every step
+holds, but the decider (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) stands in for the user at Settle, at any stuck
+review, and at Merge, which asks no permission. Its answers are recorded in the notes and the decisions. A
+`needs owner` finding is deferred to a backlog item holding the question, not parked: the audit still merges. When
+your context nears 80k tokens, keep the notes current and return `continue`. End with one line,
+`AUTO: <done audit | continue | failed: <why>> audit/<date> — <one line>`.
+
 ## Steps
 
 1. **Branch**: on the base branch with a clean tree, `git checkout -b audit/<yyyy-mm-dd>`. On an existing `audit/`

@@ -1,0 +1,56 @@
+# Decider
+
+Who answers in the user's place when a skill runs with the argument `auto`. Every point in `/slice`, `/audit`,
+`/architecture` or the review contract that asks the user, waits for them to agree, confirm, pick or settle, comes
+here instead. The aim is that a run stops only for what no doc, no code and no stronger model can settle.
+
+The **charter** is the repo's `docs/agents/charter.md` (format: `${CLAUDE_PLUGIN_ROOT}/templates/charter.md`): what
+the owner wants, how they usually decide, and the topics they always decide themselves.
+
+## Steps
+
+1. **Settle it yourself first.** Answer each question the profile's Read list, the ADRs, the decisions, the charter or
+   the code settles, citing which. Never send the decider a question the evidence answers. Done when only open
+   questions are left.
+2. **Ask the owner list.** A question on the charter's **Ask me** list is `needs owner` at once; nobody else answers
+   it.
+3. **Council**: invoke `agent-kit:council` with the decide brief below, every open question of the step in one
+   request. On `council unavailable`, start two seats yourself, in parallel: `delegate_task` with
+   `model: claude-fable-5-2`, `options: {effort: "xhigh"}` on this session's provider instance (`role: "design"`), or,
+   without T3 tools, two `agent-kit:reviewer` agents with `model: fable` and the lens `ranking`. Check each claim a
+   seat makes about the code before using it.
+4. **Settle each question** by the replies:
+   - Every seat gives the same answer with `high` confidence: take it.
+   - Every seat replies `NEEDS OWNER`: `needs owner`.
+   - Otherwise (answers differ, or any `low`): one **tiebreak** seat, `claude-fable-5-2` at effort `max` the same way,
+     with the brief, the question and each seat's reply and reason. Take its answer; its `NEEDS OWNER` is
+     `needs owner`.
+5. **Record** each answer taken, in the spec's Assumptions (an audit's notes; an architecture scan's log) as
+   `decided by <council | tiebreak>: <question> → <answer> (<reason>)`. One that would apply again beyond this work
+   also goes to the decisions. Done when every question has an answer or is `needs owner`.
+
+`needs owner` parks the work, as the calling skill's Auto mode says. Never guess past it.
+
+## Decide brief
+
+Fill in the `<…>` and send it word for word. Questions keep the calling skill's form: a story an actor would
+recognise, the options scored by the criteria, a recommendation and the evidence already checked.
+
+```
+Advise only. Do not edit, commit, push, comment on PRs, or start subagents.
+Repo: <abs path>  Branch: <branch>  Work: <the spec, backlog item or audit notes path>
+Read first: docs/agents/charter.md, <the profile's Read list>, docs/agents/decisions.md, the ADRs the questions touch
+
+The owner of this repo is away. Answer each question as they would, from the charter, the docs and the code. Check
+the code yourself; don't trust the question's framing. Prefer the option the charter's Defaults and the criteria at
+<kit>/reference/criteria.md favour. Reply NEEDS OWNER only when the answer depends on something only the owner
+knows (a business fact, a preference no doc states, money, a person) and say exactly what.
+
+Questions:
+Q1 <story> Options: <a (score), b (score)> Recommended: <x> Evidence: <what was checked>
+
+Reply, one line per question:
+Q<n> ANSWER: <option or text> CONFIDENCE: high|low REASON: <one line>
+or
+Q<n> NEEDS OWNER: <what only the owner knows, and why nothing in the repo settles it>
+```

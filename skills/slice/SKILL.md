@@ -6,7 +6,8 @@ disable-model-invocation: true
 
 A **slice** is one backlog item, built on its own branch `slice/<slug>` off the base branch and specced in one spec.
 Running `/slice` detects the phase and runs it. Shape is the one phase that needs the user throughout; Build runs on its
-own and comes back to the user only where a step below says to.
+own and comes back to the user only where a step below says to. With the argument `auto`, nobody is watching: see
+**Auto mode**.
 
 Read the repo's **profile**, `docs/agents/workflow.md`, first. It names the base branch, the actors, the packs, the
 backlog, where specs live, the gates, the smoke runs and the docs to keep in step; every command, path and noun below
@@ -28,6 +29,33 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
   rules of each pack the profile lists.
 - The **ledger** is the spec's `## Progress` section: one line per finished step below, and one per review finding as
   the review contract writes it. Update it as each step finishes. It is how a run after `/clear` knows where it is.
+
+## Auto mode
+
+`/agent-kit:slice auto` is how `/agent-kit:auto` runs a slice unattended. Every step holds, with these changes:
+
+- **The decider stands in for the user** (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`): every point below or in the
+  review contract that asks, shows or proposes something to the user, or waits for them to agree, confirm, pick or
+  settle. Send it all of one step's open questions in one request.
+- **One segment per run**: Shape (from Pick), Build (steps 1–4), or Review and Merge (steps 5–6). Run the segment
+  the phase detection finds, then return.
+- **Context**: when yours nears 80k tokens before the segment ends, record the last finished step in the ledger and
+  return `continue`.
+- **Return**: end with one line, `AUTO: <status> <slug> — <one line>`. Status is `done shape`, `done build`,
+  `done merge`, `continue`, `parked`, `due audit`, `due architecture`, `empty` (nothing left to pick) or
+  `failed: <why>`. Each "tell the user … Stop" returns the matching line instead.
+- **Pick** takes the item the Backlog rule ranks first, skipping each item the driver names as parked and each with
+  an unmerged `slice/` branch, and states the pick in one line.
+- **Grill**: answer each question grilling raises yourself, as the decider's first step says; the rest go to the
+  decider, still as stories. Done when every question has an answer.
+- **Spec** also gets the ledger line `Build effort: medium`, or `high` when the slice touches security, auth, stored
+  data, concurrency or more than two audit areas, or Shape found it harder than its item suggested.
+- **Merge** asks no permission. Ship as the charter's Ship line says (`pr` uses the PR route below, merged once its
+  checks pass), and push the base branch when its Push line says yes.
+- **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
+  `wip: parked`, add `parked: <the question as a story, the options, the decider's reasons>` to the ledger,
+  `git checkout <base>`, and return `parked`. A ledger line `answer: …` after it is the user's answer: resume from
+  the parked step with it.
 
 ## Detect the phase
 
