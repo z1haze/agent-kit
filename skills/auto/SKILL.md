@@ -48,15 +48,16 @@ The charter's Models line overrides each of these; a phase can be raised, never 
    filled in:
 
    ```
-   Run `/agent-kit:<slice|audit|architecture> auto` in <abs repo path>. If the command doesn't load, read
-   <kit path>/skills/<skill>/SKILL.md and follow it with the argument `auto`.
+   In <abs repo path>, read <kit path>/skills/<slice|audit|architecture>/SKILL.md and follow it with the argument
+   `auto`. In every kit file, `${CLAUDE_PLUGIN_ROOT}` is <kit path> and `${CLAUDE_SKILL_DIR}` is that skill's folder
+   under it.
    You run unattended: nobody will answer a question. Where the skill would ask the user, follow its Auto mode and
    <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else.
    Parked items, skip them: <list or none>
    Keep your context under 100k tokens. End with the one AUTO: line the skill's Auto mode defines.
    ```
 
-   Wait for its finished notice; don't poll. Read only its result's last `AUTO:` line (a missing line is `failed`).
+   `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Wait for its finished notice; don't poll. Read only its result's last `AUTO:` line (a missing line is `failed`).
    Append it to the run file.
 3. **Act** on the status:
    - `done shape`: run Build next, at the effort in the spec's `Build effort:` ledger line (`grep` it; don't read the
