@@ -51,7 +51,9 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
 - **Spec** also gets the ledger line `Build effort: medium`, or `high` when the slice touches security, auth, stored
   data, concurrency or more than two audit areas, or Shape found it harder than its item suggested.
 - **Merge** asks no permission. Ship as the charter's Ship line says (`pr` uses the PR route below, merged once its
-  checks pass), and push the base branch when its Push line says yes.
+  checks pass), and push the base branch when its Push line says yes. Before it, send the review's declined nits to
+  the decider, asking which are worth a slice of their own work; write those it keeps as one backlog item,
+  `follow-ups from <slug>`, the way `/idea` writes items, committed with the slice. None kept: no item.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
   `wip: parked`, add `parked: <the question as a story, the options, the decider's reasons>` to the ledger,
   `git checkout <base>`, and return `parked`. A ledger line `answer: …` after it is the user's answer: resume from
