@@ -21,6 +21,18 @@ The commands that must all pass, exactly as run (e.g. `npm test`).
 Each run with its command and the condition that triggers it in `/slice`, and where a new scenario goes. `/audit` runs
 them all. "None" if the repo has none.
 
+## Stack
+
+What a checkout needs running for the gates and smoke runs, so `/agent-kit:auto` can build slices side by side, each
+in its own worktree. Each worktree's must be its own: two running at once share no database, port or data. "None"
+when the gates need nothing running.
+
+- **Start**: the command that sets it up and starts it in a fresh worktree, installs included.
+- **Health**: a command that exits 0 only when it answers.
+- **Stop**: the command that stops it and deletes its data, run before its worktree is removed.
+- **Shared**: the gitignored paths every worktree uses from the main checkout (specs, notes), or none.
+- **Idle**: optional, a command that frees the main checkout's own, keeping its data, while worktrees run.
+
 ## Backlog
 
 - **Where**: the file or tracker query holding the items.

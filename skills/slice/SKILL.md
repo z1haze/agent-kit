@@ -40,29 +40,37 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
 - **The decider stands in for the user** (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`): every point below or in the
   review contract that asks, shows or proposes something to the user, or waits for them to agree, confirm, pick or
   settle. Send it all of one step's open questions in one request.
-- **One segment per run**: Shape (from Pick), Build (steps 1–4), or Review and Merge (steps 5–6). Run the segment
+- **One segment per run**: Shape (from Pick), Build (steps 1–4), Review (step 5) or Merge (step 6). Run the segment
   the phase detection finds, then return.
+- **Lanes**: the driver runs each slice in its own worktree, a lane, made detached at the base branch's tip with its
+  own environment (the profile's Stack). There, Detect treats the detached HEAD as the base branch, and Pick doesn't
+  pull: it branches `slice/<slug>` from HEAD. Never check out the base branch in a lane; the driver lands the slice.
 - **Context**: when yours nears 80k tokens before the segment ends, record the last finished step in the ledger and
   return `continue`.
 - **Return**: end with one line, `AUTO: <status> <slug> — <one line>`. Status is `done shape`, `done build`,
-  `done merge`, `continue`, `parked`, `due audit`, `due architecture`, `empty` (nothing left to pick) or
-  `failed: <why>`. Each "tell the user … Stop" returns the matching line instead.
+  `done review`, `done merge`, `conflict`, `continue`, `parked`, `due audit`, `due architecture`, `empty` (nothing
+  left to pick) or `failed: <why>`. Each "tell the user … Stop" returns the matching line instead.
 - **Pick** takes the item the Backlog rule ranks first, skipping each item the driver names as parked and each with
   an unmerged `slice/` branch, and states the pick in one line.
 - **Grill**: answer each question grilling raises yourself, as the decider's first step says; the rest go to the
   decider, still as stories. Done when every question has an answer.
 - **Spec** also gets the ledger line `Build effort: medium`, or `high` when the slice touches security, auth, stored
   data, concurrency or more than two audit areas, or Shape found it harder than its item suggested.
-- **Merge** asks no permission. Ship as the charter's Ship line says (`pr` uses the PR route below, merged once its
-  checks pass), and push the base branch when its Push line says yes. Before it, send the review's declined nits to
-  the decider, asking which are worth a slice of their own work; write those it keeps as one backlog item,
+- **Merge** asks no permission, and runs when the driver's queue reaches the slice. First send the review's declined
+  nits to the decider, asking which are worth a slice of their own work; write those it keeps as one backlog item,
   `follow-ups from <slug>`, the way `/idea` writes items, committed with the slice. None kept: no item. Never settle
   the nits yourself, and the spec closing doesn't drop them: the item holds each kept nit's text. Merge's backlog
-  items for defects and repeated rules (below) are written without asking.
+  items for defects and repeated rules (below) are written without asking. Then squash the slice into one commit
+  (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
+  fetch first, and onto the remote's), and stay green with step 3's smoke runs passing on the rebased tree. On a
+  rebase conflict, `git rebase --abort`, add the ledger line `rebase conflict with <base> <sha>`, and return
+  `conflict`: Build resumes at that line, rebases, resolves each conflict as the spec intends, runs steps 2–4 again,
+  and returns `done review`, back in the queue. Ship as the charter's Ship line says: `local` closes the spec and
+  returns `done merge`, and the driver fast-forwards the base branch; `pr` uses the PR route below, merged once its
+  checks pass.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
-  `wip: parked`, add `parked: <the question as a story, the options, the decider's reasons>` to the ledger,
-  `git checkout <base>`, and return `parked`. A ledger line `answer: …` after it is the user's answer: resume from
-  the parked step with it.
+  `wip: parked`, add `parked: <the question as a story, the options, the decider's reasons>` to the ledger, and
+  return `parked`. A ledger line `answer: …` after it is the user's answer: resume from the parked step with it.
 
 ## Detect the phase
 

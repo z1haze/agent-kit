@@ -20,6 +20,7 @@ deleting stored data, a public API or wire change, reversing an ADR.
 ## Run
 
 - **Max slices**: 6 (slices merged per `/agent-kit:auto` run, then it stops)
+- **Parallel**: 2 (slices built at once, each in its own worktree; 1 builds them one at a time)
 - **Ship**: local (`local`: fast-forward into the base branch; `pr`: open a pull request, merge it when checks pass)
 - **Push**: no (`yes`: push the base branch after each merge)
 - **On park**: next (`next`: carry on with the next item; `stop`: end the run)
