@@ -15,7 +15,8 @@ Read the repo's **profile**, `docs/agents/workflow.md`, and its **charter**, `do
 profile, tell the user to run `/agent-kit:setup` and stop. With no charter, draft one with the user from
 `${CLAUDE_PLUGIN_ROOT}/templates/charter.md`, the README, the backlog and the decisions, show it, and on approval commit
 it on the base branch: it is the one thing the run asks before it starts. The profile's `## Stack` section says how a
-lane gets its own environment; without one, ask the user to add it with `/agent-kit:setup` and run with Parallel 1.
+lane gets its own environment, installs included; without one, tell the user to add it with `/agent-kit:setup` and
+stop, since a lane is a fresh checkout and its gates fail without it.
 
 The **run file** is `.git/agent-kit-auto.md`: untracked, outside every diff, and the same file from every lane. Every
 write appends one line with `>>`, never rewrites it, so two drivers writing at once (see **Hand off**) lose nothing.

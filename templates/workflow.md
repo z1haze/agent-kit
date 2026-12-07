@@ -25,7 +25,7 @@ them all. "None" if the repo has none.
 
 What a checkout needs running for the gates and smoke runs, so `/agent-kit:auto` can build slices side by side, each
 in its own worktree. Each worktree's must be its own: two running at once share no database, port or data. "None"
-when the gates need nothing running.
+only when a fresh clone passes every gate with no setup at all; installing dependencies is setup.
 
 - **Start**: the command that sets it up and starts it in a fresh worktree, installs included.
 - **Health**: a command that exits 0 only when it answers.
