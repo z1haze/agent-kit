@@ -16,6 +16,8 @@ Docs every builder and reviewer reads first, in order: e.g. `CLAUDE.md`, `GLOSSA
 
 The commands that must all pass, exactly as run (e.g. `npm test`).
 
+- **Not read**: paths no gate reads (e.g. `*.md`), or none, the default.
+
 ## Smoke
 
 Each run with its command and the condition that triggers it in `/slice`, and where a new scenario goes. `/audit` runs

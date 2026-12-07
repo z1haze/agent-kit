@@ -55,10 +55,13 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
 
 - **Make**: `git worktree add --detach <path> <base>`, link each Stack **Shared** path from the main checkout into it
   (`ln -s <main>/<p> <path>/<p>`), and run the Stack **Start** there. Done when its **Health** passes.
-- **Check**: before every phase, run the Stack **Health** in the checkout the phase runs in; on a failure, run its
-  **Start**, then **Health** again. Still failing: start no more phases, and end the run once the running ones report,
-  with the Health output in the report.
-- **Remove**: the Stack **Stop** in the lane, `git worktree remove <path>`, and append `removed lane <n>`.
+- **Check**: before every phase, run the Stack **Health** in the checkout the phase runs in, as written and never
+  piped: its exit code decides, and its output is kept (e.g. redirected to a file) for the report. On a failure, run
+  its **Start**, then **Health** again. Still failing: start no more phases, and end the run once the running ones
+  report, with the Health output in the report.
+- **Remove**: the Stack **Stop** in the lane, `git worktree remove <path>`, then, when the lane has a slice branch,
+  `git branch -d slice/<slug>` (`-D` when Ship is `pr`: the branch was squash-merged). Not before: the branch is
+  checked out in the lane until it's removed. Append `removed lane <n>`.
 - **Idle**: when the Stack has an Idle line, run it in the main checkout at Start and after each audit or scan, so the
   lanes have its resources; **Check** brings it back before the next audit.
 
@@ -78,7 +81,8 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
 
 ## Loop
 
-1. **Fill**: while fewer lanes exist than Parallel (parked lanes aside), no lane is in Shape, and nothing below has
+1. **Fill**, only when no lane has a phase ready to start, so a finished phase's next phase starts before a new lane
+   is made: while fewer lanes exist than Parallel (parked lanes aside), no lane is in Shape, and nothing below has
    stopped new slices, **Make** a lane and run Shape in it. One Shape at a time keeps two Picks from taking the same
    item: Pick skips each item an unmerged `slice/` branch holds, which covers every running lane past Pick. New
    slices stop once the slices landed plus the lanes running reach Max slices.

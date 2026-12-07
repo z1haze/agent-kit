@@ -14,9 +14,11 @@ backlog, where specs live, the gates, the smoke runs and the docs to keep in ste
 that it defines comes from it. With no profile, tell the user to run `/agent-kit:setup`, which drafts one, and stop.
 
 - **Green** means every one of the profile's gates passes, run exactly as written there. A pass holds until the tree
-  changes: note each gate and smoke run that passes in the ledger (an audit's notes) as `passed <command> <tree>` (the tree is
-  `git add -A && git write-tree`), and skip a run whose last pass was on the current tree. A smoke run's pass also
-  holds while nothing changed since it meets the run's condition. Report a skipped run with the pass it relies on.
+  changes: note each gate and smoke run that passes in the ledger (an audit's notes) as `passed <command> <tree>`
+  (the tree is `git add -A && git write-tree`), and skip a run whose last pass was on the current tree. A gate's pass
+  also holds while `git diff --name-only <passed tree> <current tree>` lists only paths the profile's Gates
+  **Not read** line covers, and a smoke run's while nothing changed since it meets the run's condition. Report a
+  skipped run with the pass it relies on.
 - The **kit** is this plugin, at `${CLAUDE_PLUGIN_ROOT}`. A **pack** is a folder of rules shared by a family of repos,
   outside the kit; the profile's Packs line gives each one's path. A pack may hold numbered rules, a `criteria.md` and
   a `break-it.md`.
@@ -45,15 +47,15 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
 - **Lanes**: the driver runs each slice in its own worktree, a lane, made detached at the base branch's tip with its
   own environment (the profile's Stack). There, Detect treats the detached HEAD as the base branch, and Pick doesn't
   pull: it branches `slice/<slug>` from HEAD. Never check out the base branch in a lane; the driver lands the slice.
-- **Context**: when yours nears 80k tokens before the segment ends, record the last finished step in the ledger and
-  return `continue`.
 - **Return**: end with one line, `AUTO: <status> <slug> — <one line>`. Status is `done shape`, `done build`,
   `done review`, `done merge`, `conflict`, `continue`, `parked`, `due audit`, `due architecture`, `empty` (nothing
-  left to pick) or `failed: <why>`. Each "tell the user … Stop" returns the matching line instead.
+  pickable) or `failed: <why>`. Each "tell the user … Stop" returns the matching line instead.
 - **Pick** takes the item the Backlog rule ranks first, skipping each item the driver names as parked and each with
-  an unmerged `slice/` branch, and states the pick in one line.
-- **Grill**: answer each question grilling raises yourself, as the decider's first step says; the rest go to the
-  decider, still as stories. Done when every question has an answer.
+  an unmerged `slice/` branch, and states the pick in one line. When no item is pickable by the Backlog rule, it
+  returns `empty`, naming what each remaining item waits on. The backlog's order and the charter's order are never a
+  decider question.
+- **Grill**: don't call the grilling skill, which waits on the user. Answer the questions it would ask yourself, as
+  the decider's first step says; the rest go to the decider, still as stories. Done when every question has an answer.
 - **Spec** also gets the ledger line `Build effort: medium`, or `high` when the slice touches security, auth, stored
   data, concurrency or more than two audit areas, or Shape found it harder than its item suggested.
 - **Merge** asks no permission, and runs when the driver's queue reaches the slice. First send the review's declined
@@ -63,14 +65,17 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
   items for defects and repeated rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
   fetch first, and onto the remote's), and stay green with step 3's smoke runs passing on the rebased tree. On a
-  rebase conflict, `git rebase --abort`, add the ledger line `rebase conflict: squash <sha> on <old base sha>, with <base> <sha>`, and return
-  `conflict`: Build resumes at that line, rebases, resolves each conflict as the spec intends, and runs steps 2–4
-  again. When the resolution changed more than docs (`git range-diff` of the reviewed squash against the rebased
-  commit), it goes to one review round under the review contract: the first council seat at `high` (fallback: the
-  **intent** reviewer), with the range-diff as the target, and its confirmed findings fixed. Then it returns
-  `done review`, back in the queue. Ship as the charter's Ship line says: `local` closes the spec and
-  returns `done merge`, and the driver fast-forwards the base branch; `pr` uses the PR route below, merged once its
-  checks pass.
+  rebase conflict, decide from the conflicted paths (`git diff --name-only --diff-filter=U`), not from what the
+  resolution touches. When the profile's Gates **Not read** line covers every one, resolve each as the spec intends,
+  keeping both sides' changes, add the ledger line `rebase conflict resolved: <paths>`, `git rebase --continue`, and
+  carry on. Otherwise `git rebase --abort`, add the ledger line
+  `rebase conflict: squash <sha> on <old base sha>, with <base> <sha>`, and return `conflict`: Build resumes at that
+  line, rebases, resolves each conflict as the spec intends, and runs steps 2–4 again. When the resolution changed
+  more than docs (`git range-diff` of the reviewed squash against the rebased commit), it goes to one review round
+  under the review contract: the first council seat at `high` (fallback: the **intent** reviewer), with the range-diff
+  as the target, and its confirmed findings fixed. Then it returns `done review`, back in the queue. Ship as the
+  charter's Ship line says: `local` closes the spec and returns `done merge`, and the driver fast-forwards the base
+  branch; `pr` uses the PR route below, merged once its checks pass.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
   `wip: parked`, add `parked: <the question as a story, the options, the decider's reasons>` to the ledger, and
   return `parked`. A ledger line `answer: …` after it is the user's answer: resume from the parked step with it.
@@ -109,16 +114,19 @@ Test plan, below. The user is asked only what council leaves open: options the s
 contradict, a can't-produce row no design change reaches. When the design turns out to change what an actor sees, it
 is a feature: say so, and shape it with the user.
 
+The rules are settled too. A spec line, or a test plan row's **Test lives in**, that departs from one is a question,
+asked with the rule quoted, with `amend R<n> in <file>` as one option.
+
 1. **Diagnose**, for a bug whose cause isn't known: call the Skill tool with `mattpocock-skills:diagnosing-bugs`. Done
    when a reproduction confirms the root cause; that reproduction is the test plan's first row.
 2. **Grill**: call the Skill tool with `mattpocock-skills:grilling` and `mattpocock-skills:domain-modeling`, starting
-   from the backlog item and any notes it links. What the profile's Read list, the ADRs and the decisions already say is
-   settled; ask only what they leave open. Where a question has more than one reasonable answer, present the options
-   scored by the criteria, with a recommendation. Ask each question through a concrete story an actor would recognise
-   (a named member, what happened, what they see on which page, what they click next), not through status values,
-   function names or row labels. Ask only about real scenarios: check one you're unsure of yourself first, and ask with
-   the evidence or with what you tried. This overrides domain-modeling's "invent scenarios" and grilling's "ask the
-   whole frontier". Done when the user confirms shared understanding.
+   from the backlog item and any notes it links. What the profile's Read list, the ADRs, the decisions and the rules
+   already say is settled; ask only what they leave open. Where a question has more than one reasonable answer,
+   present the options scored by the criteria, with a recommendation. Ask each question through a concrete story an
+   actor would recognise (a named member, what happened, what they see on which page, what they click next), not
+   through status values, function names or row labels. Ask only about real scenarios: check one you're unsure of
+   yourself first, and ask with the evidence or with what you tried. This overrides domain-modeling's "invent
+   scenarios" and grilling's "ask the whole frontier". Done when the user confirms shared understanding.
 
    For **architecture**: instead of grilling, call the Skill tool with `mattpocock-skills:codebase-design` and design
    the deepened module's interface twice, as its design-it-twice pattern says, starting from the item's card. Then
@@ -180,11 +188,12 @@ is a feature: say so, and shape it with the user.
      doesn't exist, output that changes between identical runs), so it is fixed rather than only reported; and one
      per repeated rule, below;
    - the proposed commit message, in the profile's Commits style. When review fixed a rule finding, its body ends with
-     `Rules fixed in review: R<n>, …`.
+     `Rules fixed in review: R<n> (<file>), …`, each file from the repo root (a pack's rule: the pack's path), e.g.
+     `Rules fixed in review: R1 (apps/db/AGENTS.md)`.
 
-   A **repeated rule** is one this review fixed that `git log <base> --grep "Rules fixed in review:"` shows an earlier
-   slice's review fixed too: its item makes the rule a lint or type check in the gates, or, when no tool can check
-   it, a clearer rule.
+   A **repeated rule** is one this review fixed that `git log <base> -F --grep "R<n> (<file>)"` shows an earlier
+   slice's review fixed too (a bare `R1`, or `<file> R1`, would also match `R12` and nested `AGENTS.md` paths): its
+   item makes the rule a lint or type check in the gates, or, when no tool can check it, a clearer rule.
 
    Then ship, one of two ways:
    - **Through a PR**, when the user asked for full send or full stop and that skill is available: squash the `wip:`
@@ -192,7 +201,8 @@ is a feature: say so, and shape it with the user.
      for its own feedback step, and that the review contract's `## Review` block goes in the PR description. Close
      the spec as the profile's Tracker says once the PR is merged.
    - **Locally** otherwise: ask permission, and on yes squash the `wip:` commits the same way, `git checkout <base>`,
-     `git merge --ff-only slice/<slug>`, then close the spec as the profile's Tracker says.
+     `git merge --ff-only slice/<slug>`, close the spec as the profile's Tracker says, then
+     `git branch -d slice/<slug>`.
 
    A change to the kit itself (its skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for the kit's repo.
 

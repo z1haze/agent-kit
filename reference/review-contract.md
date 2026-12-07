@@ -109,8 +109,8 @@ Every finding, before acting on it:
    starts another round.
 5. **Disagree**: say why with evidence (file:line, test, output). Never agree just to end the loop.
 
-Rerun the gates with no build cache replaying them, one run at a time, then `git diff --shortstat <base>`. If the
-review grew the diff beyond what its fixes need, cut first.
+Rerun the gates `/slice`'s **Green** doesn't let you skip, with no build cache replaying them, one run at a time, then
+`git diff --shortstat <base>`. If the review grew the diff beyond what its fixes need, cut first.
 
 ## Ledger
 
