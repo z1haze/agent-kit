@@ -104,7 +104,10 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
      landings, and the fast-forward below always applies.
    - `done merge`: **Land**: in the main checkout, `git merge --ff-only slice/<slug>` (Ship `pr`: `git pull
      --ff-only`, the PR already merged), push the base branch when the charter's Push line says yes, append
-     `landed <slug> <sha>`, **Remove** the lane, and start the next queued Merge. A hand-off is due.
+     `landed <slug> <sha>`, **Title** your thread, **Remove** the lane, and start the next queued Merge. A hand-off is due.
+     To title it, `t3_thread_update` renames this thread to `<n> · <name>`: `n` counts the `landed` lines since the run
+     file's last `start`, and `name` is a short, plain name for what the slice worked on, a few words taken from the slug
+     and the Merge result's line, e.g. `3 · CSV export for reports`.
    - `conflict`: the rebase onto the base branch conflicted. Run Build next in that lane; it leaves the queue.
    - `done audit`, `done architecture`: run **Idle**. A hand-off is due.
    - `due audit`, `due architecture`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no

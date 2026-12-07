@@ -61,7 +61,9 @@ yourself, and don't read code or diffs: you carry messages between the agents an
    - `waiting`: end your turn. Forward each finished notice for the tasks it names to that agent.
    - `done shape`: start Build. `done build`: start Review and Merge. Say each in one line; the user doesn't
      `/clear` or rerun.
-   - `done merge`: report the agent's line and stop.
+   - `done merge`: **Title** the thread, report the agent's line and stop. To title it, in T3 Code only (load
+     `t3_thread_update` with ToolSearch; without it, skip): rename this thread to a short, plain name for what the slice
+     worked on, a few words taken from the slug and the agent's line, e.g. `CSV export for reports`.
    - `due audit`, `due architecture`, `empty`: tell the user what it says and stop.
    - `failed`, or no line: tell the user why, and stop. Rerunning `/slice` resumes from the ledger.
 
