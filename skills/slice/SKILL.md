@@ -52,16 +52,18 @@ yourself, and don't read code or diffs: you carry messages between the agents an
    The user said, for this run: <their words, e.g. a review setting or "full send", or nothing>
    ```
 
-2. **Log** each time the agent returns: append `<date> <slug> <segment> <model> <effort> <tokens>` to
-   `$(git rev-parse --git-common-dir)/agent-kit-tokens.md`, the tokens being the total the Agent result's usage
-   reports, or `?` when it reports none. The file is untracked and kept across runs, so segment sizes can be compared.
+2. **Log** when a segment finishes (any line but `ask` and `waiting`): run `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py
+   log <slug, or -> <segment> --agent <the agentId its Agent result gives> --effort <its effort>`. It appends the
+   segment's tokens, its T3 seats included, to `agent-kit-tokens.md` in the git dir, untracked and kept across runs
+   so segment sizes can be compared.
 3. **Act** on the agent's last `PHASE:` line:
    - `ask`: show the user everything above that line, word for word, and end your turn. Send their reply, word for
      word, to the same agent with SendMessage. Never answer for them.
    - `waiting`: end your turn. Forward each finished notice for the tasks it names to that agent.
    - `done shape`: start Build. `done build`: start Review and Merge. Say each in one line; the user doesn't
      `/clear` or rerun.
-   - `done merge`: **Title** the thread, report the agent's line and stop. To title it, in T3 Code only (load
+   - `done merge`: **Title** the thread, report the agent's line and the slice's tokens (`python3 -I
+     ${CLAUDE_SKILL_DIR}/tokens.py total <slug>`), and stop. To title it, in T3 Code only (load
      `t3_thread_update` with ToolSearch; without it, skip): rename this thread to a short, plain name for what the slice
      worked on, a few words taken from the slug and the agent's line, e.g. `CSV export for reports`.
    - `due audit`, `due architecture`, `empty`: tell the user what it says and stop.
@@ -105,10 +107,11 @@ the user … Stop" returns the matching line instead.
 - **Grill**: don't call the grilling skill, which waits on the user. Answer the questions it would ask yourself, as
   the decider's first step says; the rest go to the decider, still as stories. Done when every question has an answer.
 - **Merge** asks no permission, and runs when the driver's queue reaches the slice. First send the review's declined
-  nits to the decider, asking which are worth a slice of their own work; write those it keeps as one backlog item,
-  `follow-ups from <slug>`, the way `/idea` writes items, committed with the slice. None kept: no item. Never settle
-  the nits yourself, and the spec closing doesn't drop them: the item holds each kept nit's text. Merge's backlog
-  items for defects and repeated rules (below) are written without asking. Then squash the slice into one commit
+  nits to the decider, asking which are worth a slice of their own work: a nit is kept only when every seat keeps it,
+  and a split drops it with no tiebreak. Write those kept as one backlog item, `follow-ups from <slug>`, the way
+  `/idea` writes items, committed with the slice. None kept: no item. Never settle the nits yourself, and the spec
+  closing doesn't drop them: the item holds each kept nit's text. Merge's backlog items for defects and repeated
+  rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
   fetch first, and onto the remote's), and stay green with step 3's smoke runs passing on the rebased tree. On a
   rebase conflict, decide from the conflicted paths (`git diff --name-only --diff-filter=U`), not from what the
@@ -218,8 +221,10 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
 3. **Smoke**: run each of the profile's Smoke runs whose condition the slice meets, first adding or extending a scenario
    that covers the change where the profile says to. Done when every one passes.
 4. **Docs**: check every decision and every change an actor would notice against each doc in the profile's Docs list,
-   and against every open backlog item and spec that mentions what changed. Done when each one already matches or is
-   updated in this slice. It comes before Review so the reviewers read finished docs. Then return `done build`.
+   and against every open backlog item and spec that mentions what changed; check each path the slice adds against
+   the profile's Smoke conditions too, adding it to each condition that should name it. Done when each one already
+   matches or is updated in this slice. It comes before Review so the reviewers read finished docs. Then return
+   `done build`.
 5. **Review**: commit the working tree as `wip: review round <n>` (squashed at Merge), so each round can diff against
    the last. Run the review contract with the target `git diff <base>` plus untracked files and the spec as the intent.
    Before each later round, commit the fixes as the next `wip:` commit. After every fix, stay green, keep step 3's smoke

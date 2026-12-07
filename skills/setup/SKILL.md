@@ -34,6 +34,9 @@ Rules for every step:
      gates exactly as CI runs them, the base branch, the backlog and tracker, the docs to keep in step, the commit
      style. Ask only for what they don't show.
    - **Present**: name each template section it lacks, and offer to add each.
+   - **Gates' Not read line**, when the profile, new or present, has none: search for doc paths (e.g. `*.md`) that no
+     gate reads, i.e. no lint or test config includes them and no code or test reads or imports them. Show the search
+     and offer the line with what it found.
    - **The Review section**, when it's added: ask each setting as its own question, in this order and these words
      (adjusted to the repo), and leave any the user doesn't care about at its default:
      - *Max rounds*: "After reviewers report, the fixes get reviewed again, up to this many rounds; anything still

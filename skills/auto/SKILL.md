@@ -20,14 +20,15 @@ lane gets its own environment, installs included; without one, tell the user to 
 stop, since a lane is a fresh checkout and its gates fail without it.
 
 The **run file** is `.git/agent-kit-auto.md`: untracked, outside every diff, and the same file from every lane. Every
-write appends one line with `>>`, never rewrites it, so two drivers writing at once (see **Hand off**) lose nothing.
-Its lines, read in order, are the run's state:
+write appends one line with `>>`, never rewrites it, and starts it with the time (`date +%H:%M`), so two drivers
+writing at once (see **Hand off**) lose nothing and the file shows where the run's time went. Its lines, read in order
+and after the time, are the run's state:
 
-- `start <time>` each time a run starts without the argument `hand-off`: the slices landed and `max` count only from
-  the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver, the last one
+- `start <YYYY-MM-DD HH:MM>` each time a run starts without the argument `hand-off`: the slices landed and `max`
+  count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver, the last one
   current;
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
-- `lane <n> <path> <phase>` when a phase starts, and `lane <n> PHASE: …` with its result;
+- `lane <n> <path> <phase> <model> <effort>` when a phase starts, and `lane <n> PHASE: …` with its result;
 - `landed <slug> <sha>`, and `removed lane <n>`;
 - `parked <item> lane <n> <path> — <the question>`, closed by a later `unparked <item>`.
 
@@ -76,8 +77,8 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
    stopped new slices, **Make** a lane and run Shape in it. One Shape at a time keeps two Picks from taking the same
    item: Pick skips each item an unmerged `slice/` branch holds, which covers every running lane past Pick. New
    slices stop once the slices landed plus the lanes running reach Max slices.
-2. **Run** a phase: **Check**, append `lane <n> <path> <phase>`, then `delegate_task` with `mode: "async"`,
-   `isolation: "shared"`, the phase's model and `options: {effort}` from **Models**, `role: "implementation"`, a new
+2. **Run** a phase: **Check**, append `lane <n> <path> <phase> <model> <effort>`, then `delegate_task` with
+   `mode: "async"`, `isolation: "shared"`, the phase's model and `options: {effort}` from **Models**, `role: "implementation"`, a new
    `clientRequestId`, and this task, filled in:
 
    ```
@@ -87,14 +88,13 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
    You run unattended: nobody will answer a question. Where the skill would ask the user, follow its Auto mode and
    <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else.
    Parked items, skip them: <list or none>
+   Just before your last line, run `python3 -I <kit path>/skills/slice/tokens.py log <slug, or -> <phase>`.
    End with the one PHASE: line the skill defines.
    ```
 
    `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
    notice, read only its result's last `PHASE:` line (a missing line is `failed`), append it as `lane <n> PHASE: …`,
-   and act on it. Also append `<date> <slug> <phase> <model> <effort> <tokens>` to
-   `$(git rev-parse --git-common-dir)/agent-kit-tokens.md`, the tokens being the total the notice or `task_status`
-   reports, or `?` when neither does.
+   and act on it.
 3. **Act** on the status:
    - `done shape`: run Build next in that lane, at the effort in the spec's `Build effort:` ledger line (`grep` it;
      don't read the spec).
@@ -123,13 +123,17 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
    from **Models** on this session's provider instance, the title `auto: <repo> (<n>)`, and the message
    `/agent-kit:auto hand-off`. Append `driver <its link>`, say its link in one line, and start no more phases. A phase
    this thread started still reports here: append its `lane <n> PHASE: …` line and `t3_thread_send` that line to the
-   current driver (the run file's last `driver` line), nothing else. A message holding such a line is a finished
-   notice for that lane. Done when every phase this thread started has reported.
+   current driver (the run file's last `driver` line), nothing else. When that send fails because the thread is
+   gone, read the last `driver` line again and send there if it changed; if not, launch a new driver as above, append
+   its `driver` line, `PushNotification` its link in one line, and send the line to it. A message holding such a line
+   is a finished notice for that lane. Done when every phase this thread started has reported.
 5. Done when no lane is open (parked lanes aside), no phase is running, and new slices have stopped.
 
 ## End
 
-`PushNotification` one line, then report: the slices landed (slug and commit), each audit and architecture scan with
-its result, each Parked item with its lane's path and its question as a story with the options and the decider's
+`PushNotification` one line, then report: why new slices stopped (Max slices, or the `PHASE:` line that stopped them,
+word for word), the slices landed (slug and commit), the tokens the run's phases used (`python3 -I
+${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the time in the last start line>"`), each audit and
+architecture scan with its result, each Parked item with its lane's path and its question as a story with the options and the decider's
 reasons, and how many decider answers the landed slices took
 (`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them in each slice's commit body). To unpark one, the user writes `answer: …` in its spec's ledger and runs `/agent-kit:auto` again.
