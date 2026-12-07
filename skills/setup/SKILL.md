@@ -27,6 +27,8 @@ Rules for every step:
    `/plugin marketplace add mattpocock/skills` and `/plugin install mattpocock-skills@mattpocock`, then `/reload-plugins`. Done when they're listed or the
    user has the commands.
 3. **Profile**: the repo's `docs/agents/workflow.md`, in the format of `${CLAUDE_PLUGIN_ROOT}/templates/workflow.md`.
+   - **Missing**, in a repo with no build files or code yet: suggest `/agent-kit:kickoff`, which plans the project
+     and writes the profile, and stop.
    - **Missing**: offer to draft it. Read the build files (`package.json`, `pom.xml`, `Makefile` or the like), the CI
      config, the README and docs, `AGENTS.md`/`CLAUDE.md` and `git log`, and fill every section from what they show:
      gates exactly as CI runs them, the base branch, the backlog and tracker, the docs to keep in step, the commit

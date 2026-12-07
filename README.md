@@ -8,6 +8,7 @@ itself in a few files under `docs/agents/`.
 | Command | What it does |
 |---|---|
 | `/agent-kit:setup` | Checks this machine and repo, drafts the repo's profile if it has none, and optionally sets up council |
+| `/agent-kit:kickoff [idea \| from <path>]` | Starts a new repo from an idea, or a rebuild of an existing product: brief, glossary, ADRs for the hard-to-reverse choices, a short design, a roadmap that opens with a walking skeleton, the profile and the charter. It stops for you three times: the brief, the decisions, the plan |
 | `/agent-kit:idea` | Adds an idea to the backlog as one slice-ready item |
 | `/agent-kit:slice` | Walks the next slice: pick, grill, test plan, spec, build, review, merge, in one session. Run it on Sonnet: it hands each segment to an agent on the model and effort in `reference/models.md` and relays their questions to you. A rerun resumes where the last stopped |
 | `/agent-kit:audit [full]` | After every third slice: reviews what the slices changed together, for what a per-slice review can't see |

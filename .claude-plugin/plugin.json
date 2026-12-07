@@ -1,6 +1,6 @@
 {
   "name": "agent-kit",
-  "description": "Build in small, reviewed slices: /agent-kit:setup, :idea, :slice, :audit and :architecture, with an evidence-only review contract",
+  "description": "Build in small, reviewed slices: /agent-kit:setup, :kickoff, :idea, :slice, :audit and :architecture, with an evidence-only review contract",
   "author": {
     "name": "Stephen Hendricks"
   },
