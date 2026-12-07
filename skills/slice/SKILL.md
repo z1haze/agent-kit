@@ -63,9 +63,12 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
   items for defects and repeated rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
   fetch first, and onto the remote's), and stay green with step 3's smoke runs passing on the rebased tree. On a
-  rebase conflict, `git rebase --abort`, add the ledger line `rebase conflict with <base> <sha>`, and return
-  `conflict`: Build resumes at that line, rebases, resolves each conflict as the spec intends, runs steps 2–4 again,
-  and returns `done review`, back in the queue. Ship as the charter's Ship line says: `local` closes the spec and
+  rebase conflict, `git rebase --abort`, add the ledger line `rebase conflict: squash <sha> on <old base sha>, with <base> <sha>`, and return
+  `conflict`: Build resumes at that line, rebases, resolves each conflict as the spec intends, and runs steps 2–4
+  again. When the resolution changed more than docs (`git range-diff` of the reviewed squash against the rebased
+  commit), it goes to one review round under the review contract: the first council seat at `high` (fallback: the
+  **intent** reviewer), with the range-diff as the target, and its confirmed findings fixed. Then it returns
+  `done review`, back in the queue. Ship as the charter's Ship line says: `local` closes the spec and
   returns `done merge`, and the driver fast-forwards the base branch; `pr` uses the PR route below, merged once its
   checks pass.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
