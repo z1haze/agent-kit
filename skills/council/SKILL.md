@@ -45,7 +45,8 @@ Then:
   and why.
 - Neither: reply `council unavailable: <each seat that failed, and why>` and stop.
 
-The list chosen at round 1 holds for every round. If a seat fails in a later round, retry it once; if it still fails,
+The list chosen at round 1 holds for every round; from round 2 the caller may name the seats that run, and the
+rest sit the round out. If a seat fails in a later round, retry it once; if it still fails,
 switch to fallback from that round and say so.
 
 ## Run the seats

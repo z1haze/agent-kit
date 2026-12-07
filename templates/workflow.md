@@ -33,6 +33,8 @@ them all. "None" if the repo has none.
 - **Spec**: where a spec lives, how to publish it, and how to find a branch's spec (first line `Branch: slice/<slug>`).
 - **Close**: what closes a spec after the merge.
 - **Slices since the last audit**: how to count them.
+- **Audit every**: 6 slices or 1,500 changed lines since the last audit, whichever comes first (recorded and
+  generated files aside).
 
 ## Spec contents
 

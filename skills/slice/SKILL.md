@@ -13,7 +13,10 @@ Read the repo's **profile**, `docs/agents/workflow.md`, first. It names the base
 backlog, where specs live, the gates, the smoke runs and the docs to keep in step; every command, path and noun below
 that it defines comes from it. With no profile, tell the user to run `/agent-kit:setup`, which drafts one, and stop.
 
-- **Green** means every one of the profile's gates passes, run exactly as written there.
+- **Green** means every one of the profile's gates passes, run exactly as written there. A pass holds until the tree
+  changes: note each gate and smoke run that passes in the ledger (an audit's notes) as `passed <command> <tree>` (the tree is
+  `git add -A && git write-tree`), and skip a run whose last pass was on the current tree. A smoke run's pass also
+  holds while nothing changed since it meets the run's condition. Report a skipped run with the pass it relies on.
 - The **kit** is this plugin, at `${CLAUDE_PLUGIN_ROOT}`. A **pack** is a folder of rules shared by a family of repos,
   outside the kit; the profile's Packs line gives each one's path. A pack may hold numbered rules, a `criteria.md` and
   a `break-it.md`.
@@ -53,7 +56,9 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
 - **Merge** asks no permission. Ship as the charter's Ship line says (`pr` uses the PR route below, merged once its
   checks pass), and push the base branch when its Push line says yes. Before it, send the review's declined nits to
   the decider, asking which are worth a slice of their own work; write those it keeps as one backlog item,
-  `follow-ups from <slug>`, the way `/idea` writes items, committed with the slice. None kept: no item.
+  `follow-ups from <slug>`, the way `/idea` writes items, committed with the slice. None kept: no item. Never settle
+  the nits yourself, and the spec closing doesn't drop them: the item holds each kept nit's text. Merge's backlog
+  items for defects and repeated rules (below) are written without asking.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
   `wip: parked`, add `parked: <the question as a story, the options, the decider's reasons>` to the ledger,
   `git checkout <base>`, and return `parked`. A ledger line `answer: …` after it is the user's answer: resume from
@@ -73,8 +78,9 @@ State the phase, the branch, the spec (if any) and the last ledger line in one l
 ## Pick
 
 1. Read the backlog, `git log --oneline <base>`, `git branch --no-merged <base>` and the open specs.
-2. Count the slices merged since the last audit commit, as the profile's Tracker says. At three or more, tell the user
-   to run `/agent-kit:audit` first. Stop.
+2. Count the slices merged since the last audit commit, and the lines they changed, as the profile's Tracker says.
+   When either reaches the Tracker's **Audit every** (without one: 6 slices or 1,500 changed lines, recorded and
+   generated files aside), tell the user to run `/agent-kit:audit` first. Stop.
    When the profile has an `## Architecture` section, count the same way from the last architecture commit (from the
    first slice when there is none). At its **Every** or more, tell the user to run `/agent-kit:architecture` first.
    Stop.
@@ -125,9 +131,11 @@ is a feature: say so, and shape it with the user.
    For **architecture**: the rows are the behaviours the existing tests of the touched modules cover, each now tested
    at the new interface, as the option council picked says. Tests of the modules the deepening absorbs are moved or
    deleted, never kept beside their replacement. Show the user only rows no design change reaches.
-4. **Size**: when the agreed work spans more than two audit areas, or splits into parts that each deliver value alone,
-   propose a split. This slice keeps the first part; the rest go to the backlog the way `/idea` writes items. Done when
-   the user agrees the scope.
+4. **Size**: propose a split when the agreed work splits into parts that each deliver value alone and differ in kind
+   or risk (a migration and the page built on it), or when its diff would pass roughly 1,500 changed lines, recorded
+   and generated files aside (what one reviewer reads whole). One kind of change repeated across many files or audit
+   areas stays one slice: each split pays a whole slice's fixed cost again. This slice keeps the first part; the rest
+   go to the backlog the way `/idea` writes items. Done when the user agrees the scope.
 5. **Spec**: write it from the conversation with [spec-template.md](spec-template.md) and what the profile's Spec
    contents add to it, without re-interviewing. Its first line is `Branch: slice/<slug>`, and its ledger records Shape
    as done. Write an ADR for each hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this
@@ -156,7 +164,16 @@ is a feature: say so, and shape it with the user.
    - every gate and smoke run with its result, and any not run with the reason;
    - the review contract's report;
    - every line added to the rules, the criteria or the decisions;
-   - the proposed commit message, in the profile's Commits style.
+   - every backlog item this slice writes, or `none`: the follow-ups the user keeps from the declined nits; one item
+     per defect found outside the slice's scope (a test already failing on the base branch, a file a doc names that
+     doesn't exist, output that changes between identical runs), so it is fixed rather than only reported; and one
+     per repeated rule, below;
+   - the proposed commit message, in the profile's Commits style. When review fixed a rule finding, its body ends with
+     `Rules fixed in review: R<n>, …`.
+
+   A **repeated rule** is one this review fixed that `git log <base> --grep "Rules fixed in review:"` shows an earlier
+   slice's review fixed too: its item makes the rule a lint or type check in the gates, or, when no tool can check
+   it, a clearer rule.
 
    Then ship, one of two ways:
    - **Through a PR**, when the user asked for full send or full stop and that skill is available: squash the `wip:`

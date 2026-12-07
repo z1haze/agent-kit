@@ -123,7 +123,8 @@ would apply again go to the decisions.
 - **Agreed**: no blocker or should is open after verification (or every reviewer's verdict is APPROVE on the current
   diff), every reviewer's score reaches the **Pass score**, and every **Also required** condition holds. Stop.
 - **Next round** only when a blocker or should was fixed in behaviour code, or a reviewer scored under the **Pass
-  score**. A comment, doc or format-only fix needs no new round.
+  score**. It goes only to the reviewers with an open id, a score under the **Pass score**, or a finding fixed in
+  behaviour code; the others' last verdict and score stand. A comment, doc or format-only fix needs no new round.
 - **Low score with nothing open**: the next round's brief asks that reviewer what keeps its score under the pass score,
   with evidence. A reason that verifies as a blocker or should is fixed. Otherwise the score stands: the review is
   stuck on it, and the user decides.
@@ -135,7 +136,8 @@ would apply again go to the decisions.
 ## Report
 
 The mode, the rounds, and a table with a row per reviewer and a column per round holding its verdict and score: every
-reviewer that ran, in every round, with `no score` when one gave none and `no reply` when one failed. A missing row
+reviewer that ran, in every round, with `no score` when one gave none, `no reply` when one failed and `stands` when
+a round wasn't sent to it. A missing row
 means the review didn't run as this contract says; say so. Then the findings fixed and rejected, one line each; the
 nits declined, as follow-ups; and the diff size before and after review. When the mode was fallback because the user
 has no council configured, end with: `No council configured; run /agent-kit:setup to add one.`
