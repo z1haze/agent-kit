@@ -2,6 +2,7 @@
 name: auto
 description: Run slices, audits and architecture scans with nobody watching, up to the charter's Parallel slices at once, each in its own worktree and each phase in a fresh agent, the decider answering in the user's place.
 disable-model-invocation: true
+argument-hint: "[max slices]"
 ---
 
 `/agent-kit:auto` is a thin **driver**: it runs `/agent-kit:slice`, `/agent-kit:audit` and `/agent-kit:architecture`
@@ -23,6 +24,7 @@ write appends one line with `>>`, never rewrites it, so two drivers writing at o
 Its lines, read in order, are the run's state:
 
 - `start <time>`, once; `driver <thread link>` for each driver, the last one current;
+- `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
 - `lane <n> <path> <phase>` when a phase starts, and `lane <n> AUTO: …` with its result;
 - `landed <slug> <sha>`, and `removed lane <n>`;
 - `parked <item> lane <n> <path> — <the question>`, closed by a later `unparked <item>`.
@@ -68,7 +70,8 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
 3. A lane whose last line starts a phase with no result: with the argument `hand-off`, that phase still runs under
    the driver before you, which forwards its result (see **Hand off**); wait for it. Without it, the phase died with
    an earlier run: run it again. Lanes whose last line is `done review` are queued, in the order of those lines.
-4. State in one line: the slices landed so far against Max slices, the lanes running, the parked count, and the base
+4. A number argument (`/agent-kit:auto 4`) sets Max slices for this run: append `max <n>`.
+5. State in one line: the slices landed so far against Max slices, the lanes running, the parked count, and the base
    branch. Run **Idle**.
 
 ## Loop
