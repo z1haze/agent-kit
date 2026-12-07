@@ -99,8 +99,8 @@ kickoff: tell the user `/agent-kit:idea` adds to its backlog, and stop.
    ADRs and the roadmap: the Read list (`CLAUDE.md`, `GLOSSARY.md`, `docs/PRODUCT.md`, `docs/DESIGN.md`); Gates and
    Stack as the skeleton will make them, each line marked `(planned)`; Backlog with Where `docs/ROADMAP.md`, Pick
    "the first item not yet merged whose dependencies are merged and whose open questions are settled", and step 5's
-   item format, with detail going in `docs/PRODUCT.md`; Review and
-   Architecture at the template's defaults. Write `docs/agents/charter.md` from the brief's charter answers, with Run
+   item format, with detail going in `docs/PRODUCT.md`; Review, Audit
+   and Architecture at the template's defaults. Write `docs/agents/charter.md` from the brief's charter answers, with Run
    at the template's defaults. Done when both files have every template heading.
 7. **Commit** on the base branch, subject `Kickoff: <the product sentence>`. Tell the user, in one line each: the
    files written, that `/agent-kit:slice` builds the skeleton next (or `/agent-kit:auto` runs the roadmap), and that

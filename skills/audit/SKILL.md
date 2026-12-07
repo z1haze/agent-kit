@@ -5,7 +5,7 @@ disable-model-invocation: true
 argument-hint: "[full]"
 ---
 
-An **audit** runs as the profile's **Audit every** says. Each slice was already reviewed on its own, so an audit doesn't review the
+An **audit** runs as the profile's `## Audit` **Every** says. Each slice was already reviewed on its own, so an audit doesn't review the
 code again; it looks for what only shows across slices:
 
 - **consistency**: two slices solving the same kind of thing two ways, or naming one concept two ways;

@@ -47,8 +47,6 @@ only when a fresh clone passes every gate with no setup at all; installing depen
 - **Spec**: where a spec lives, how to publish it, and how to find a branch's spec (first line `Branch: slice/<slug>`).
 - **Close**: what closes a spec after the merge.
 - **Slices since the last audit**: how to count them.
-- **Audit every**: 6 slices or 1,500 changed lines since the last audit, whichever comes first (recorded and
-  generated files aside).
 
 ## Spec contents
 
@@ -64,6 +62,13 @@ for its default.
 - **Pass score**: none, or a score out of 10 every reviewer must reach before review stops.
 - **Also required**: none, or conditions that must hold before review stops (e.g. "smoke passes").
 - **Paid seats**: none, or the most one review may spend on paid council seats (e.g. `up to $3`).
+
+## Audit
+
+Leave a line out for its default.
+
+- **Every**: 6 slices or 1,500 changed lines since the last audit, whichever comes first (recorded and generated
+  files aside; `/slice` asks for `/agent-kit:audit` at this count)
 
 ## Architecture
 

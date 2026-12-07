@@ -139,7 +139,7 @@ State the phase, the branch, the spec (if any) and the last ledger line in one l
 
 1. Read the backlog, `git log --oneline <base>`, `git branch --no-merged <base>` and the open specs.
 2. Count the slices merged since the last audit commit, and the lines they changed, as the profile's Tracker says.
-   When either reaches the Tracker's **Audit every** (without one: 6 slices or 1,500 changed lines, recorded and
+   When either reaches the profile's `## Audit` **Every** (without one: 6 slices or 1,500 changed lines, recorded and
    generated files aside), tell the user to run `/agent-kit:audit` first. Stop.
    When the profile has an `## Architecture` section, count the same way from the last architecture commit (from the
    first slice when there is none). At its **Every** or more, tell the user to run `/agent-kit:architecture` first.
