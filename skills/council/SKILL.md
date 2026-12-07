@@ -21,7 +21,9 @@ The config is the first of these that exists: `$CLAUDE_CONFIG_DIR/council.md`, `
 - Read `members`, `fallback` and the optional `budget_usd` from it. The **spend limit** for this run is the lower
   of the **Paid seats** cap (the caller's, from the repo's profile, or one the user states for this run) and
   `budget_usd`; with no cap, it is 0 and no `via: api` seat can run.
-- Never put a different model, instance or effort in a seat than the one the config names.
+- Never put a different model, instance or effort in a seat than the one the config names, with one exception: from
+  a review's round 2, a seat named above `high` runs at `high`, since that round checks only open ids and changed
+  lines.
 
 ## Seat check
 

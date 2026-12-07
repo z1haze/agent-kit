@@ -23,6 +23,7 @@ The charter's Models line overrides each of these; a phase can be raised, never 
 
 | Phase | Model | Effort |
 |---|---|---|
+| Driver (each hand-off thread) | `claude-sonnet-5-5` | medium |
 | Shape (Pick, Grill, Test plan, Spec) | `claude-opus-5-5` | high |
 | Build (TDD, Smoke, Docs) | `claude-opus-5-5` | the spec ledger's `Build effort`, default medium |
 | Review and Merge | `claude-opus-5-5` | high |
@@ -74,7 +75,8 @@ The charter's Models line overrides each of these; a phase can be raised, never 
    - `empty`: end the run.
 4. **Hand off** after each `done merge`, `done audit` or `done architecture`, unless step 5 ends the run, so no
    driver thread outlives one slice. Write the run file, then `t3_thread_launch` a new
-   top-level thread with `workspaceStrategy: {type: "root"}`, this session's model selection, the title
+   top-level thread with `workspaceStrategy: {type: "root"}`, the Driver's model and effort from **Models** on this
+   session's provider instance, the title
    `auto: <repo> (<n>)`, and the message `/agent-kit:auto`. Say its link in one line, and stop: the new driver reads
    the run file and carries on.
 5. Done when Max slices have merged in this run (counted across hand-offs), or `empty`, or a stop above.
