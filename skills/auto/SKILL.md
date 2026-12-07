@@ -92,7 +92,9 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
 
    `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
    notice, read only its result's last `PHASE:` line (a missing line is `failed`), append it as `lane <n> PHASE: …`,
-   and act on it.
+   and act on it. Also append `<date> <slug> <phase> <model> <effort> <tokens>` to
+   `$(git rev-parse --git-common-dir)/agent-kit-tokens.md`, the tokens being the total the notice or `task_status`
+   reports, or `?` when neither does.
 3. **Act** on the status:
    - `done shape`: run Build next in that lane, at the effort in the spec's `Build effort:` ledger line (`grep` it;
      don't read the spec).

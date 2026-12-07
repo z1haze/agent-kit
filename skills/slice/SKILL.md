@@ -52,7 +52,10 @@ yourself, and don't read code or diffs: you carry messages between the agents an
    The user said, for this run: <their words, e.g. a review setting or "full send", or nothing>
    ```
 
-2. **Act** on the agent's last `PHASE:` line:
+2. **Log** each time the agent returns: append `<date> <slug> <segment> <model> <effort> <tokens>` to
+   `$(git rev-parse --git-common-dir)/agent-kit-tokens.md`, the tokens being the total the Agent result's usage
+   reports, or `?` when it reports none. The file is untracked and kept across runs, so segment sizes can be compared.
+3. **Act** on the agent's last `PHASE:` line:
    - `ask`: show the user everything above that line, word for word, and end your turn. Send their reply, word for
      word, to the same agent with SendMessage. Never answer for them.
    - `waiting`: end your turn. Forward each finished notice for the tasks it names to that agent.
