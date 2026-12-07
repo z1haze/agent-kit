@@ -5,9 +5,10 @@ disable-model-invocation: true
 ---
 
 A **slice** is one backlog item, built on its own branch `slice/<slug>` off the base branch and specced in one spec.
-Running `/slice` detects the phase and runs it. Shape is the one phase that needs the user throughout; Build runs on its
-own and comes back to the user only where a step below says to. With the argument `auto`, nobody is watching: see
-**Auto mode**.
+Running `/slice` walks the slice from wherever it is to merge: your session is the **driver** (see **Driver**), and each
+segment runs in its own agent. Shape is the one segment that needs the user throughout; the others come back to the
+user only where a step below says to. With the argument `phase` you are one of those agents: see **Phase agents**.
+With `auto`, nobody is watching: see **Auto mode**.
 
 Read the repo's **profile**, `docs/agents/workflow.md`, first. It names the base branch, the actors, the packs, the
 backlog, where specs live, the gates, the smoke runs and the docs to keep in step; every command, path and noun below
@@ -35,6 +36,51 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
 - The **ledger** is the spec's `## Progress` section: one line per finished step below, and one per review finding as
   the review contract writes it. Update it as each step finishes. It is how a run after `/clear` knows where it is.
 
+## Driver
+
+Without an argument, run **Detect the phase** and start agents for what it finds. Do none of the segments' work
+yourself, and don't read code or diffs: you carry messages between the agents and the user.
+
+1. **Start** the segment with the native Agent tool, `subagent_type: "general-purpose"`, with the model and effort
+   `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives it (Build's effort: `grep` the spec for `Build effort:`, don't read
+   it), and this task, filled in:
+
+   ```
+   In <abs path of the repo>, read <kit path>/skills/slice/SKILL.md and follow it with the argument `phase`.
+   Segment: <Shape | Build | Review and Merge>. In every kit file, `${CLAUDE_PLUGIN_ROOT}` is <kit path> and
+   `${CLAUDE_SKILL_DIR}` is <kit path>/skills/slice.
+   The user said, for this run: <their words, e.g. a review setting or "full send", or nothing>
+   ```
+
+2. **Act** on the agent's last `PHASE:` line:
+   - `ask`: show the user everything above that line, word for word, and end your turn. Send their reply, word for
+     word, to the same agent with SendMessage. Never answer for them.
+   - `waiting`: end your turn. Forward each finished notice for the tasks it names to that agent.
+   - `done shape`: start Build. `done build`: start Review and Merge. Say each in one line; the user doesn't
+     `/clear` or rerun.
+   - `done merge`: report the agent's line and stop.
+   - `due audit`, `due architecture`, `empty`: tell the user what it says and stop.
+   - `failed`, or no line: tell the user why, and stop. Rerunning `/slice` resumes from the ledger.
+
+## Segments
+
+The **segments** are Shape (from Pick), Build (steps 1–4), Review (step 5) and Merge (step 6). An agent started with
+`phase` or `auto` runs only the ones its task or the phase detection names, then returns, ending with one line,
+`PHASE: <status> <slug> — <one line>`. Status is `done shape`, `done build`, `done review`, `done merge`, `conflict`,
+`due audit`, `due architecture`, `empty` (nothing pickable), `failed: <why>`, or one the mode below adds. Each "tell
+the user … Stop" returns the matching line instead.
+
+## Phase agents
+
+`phase` is how the driver runs a segment while the user is there. Every step holds, with these changes:
+
+- **You can't reach the user directly.** Wherever a step asks, shows or proposes something to them, or waits for them,
+  reply with it as they should read it, end with `PHASE: ask`, and stop. Their answer arrives as your next message.
+  This holds inside the skills you call, grilling included.
+- **T3 delegates** report to the driver, not to you: end with `PHASE: waiting <slug> — <task ids>` and stop; the driver
+  forwards each notice.
+- **Review and Merge** run in one agent: after `done review`, carry straight on.
+
 ## Auto mode
 
 `/agent-kit:slice auto` is how `/agent-kit:auto` runs a slice unattended. Every step holds, with these changes:
@@ -42,22 +88,17 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
 - **The decider stands in for the user** (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`): every point below or in the
   review contract that asks, shows or proposes something to the user, or waits for them to agree, confirm, pick or
   settle. Send it all of one step's open questions in one request.
-- **One segment per run**: Shape (from Pick), Build (steps 1–4), Review (step 5) or Merge (step 6). Run the segment
-  the phase detection finds, then return.
+- **One segment per run**: the one the phase detection finds (see **Segments**).
 - **Lanes**: the driver runs each slice in its own worktree, a lane, made detached at the base branch's tip with its
   own environment (the profile's Stack). There, Detect treats the detached HEAD as the base branch, and Pick doesn't
   pull: it branches `slice/<slug>` from HEAD. Never check out the base branch in a lane; the driver lands the slice.
-- **Return**: end with one line, `AUTO: <status> <slug> — <one line>`. Status is `done shape`, `done build`,
-  `done review`, `done merge`, `conflict`, `parked`, `due audit`, `due architecture`, `empty` (nothing
-  pickable) or `failed: <why>`. Each "tell the user … Stop" returns the matching line instead.
+- **Return**: one more status, `parked`.
 - **Pick** takes the item the Backlog rule ranks first, skipping each item the driver names as parked and each with
   an unmerged `slice/` branch, and states the pick in one line. When no item is pickable by the Backlog rule, it
   returns `empty`, naming what each remaining item waits on. The backlog's order and the charter's order are never a
   decider question.
 - **Grill**: don't call the grilling skill, which waits on the user. Answer the questions it would ask yourself, as
   the decider's first step says; the rest go to the decider, still as stories. Done when every question has an answer.
-- **Spec** also gets the ledger line `Build effort: medium`, or `high` when the slice touches security, auth, stored
-  data, concurrency or more than two audit areas, or Shape found it harder than its item suggested.
 - **Merge** asks no permission, and runs when the driver's queue reaches the slice. First send the review's declined
   nits to the decider, asking which are worth a slice of their own work; write those it keeps as one backlog item,
   `follow-ups from <slug>`, the way `/idea` writes items, committed with the slice. None kept: no item. Never settle
@@ -130,9 +171,9 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
 
    For **architecture**: instead of grilling, call the Skill tool with `mattpocock-skills:codebase-design` and design
    the deepened module's interface twice, as its design-it-twice pattern says, starting from the item's card. Then
-   invoke `agent-kit:council` (on `council unavailable`, two `agent-kit:reviewer` agents with the lens `ranking`) with
-   the request: the item, its card, each interface option, `Advise only. Do not edit, commit, push, comment on PRs, or
-   start subagents.`, and "Pick one option by the criteria at `${CLAUDE_PLUGIN_ROOT}/reference/criteria.md`, and name
+   invoke `agent-kit:council` (on `council unavailable`, two `agent-kit:reviewer` agents with the lens `ranking`, on the
+   model and effort `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives them) with the request: the item, its card, each
+   interface option, `Advise only. Do not edit, commit, push, comment on PRs, or start subagents.`, and "Pick one option by the criteria at `${CLAUDE_PLUGIN_ROOT}/reference/criteria.md`, and name
    which tests move to the new interface and which are deleted as covered there. Reply: OPTION: <n> REASON: <one
    line>." Take the option every seat picks; name new terms in the glossary as `mattpocock-skills:domain-modeling`
    says. Done when the seats agree, or the user picks between the options they split on.
@@ -157,9 +198,10 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    go to the backlog the way `/idea` writes items. Done when the user agrees the scope.
 5. **Spec**: write it from the conversation with [spec-template.md](spec-template.md) and what the profile's Spec
    contents add to it, without re-interviewing. Its first line is `Branch: slice/<slug>`, and its ledger records Shape
-   as done. Write an ADR for each hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this
-   slice goes in the doc that owns it, not only in the spec. Publish the spec as the profile's Tracker says.
-6. Tell the user: `/clear`, then `/agent-kit:slice` to build. Stop.
+   as done, with the line `Build effort: medium`, or `high` when the slice touches security, auth, stored data,
+   concurrency or more than two audit areas, or Shape found it harder than its item suggested. Write an ADR for each
+   hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this slice goes in the doc that owns it, not only in the spec. Publish the spec as the profile's Tracker says.
+6. Return `done shape`.
 
 ## Build
 
@@ -172,7 +214,7 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    that covers the change where the profile says to. Done when every one passes.
 4. **Docs**: check every decision and every change an actor would notice against each doc in the profile's Docs list,
    and against every open backlog item and spec that mentions what changed. Done when each one already matches or is
-   updated in this slice. It comes before Review so the reviewers read finished docs.
+   updated in this slice. It comes before Review so the reviewers read finished docs. Then return `done build`.
 5. **Review**: commit the working tree as `wip: review round <n>` (squashed at Merge), so each round can diff against
    the last. Run the review contract with the target `git diff <base>` plus untracked files and the spec as the intent.
    Before each later round, commit the fixes as the next `wip:` commit. After every fix, stay green, keep step 3's smoke

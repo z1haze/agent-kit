@@ -29,7 +29,7 @@ Missing: tell the user to install `mattpocock-skills` (`/agent-kit:setup` step 2
 HTML report, and at Approve the passing candidates up to Max items are approved without asking, since council already
 ranked them; the decider (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) settles only a candidate the seats split on,
 and one it can't is parked in the log. End with one line,
-`AUTO: <done architecture | failed: <why>> - — <the items added, or nothing>`.
+`PHASE: <done architecture | failed: <why>> - — <the items added, or nothing>`.
 
 ## Evidence
 

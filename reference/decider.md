@@ -15,15 +15,15 @@ the owner wants, how they usually decide, and the topics they always decide them
 2. **Ask the owner list.** A question on the charter's **Ask me** list is `needs owner` at once; nobody else answers
    it.
 3. **Council**: invoke `agent-kit:council` with the decide brief below, every open question of the step in one
-   request. On `council unavailable`, start two seats yourself, in parallel: `delegate_task` with
-   `model: claude-fable-5-2`, `options: {effort: "xhigh"}` on this session's provider instance (`role: "design"`), or,
-   without T3 tools, two `agent-kit:reviewer` agents with `model: fable` and the lens `ranking`. Check each claim a
+   request. On `council unavailable`, start two seats yourself, in parallel: `delegate_task` on this session's
+   provider instance (`role: "design"`), or, without T3 tools, two `agent-kit:reviewer` agents with the lens `ranking`,
+   each on the **Decider seat** model and effort in `${CLAUDE_PLUGIN_ROOT}/reference/models.md`. Check each claim a
    seat makes about the code before using it.
 4. **Settle each question** by the replies:
    - Every seat gives the same answer with `high` confidence: take it.
    - Every seat replies `NEEDS OWNER`: `needs owner`.
-   - Otherwise (answers differ, or any `low`): one **tiebreak** seat, `claude-fable-5-2` at effort `max` the same way,
-     with the brief, the question and each seat's reply and reason. Take its answer; its `NEEDS OWNER` is
+   - Otherwise (answers differ, or any `low`): one **tiebreak** seat, started the same way on models.md's **Tiebreak**
+     row, with the brief, the question and each seat's reply and reason. Take its answer; its `NEEDS OWNER` is
      `needs owner`.
 5. **Record** each answer taken, in the spec's Assumptions (an audit's notes; an architecture scan's log) as
    `decided by <council | tiebreak>: <question> → <answer> (<reason>)`. One that would apply again beyond this work

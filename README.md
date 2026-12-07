@@ -9,7 +9,7 @@ itself in a few files under `docs/agents/`.
 |---|---|
 | `/agent-kit:setup` | Checks this machine and repo, drafts the repo's profile if it has none, and optionally sets up council |
 | `/agent-kit:idea` | Adds an idea to the backlog as one slice-ready item |
-| `/agent-kit:slice` | Walks the next slice: pick, grill, test plan, spec, build, review, merge. Each run resumes where the last stopped |
+| `/agent-kit:slice` | Walks the next slice: pick, grill, test plan, spec, build, review, merge, in one session. Run it on Sonnet: it hands each segment to an agent on the model and effort in `reference/models.md` and relays their questions to you. A rerun resumes where the last stopped |
 | `/agent-kit:audit [full]` | After every third slice: reviews what the slices changed together, for what a per-slice review can't see |
 | `/agent-kit:auto` | Runs slices, audits and scans unattended (needs T3 Code): two slices at once by default, each in its own worktree and environment, landing one at a time; each phase in a fresh agent with its own model and effort, questions answered by council or stronger models from the repo's charter, stopping only for what only you can answer |
 | `/agent-kit:architecture` | Every few slices (opt-in): finds deepening opportunities with evidence in recently changed code, has council rank them, and adds the top ones to the backlog. `/slice` then builds them with council settling the design |

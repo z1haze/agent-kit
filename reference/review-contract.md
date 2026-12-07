@@ -27,8 +27,9 @@ Check once, at the first round, and state the mode in one line:
   each seat's verdict, score and findings in the format below, or `council unavailable` when the user has no council
   configured or none of its seats can run.
 - **Fallback**: when council replies `council unavailable`, spawn agents of type `agent-kit:reviewer` in parallel,
-  one per lens, each with the brief below plus its lens. For `/slice`, exactly three: **intent** (does the change do
-  what the intent says, for every caller), **rules** (the rules, docs and decisions), **simplicity** (code, tests or
+  one per lens, each with the brief below plus its lens, on the model and effort
+  `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives that round's reviewers. For `/slice`, exactly three: **intent**
+  (does the change do what the intent says, for every caller), **rules** (the rules, docs and decisions), **simplicity** (code, tests or
   guards the intent doesn't need). For `/audit`, exactly one per group: **cross-slice** (consistency, duplication,
   dead code, rules and drift). Use no other agent type, whatever else is installed: an older `break-it`,
   `rules-reviewer` or a general-purpose agent doesn't follow this brief's reply format.
@@ -131,8 +132,12 @@ would apply again go to the decisions.
   stuck on it, and the user decides.
 - **Budget**: **Max rounds**. Up to 2 more only for security, auth, data loss or concurrency, while a blocker with
   evidence stays open.
-- **Stuck**: an id still disputed after two replies, or the budget ends with one open: show both sides in 2-3 lines
-  each and the user decides. Budget end is not approval.
+- **Tiebreak**: an id still disputed after two replies goes to one `agent-kit:reviewer` on the **Tiebreak** row of
+  `${CLAUDE_PLUGIN_ROOT}/reference/models.md`, with the lens `ranking`, the brief, the finding, both sides and
+  `Reply: UPHELD or REJECTED, REASON: <one line, with evidence>.` Check its evidence; its ruling closes the id, and
+  the report shows both sides and the ruling.
+- **Stuck**: the budget ends with an id open: show both sides in 2-3 lines each and the user decides. Budget end is
+  not approval.
 
 ## Report
 

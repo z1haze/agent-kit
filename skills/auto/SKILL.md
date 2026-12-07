@@ -27,7 +27,7 @@ Its lines, read in order, are the run's state:
   the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver, the last one
   current;
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
-- `lane <n> <path> <phase>` when a phase starts, and `lane <n> AUTO: …` with its result;
+- `lane <n> <path> <phase>` when a phase starts, and `lane <n> PHASE: …` with its result;
 - `landed <slug> <sha>`, and `removed lane <n>`;
 - `parked <item> lane <n> <path> — <the question>`, closed by a later `unparked <item>`.
 
@@ -35,17 +35,7 @@ Create it on the first run.
 
 ## Models
 
-The charter's Models line overrides each of these; a phase can be raised, never lowered, by what it reports.
-
-| Phase | Model | Effort |
-|---|---|---|
-| Driver (each hand-off thread) | `claude-sonnet-5-5` | medium |
-| Shape (Pick, Grill, Test plan, Spec) | `claude-opus-5-5` | high |
-| Build (TDD, Smoke, Docs) | `claude-opus-5-5` | the spec ledger's `Build effort`, default medium |
-| Review and Merge | `claude-opus-5-5` | high |
-| Audit | `claude-opus-5-5` | high |
-| Architecture | `claude-opus-5-5` | high |
-| Decider | council, else `claude-fable-5-2` xhigh ×2, tiebreak `claude-fable-5-2` max | as the decider says |
+Every model and effort below comes from `${CLAUDE_PLUGIN_ROOT}/reference/models.md` and the charter's Models line.
 
 ## Lanes
 
@@ -97,11 +87,11 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
    You run unattended: nobody will answer a question. Where the skill would ask the user, follow its Auto mode and
    <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else.
    Parked items, skip them: <list or none>
-   End with the one AUTO: line the skill's Auto mode defines.
+   End with the one PHASE: line the skill defines.
    ```
 
    `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
-   notice, read only its result's last `AUTO:` line (a missing line is `failed`), append it as `lane <n> AUTO: …`,
+   notice, read only its result's last `PHASE:` line (a missing line is `failed`), append it as `lane <n> PHASE: …`,
    and act on it.
 3. **Act** on the status:
    - `done shape`: run Build next in that lane, at the effort in the spec's `Build effort:` ledger line (`grep` it;
@@ -127,7 +117,7 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
    `t3_thread_launch` a new top-level thread with `workspaceStrategy: {type: "root"}`, the Driver's model and effort
    from **Models** on this session's provider instance, the title `auto: <repo> (<n>)`, and the message
    `/agent-kit:auto hand-off`. Append `driver <its link>`, say its link in one line, and start no more phases. A phase
-   this thread started still reports here: append its `lane <n> AUTO: …` line and `t3_thread_send` that line to the
+   this thread started still reports here: append its `lane <n> PHASE: …` line and `t3_thread_send` that line to the
    current driver (the run file's last `driver` line), nothing else. A message holding such a line is a finished
    notice for that lane. Done when every phase this thread started has reported.
 5. Done when no lane is open (parked lanes aside), no phase is running, and new slices have stopped.
