@@ -23,7 +23,9 @@ The **run file** is `.git/agent-kit-auto.md`: untracked, outside every diff, and
 write appends one line with `>>`, never rewrites it, so two drivers writing at once (see **Hand off**) lose nothing.
 Its lines, read in order, are the run's state:
 
-- `start <time>`, once; `driver <thread link>` for each driver, the last one current;
+- `start <time>` each time a run starts without the argument `hand-off`: the slices landed and `max` count only from
+  the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver, the last one
+  current;
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
 - `lane <n> <path> <phase>` when a phase starts, and `lane <n> AUTO: …` with its result;
 - `landed <slug> <sha>`, and `removed lane <n>`;
