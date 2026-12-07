@@ -30,7 +30,7 @@ default is the scope.
 holds, but the decider (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) stands in for the user at Settle, at any stuck
 review, and at Merge, which asks no permission. Its answers are recorded in the notes and the decisions. A
 `needs owner` finding is deferred to a backlog item holding the question, not parked: the audit still merges. End
-with one line, `AUTO: <done audit | continue | failed: <why>> audit/<date> — <one line>`.
+with one line, `AUTO: <done audit | failed: <why>> audit/<date> — <one line>`.
 
 ## Steps
 

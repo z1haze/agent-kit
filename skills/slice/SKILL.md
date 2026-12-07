@@ -48,7 +48,7 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
   own environment (the profile's Stack). There, Detect treats the detached HEAD as the base branch, and Pick doesn't
   pull: it branches `slice/<slug>` from HEAD. Never check out the base branch in a lane; the driver lands the slice.
 - **Return**: end with one line, `AUTO: <status> <slug> — <one line>`. Status is `done shape`, `done build`,
-  `done review`, `done merge`, `conflict`, `continue`, `parked`, `due audit`, `due architecture`, `empty` (nothing
+  `done review`, `done merge`, `conflict`, `parked`, `due audit`, `due architecture`, `empty` (nothing
   pickable) or `failed: <why>`. Each "tell the user … Stop" returns the matching line instead.
 - **Pick** takes the item the Backlog rule ranks first, skipping each item the driver names as parked and each with
   an unmerged `slice/` branch, and states the pick in one line. When no item is pickable by the Backlog rule, it
@@ -189,7 +189,9 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
      per repeated rule, below;
    - the proposed commit message, in the profile's Commits style. When review fixed a rule finding, its body ends with
      `Rules fixed in review: R<n> (<file>), …`, each file from the repo root (a pack's rule: the pack's path), e.g.
-     `Rules fixed in review: R1 (apps/db/AGENTS.md)`.
+     `Rules fixed in review: R1 (apps/db/AGENTS.md)`. Its body also carries each `decided by` line from the spec's
+     Assumptions, word for word, one per line starting `decided by`, above any `Rules fixed in review:` line: the spec
+     is deleted at close, so the commit is where they stay.
 
    A **repeated rule** is one this review fixed that `git log <base> -F --grep "R<n> (<file>)"` shows an earlier
    slice's review fixed too (a bare `R1`, or `<file> R1`, would also match `R12` and nested `AGENTS.md` paths): its

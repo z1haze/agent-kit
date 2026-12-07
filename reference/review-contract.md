@@ -103,7 +103,8 @@ Every finding, before acting on it:
    check the quotes. They match: confirmed. **Untestable**: confirmed when the spec line is real and no seam reaches
    it; the fix is the design change that makes it testable, or dropping the line with the user.
 3. **Confirmed blocker or should**: the smallest fix. Prefer deleting or narrowing over a new lock, cache, helper or
-   option. If the fix changes what an actor sees and the spec didn't settle it, ask the user first.
+   option. If the fix changes what an actor sees, or changes a rule instead of the code that broke it, and the spec didn't
+   settle it, ask the user first.
 4. **Nit**: never fixed during the review, however cheap: a nit fix grows the diff the next round must re-review.
    Decline it in one line and list it as a follow-up in the report; the user picks which to do afterwards. A nit never
    starts another round.

@@ -97,7 +97,7 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
    You run unattended: nobody will answer a question. Where the skill would ask the user, follow its Auto mode and
    <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else.
    Parked items, skip them: <list or none>
-   Keep your context under 100k tokens. End with the one AUTO: line the skill's Auto mode defines.
+   End with the one AUTO: line the skill's Auto mode defines.
    ```
 
    `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
@@ -115,7 +115,6 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
      `landed <slug> <sha>`, **Remove** the lane, and start the next queued Merge. A hand-off is due.
    - `conflict`: the rebase onto the base branch conflicted. Run Build next in that lane; it leaves the queue.
    - `done audit`, `done architecture`: run **Idle**. A hand-off is due.
-   - `continue`: the same phase again in a fresh agent. A phase on its third `continue` is parked as `stalled`.
    - `due audit`, `due architecture`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
      lane is open (parked lanes aside), run that skill in the main checkout, on the base branch, alone.
    - `parked`: append `parked <item> lane <n> <path> — <question>`, run the Stack **Stop** in the lane but keep it for
@@ -137,5 +136,5 @@ phases are separate agents that must share one checkout. With Stack `None`, skip
 
 `PushNotification` one line, then report: the slices landed (slug and commit), each audit and architecture scan with
 its result, each Parked item with its lane's path and its question as a story with the options and the decider's
-reasons, and how many decider answers were taken (they're in each spec's Assumptions; `grep -r "decided by" <specs>`
-finds them). To unpark one, the user writes `answer: …` in its spec's ledger and runs `/agent-kit:auto` again.
+reasons, and how many decider answers the landed slices took
+(`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them in each slice's commit body). To unpark one, the user writes `answer: …` in its spec's ledger and runs `/agent-kit:auto` again.
