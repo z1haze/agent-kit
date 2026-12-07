@@ -7,13 +7,13 @@ itself in a few files under `docs/agents/`.
 
 | Command | What it does |
 |---|---|
-| `/agent-kit:setup` | Checks this machine and repo, drafts the repo's profile if it has none, and optionally sets up council |
+| `/agent-kit:setup` | Checks this machine and repo, drafts the repo's profile (and, for `/agent-kit:auto`, its charter) if it has none, points an empty repo to `/agent-kit:kickoff`, and optionally sets up council |
 | `/agent-kit:kickoff [idea \| from <path>]` | Starts a new repo from an idea, or a rebuild of an existing product: brief, glossary, ADRs for the hard-to-reverse choices, a short design, a roadmap that opens with a walking skeleton, the profile and the charter. It stops for you three times: the brief, the decisions, the plan |
 | `/agent-kit:idea` | Adds an idea to the backlog as one slice-ready item |
 | `/agent-kit:slice` | Walks the next slice: pick, grill, test plan, spec, build, review, merge, in one session. Run it on Sonnet: it hands each segment to an agent on the model and effort in `reference/models.md` and relays their questions to you. A rerun resumes where the last stopped |
-| `/agent-kit:audit [full]` | After every third slice: reviews what the slices changed together, for what a per-slice review can't see |
-| `/agent-kit:auto` | Runs slices, audits and scans unattended (needs T3 Code): two slices at once by default, each in its own worktree and environment, landing one at a time; each phase in a fresh agent with its own model and effort, questions answered by council or stronger models from the repo's charter, stopping only for what only you can answer |
-| `/agent-kit:architecture` | Every few slices (opt-in): finds deepening opportunities with evidence in recently changed code, has council rank them, and adds the top ones to the backlog. `/slice` then builds them with council settling the design |
+| `/agent-kit:audit [full]` | When `/slice` asks for it, at the profile's Audit Every (default 6 slices or 1,500 changed lines): reviews what the slices changed together, for what a per-slice review can't see, and fixes what's confirmed. `full` reviews the whole codebase instead |
+| `/agent-kit:auto [max slices]` | Runs slices, audits and scans unattended (needs T3 Code, and the profile's Stack section): two slices at once by default, each in its own worktree and environment, landing one at a time; each phase in a fresh agent with its own model and effort, questions answered by council or stronger models from the repo's charter, stopping only for what only you can answer |
+| `/agent-kit:architecture` | When `/slice` asks for it, at the profile's Architecture Every (default 6 slices; never without that section): finds deepening opportunities with evidence in recently changed code, has council rank them, and adds the top ones to the backlog. `/slice` then builds them with council settling the design |
 
 ## Install
 
@@ -25,8 +25,8 @@ itself in a few files under `docs/agents/`.
 
 Run these once per machine. A repo that lists the plugin in its `.claude/settings.json` registers the marketplace
 for you, so only the install is needed, but it doesn't install the plugin by itself. Installing agent-kit also
-installs the `mattpocock-skills` plugin it depends on, from Matt Pocock's own marketplace, which must be added first. For a private copy of this repo, your git needs
-to reach it without a prompt (`gh auth login`, then `gh auth setup-git`).
+installs the `mattpocock-skills` plugin it depends on, from Matt Pocock's own marketplace, which must be added first.
+For a private copy of this repo, your git needs to reach it without a prompt (`gh auth login`, then `gh auth setup-git`).
 
 Then run `/agent-kit:setup` inside the repo.
 
@@ -34,7 +34,7 @@ Then run `/agent-kit:setup` inside the repo.
 
 | | Where | Shared with |
 |---|---|---|
-| The process: skills, review contract, criteria, probes, templates | this plugin | everyone who installs it |
+| The process: skills, review contract, decider, models, criteria, probes, templates | this plugin | everyone who installs it |
 | The repo's facts: gates, backlog, docs to keep in step, review rules (rounds, pass score, paid-seat cap) | the repo's `docs/agents/workflow.md` (the **profile**), plus optional `criteria.md`, `break-it.md`, `audit-areas.md`, `decisions.md` | everyone working in the repo |
 | What you want when you're not there to ask (goals, defaults, topics that always wait for you, run limits), for `/agent-kit:auto` | the repo's `docs/agents/charter.md` | everyone working in the repo |
 | Who reviews for you: council seats (models, where they run, effort) and your own spend cap | `council.md` in your Claude folder (`$CLAUDE_CONFIG_DIR`, or `~/.claude`) | only you |
