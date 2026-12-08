@@ -44,10 +44,13 @@ A lane is a worktree at `<repo>-lanes/<n>` beside the repo, `n` the lowest numbe
 Pick to landing. The driver makes lanes itself, not with `delegate_task`'s `isolation: "worktree"`, because a slice's
 phases are separate agents that must share one checkout. With Stack `None`, skip every Stack command below.
 
+Run every Stack command as the profile writes it, with its output redirected to a file and never piped: a reader that
+exits early (`| head`) can leave the command running for good.
+
 - **Make**: `git worktree add --detach <path> <base>`, link each Stack **Shared** path from the main checkout into it
   (`ln -s <main>/<p> <path>/<p>`), and run the Stack **Start** there. Done when its **Health** passes.
-- **Check**: before every phase, run the Stack **Health** in the checkout the phase runs in, as written and never
-  piped: its exit code decides, and its output is kept (e.g. redirected to a file) for the report. On a failure, run
+- **Check**: before every phase, run the Stack **Health** in the checkout the phase runs in: its exit code decides,
+  and its output is kept for the report. On a failure, run
   its **Start**, then **Health** again. Still failing: start no more phases, and end the run once the running ones
   report, with the Health output in the report.
 - **Remove**: the Stack **Stop** in the lane, `git worktree remove <path>`, then, when the lane has a slice branch,
