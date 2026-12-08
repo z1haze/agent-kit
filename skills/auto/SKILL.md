@@ -27,6 +27,8 @@ and after the time, are the run's state:
 - `start <YYYY-MM-DD HH:MM>` each time a run starts without the argument `hand-off`: the slices landed and `max`
   count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver, the last one
   current;
+- `kit <path>`, this skill's `${CLAUDE_PLUGIN_ROOT}`, after each `start`: the run's kit, so a plugin update partway
+  through changes nothing until the next run;
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
 - `lane <n> <path> <phase> <model> <effort>` when a phase starts, and `lane <n> PHASE: …` with its result;
 - `landed <slug> <sha>`, and `removed lane <n>`;
@@ -61,6 +63,10 @@ exits early (`| head`) can leave the command running for good.
 
 ## Start
 
+With the argument `hand-off`, when the run file's last `kit` line isn't this skill's `${CLAUDE_PLUGIN_ROOT}` and that
+folder still exists, read its `skills/auto/SKILL.md` and follow that instead, with that folder as
+`${CLAUDE_PLUGIN_ROOT}`. When the folder is gone, append `kit` with this one and carry on.
+
 1. Check: the `t3-code` tools are listed (load `delegate_task` with ToolSearch first) and `orchestrator_capabilities`
    resolves the models above on this session's provider instance. Missing: tell the user `/agent-kit:auto` needs T3
    Code, and stop. The main checkout is on the base branch with a clean tree, apart from the run file.
@@ -91,6 +97,8 @@ exits early (`| head`) can leave the command running for good.
    You run unattended: nobody will answer a question. Where the skill would ask the user, follow its Auto mode and
    <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else.
    Parked items, skip them: <list or none>
+   Other lanes run the same commands at the same time: stop only processes you started, by their task id or PID, never
+   by a name pattern (`pkill -f`, `killall`).
    Just before your last line, run `python3 -I <kit path>/skills/slice/tokens.py log <slug, or -> <phase>`.
    End with the one PHASE: line the skill defines.
    ```
@@ -116,7 +124,8 @@ exits early (`| head`) can leave the command running for good.
    - `due audit`, `due architecture`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
      lane is open (parked lanes aside), run that skill in the main checkout, on the base branch, alone.
    - `parked`: append `parked <item> lane <n> <path> — <question>`, run the Stack **Stop** in the lane but keep it for
-     the answer, and `PushNotification` the question in one line. With the charter's On park `stop`, start no new
+     the answer, `PushNotification` the question in one line, and say it in your thread in the **Question** form under
+     End. With the charter's On park `stop`, start no new
      phases and end the run once the running ones report.
    - `failed`: run the same phase once more one effort level higher, saying why the last run failed. A second
      `failed`: park the item as `failed: <why>`, as above.
@@ -129,14 +138,24 @@ exits early (`| head`) can leave the command running for good.
    current driver (the run file's last `driver` line), nothing else. When that send fails because the thread is
    gone, read the last `driver` line again and send there if it changed; if not, launch a new driver as above, append
    its `driver` line, `PushNotification` its link in one line, and send the line to it. A message holding such a line
-   is a finished notice for that lane. Done when every phase this thread started has reported.
+   is a finished notice for that lane, already in the run file: don't append it again. Done when every phase this thread started has reported.
 5. Done when no lane is open (parked lanes aside), no phase is running, and new slices have stopped.
 
 ## End
 
-`PushNotification` one line, then report: why new slices stopped (Max slices, or the `PHASE:` line that stopped them,
-word for word), the slices landed (slug and commit), the tokens the run's phases used (`python3 -I
-${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the time in the last start line>"`), each audit and
-architecture scan with its result, each Parked item with its lane's path and its question as a story with the options and the decider's
-reasons, and how many decider answers the landed slices took
-(`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them in each slice's commit body). To unpark one, the user writes `answer: …` in its spec's ledger and runs `/agent-kit:auto` again.
+`PushNotification` one line, then report. With parked items, the report opens with how many questions need the user,
+then each as a **Question**:
+
+- what is set aside, and that none of it has landed;
+- the question as a story an actor would recognise, each option on its own line with what the user would see change,
+  the recommendation, and why it is theirs to answer;
+- how to answer: add the line `answer: <option>` to the spec, linked by its absolute path, and run `/agent-kit:auto`
+  again.
+
+Write it for someone who has never read the kit: no "parked", "lane", "ledger", "decider" or test names.
+
+After them: why new slices stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the slices
+landed (slug and commit), the tokens the run's phases used (`python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py
+total "<the time in the last start line>"`), each audit and architecture scan with its result, and how many decider
+answers the landed slices took (`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them
+in each slice's commit body).
