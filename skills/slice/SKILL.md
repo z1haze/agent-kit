@@ -18,8 +18,10 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
   changes: note each gate and smoke run that passes in the ledger (an audit's notes) as `passed <command> <tree>`
   (the tree is `git add -A && git write-tree`), and skip a run whose last pass was on the current tree. A gate's pass
   also holds while `git diff --name-only <passed tree> <current tree>` lists only paths the profile's Gates
-  **Not read** line covers, and a smoke run's while nothing changed since it meets the run's condition. Report a
-  skipped run with the pass it relies on.
+  **Not read** line covers, and a smoke run's while nothing changed since it meets the run's condition. A change to comments alone runs
+  nothing, so every test's and smoke run's pass holds across it, and only the gates that read source text (lint,
+  format, type checks) run again; a comment a tool runs or obeys (a doc test's example, a lint or type directive) is
+  code. Report a skipped run with the pass it relies on.
 - The **kit** is this plugin, at `${CLAUDE_PLUGIN_ROOT}`. A **pack** is a folder of rules shared by a family of repos,
   outside the kit; the profile's Packs line gives each one's path. A pack may hold numbered rules, a `criteria.md` and
   a `break-it.md`.
@@ -109,11 +111,9 @@ the user … Stop" returns the matching line instead.
   decider question.
 - **Grill**: don't call the grilling skill, which waits on the user. Answer the questions it would ask yourself, as
   the decider's first step says; the rest go to the decider, still as stories. Done when every question has an answer.
-- **Merge** asks no permission, and runs when the driver's queue reaches the slice. First send the review's declined
-  nits to the decider, asking which are worth a slice of their own work: a nit is kept only when every seat keeps it,
-  and a split drops it with no tiebreak. Write those kept as one backlog item, `follow-ups from <slug>`, the way
-  `/idea` writes items, committed with the slice. None kept: no item. Never settle the nits yourself, and the spec
-  closing doesn't drop them: the item holds each kept nit's text. Merge's backlog items for defects and repeated
+- **Merge** asks no permission, and runs when the driver's queue reaches the slice. The review's declined nits go to
+  no decider and get no backlog item: each goes in the commit body as one line, `declined nit: <file>:<line> <claim>`,
+  above the `decided by` lines, so the spec closing doesn't lose them. Merge's backlog items for defects and repeated
   rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
   fetch first, and onto the remote's), and stay green with step 3's smoke runs passing on the rebased tree. On a
