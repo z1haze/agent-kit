@@ -4,15 +4,18 @@
   tokens.py log <slug> <phase> [--agent <agentId>] [--effort <effort>] [--alone]
       append `<date> <HH:MM> <slug> <phase> <model> <effort> <tokens> <id> <use>` to the token log, `?` when unknown:
       <id> is the session, `<session>/<agentId>` with --agent, and <use> its tokens by model and kind, as JSON;
-      print that line's tokens and estimated cost by kind and by model
+      print `Logged as <id>`, then that line's tokens and estimated cost by kind and by model
+  tokens.py show <id>
+      print the same tables for the log's last line with that id, counted again from its session file
   tokens.py total <slug | "YYYY-MM-DD HH:MM">
       print the tokens and estimated cost of the token log's lines for that slug, or from that time on, by kind, by
-      phase and by model
+      phase and by model, each session counted again from its file
 
-`log` counts this session (with `--agent`, only that Agent subagent of it), its Agent subagents, and every T3 thread
+`log` counts this session (with `--agent`, only that Agent subagent of it), the Agent subagents under it, and every T3 thread
 it started with `delegate_task`, recursively: a T3 child's session opens with the task text it was given. With
-`--alone`, only this session's own transcript. A reply written after this runs isn't counted. The counts are
-cumulative, so in `total` a later line with the same id replaces the earlier one.
+`--alone`, only this session's own transcript. A reply written after `log` runs isn't in its line, so `show` and
+`total` count the line's session again, and keeps the line's own numbers when the session file is gone. The counts are cumulative,
+so in `total` a later line with the same id replaces the earlier one.
 
 The kinds are the API's usage fields: input, cache writes (5-minute and 1-hour), cache reads and output. Thinking is
 part of output, at the output rate; `total` shows it as its own line under output. Each message is priced at its own
@@ -111,6 +114,24 @@ def with_subagents(path):
     return [path] + glob.glob(os.path.join(path[:-len(".jsonl")], "subagents", "*.jsonl"))
 
 
+def agent_tree(folder, agent):
+    """An Agent subagent's transcript and those of the subagents it started: all sit in one folder, each one's
+    .meta.json naming its parent."""
+    children = {}
+    for meta in glob.glob(os.path.join(folder, "agent-*.meta.json")):
+        try:
+            with open(meta) as f:
+                parent = json.load(f).get("parentAgentId")
+        except ValueError:
+            continue
+        children.setdefault(parent, []).append(os.path.basename(meta)[len("agent-"):-len(".meta.json")])
+    ids = [agent]
+    for a in ids:  # grows as it goes, so every depth is reached
+        ids += [c for c in children.get(a, []) if c not in ids]
+    paths = [os.path.join(folder, f"agent-{a}.jsonl") for a in ids]
+    return [p for p in paths if os.path.exists(p)]
+
+
 def count(roots, alone):
     seen, use, model, tasks, done = set(), {}, None, [], set(roots)
     for p in roots:
@@ -139,13 +160,17 @@ def count(roots, alone):
     return use, model
 
 
-def log(slug, phase, agent, effort, alone):
-    sid = os.environ.get("CLAUDE_CODE_SESSION_ID")
+def transcripts(sid, agent, alone):
+    """The files a line's count starts from: the session's, or those of one Agent subagent of it."""
     own = glob.glob(os.path.join(SESSIONS, f"{sid}.jsonl")) if sid else []
     if own and agent:
-        roots = glob.glob(os.path.join(own[0][:-len(".jsonl")], "subagents", f"agent-{agent}.jsonl"))
-    else:
-        roots = ([own[0]] if alone else with_subagents(own[0])) if own else []
+        return agent_tree(os.path.join(own[0][:-len(".jsonl")], "subagents"), agent)
+    return ([own[0]] if alone else with_subagents(own[0])) if own else []
+
+
+def log(slug, phase, agent, effort, alone):
+    sid = os.environ.get("CLAUDE_CODE_SESSION_ID")
+    roots = transcripts(sid, agent, alone)
     use, model = count(roots, alone) if roots else ({}, None)
     tokens = sum(sum(k[:5]) for k in use.values()) if roots else "?"
     effort = effort or (None if agent else os.environ.get("CLAUDE_EFFORT")) or "?"
@@ -153,6 +178,11 @@ def log(slug, phase, agent, effort, alone):
     with open(log_path(), "a") as f:
         f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M} {slug} {phase} {model or '?'} {effort} {tokens} {ident} "
                 f"{json.dumps(use, separators=(',', ':'))}\n")
+    print(f"Logged as {ident}\n")
+    report(slug, phase, use)
+
+
+def report(slug, phase, use):
     if not use:
         print(f"{slug} {phase}: tokens unknown, session not found.")
         return
@@ -162,6 +192,36 @@ def log(slug, phase, agent, effort, alone):
     for m, k in use.items():
         per, unpriced = dollars({m: k})
         print(f"{m.removeprefix('claude-'):<18}{sum(k[:5]):>16,}{usd(sum(per), unpriced):>12}")
+
+
+def logged():
+    """The token log's lines, each split into its fields."""
+    path = log_path()
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        return [line.split(maxsplit=8) for line in f]
+
+
+def recount(ident, phase):
+    """A logged session's tokens as its files have them now, or None when they are gone."""
+    sid, _, agent = ident.partition("/")
+    alone = phase == "driver"  # the one line logged with --alone
+    roots = transcripts(sid, agent, alone)
+    return count(roots, alone)[0] if roots else None
+
+
+def show(ident):
+    lines = [p for p in logged() if len(p) == 9 and p[7] == ident]
+    if not lines:
+        print(f"{ident}: no line in the token log.")
+        return
+    slug, phase = lines[-1][2:4]
+    use = recount(ident, phase)
+    if use is None:
+        print("Counted as logged, without any later reply: the session file is gone.\n")
+        use = json.loads(lines[-1][8])
+    report(slug, phase, use)
 
 
 def dollars(use):
@@ -194,9 +254,7 @@ def total(key):
     except ValueError:
         since = None
     latest, repeats, old, blank = {}, 0, [], 0
-    path = log_path()
-    for line in open(path) if os.path.exists(path) else []:
-        parts = line.split(maxsplit=8)
+    for parts in logged():
         try:
             when = dt.datetime.strptime(" ".join(parts[:2]), "%Y-%m-%d %H:%M")
         except (ValueError, IndexError):
@@ -210,6 +268,14 @@ def total(key):
         else:
             repeats += parts[7] in latest
             latest[parts[7]] = (parts[3].lower(), json.loads(parts[8]))
+
+    gone = 0
+    for ident, (phase, _) in latest.items():
+        use = recount(ident, phase)
+        if use is None:
+            gone += 1
+        else:
+            latest[ident] = (phase, use)
 
     rows = {"phase": {}, "model": {}}
     for phase, use in latest.values():
@@ -234,6 +300,8 @@ def total(key):
         print()
     print(f"Counted {len(latest)} logged lines" + (f", {repeats} repeated lines of the same session counted once"
                                                        if repeats else "") + ".")
+    if gone:
+        print(f"Counted as logged, without any later reply: {gone} lines whose session file is gone.")
     for m, k in every.items():
         if m not in RATES:
             print(f"Not priced: {m}, {sum(k[:5]):,} tokens, no rate in tokens.py.")
@@ -255,5 +323,7 @@ if __name__ == "__main__":
         log(a[1], a[2], opts.get("--agent"), opts.get("--effort"), alone)
     elif len(a) == 2 and a[0] == "total" and not alone:
         total(a[1])
+    elif len(a) == 2 and a[0] == "show" and not alone:
+        show(a[1])
     else:
         sys.exit(__doc__)

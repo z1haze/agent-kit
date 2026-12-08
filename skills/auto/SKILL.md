@@ -100,13 +100,15 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    Other lanes run the same commands at the same time: stop only processes you started, by their task id or PID, never
    by a name pattern (`pkill -f`, `killall`).
    Just before your last line, run `python3 -I <kit path>/skills/slice/tokens.py log <slug, or -> <phase>`.
-   End your reply with what it prints, word for word in a code block, then the one PHASE: line the skill defines.
+   End your reply with the `Logged as` line it prints, then the one PHASE: line the skill defines.
    ```
 
    `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
-   notice, read only its result's last `PHASE:` line, append it as `lane <n> PHASE: …`, and act on it. A missing line
-   is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit (`Claude API rate
-   limit reached`, `You've hit your 5-hour limit · resets 9:30pm`).
+   notice, read only its result's `Logged as <id>` line and last `PHASE:` line. With the first, run `python3 -I
+   <kit path>/skills/slice/tokens.py show <id>` in the main checkout and show what it prints, word for word in a code
+   block: the phase is over, so its last reply is counted. Append the second as `lane <n> PHASE: …`, and act on it. A
+   missing `PHASE:` line is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit
+   (`Claude API rate limit reached`, `You've hit your 5-hour limit · resets 9:30pm`).
 3. **Act** on the status:
    - `done shape`: run Build next in that lane, at the effort in the spec's `Build effort:` ledger line (`grep` it;
      don't read the spec).
