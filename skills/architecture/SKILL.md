@@ -80,7 +80,8 @@ back only with evidence newer than its parking.
 6. **Record**: write the approved items and their detail, every candidate that didn't pass (or was cut by Max items)
    to Parked, and the scan's line to Scans. Remove each Parked line whose files are gone. Commit on the base branch
    with the Architecture commit's subject, so `/slice` counts slices from it. Tell the user the result in one line:
-   the items added, or `No candidates with evidence; next scan after <n> more slices.`
+   the items added; or, when candidates had evidence but none passed, `None passed: <each candidate, its seat
+   scores>; next scan after <n> more slices.`; or `No candidates with evidence; next scan after <n> more slices.`
 7. **Tokens**, outside Auto mode: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture`
    and end your reply with what it prints, word for word in a code block: the scan's tokens and estimated cost, its
    subagents and seats included. Done when that table is shown.
@@ -98,9 +99,11 @@ Candidates:
 
 For each candidate, first check its evidence in the code and git history. Then score it 0-10: how much easier the
 next changes to these files get (the churn and spread its evidence shows), against what it costs (files and modules
-touched, new names, tests to move). Under 7 is the expected score when the friction is small: leaving the code as it
-is is a good outcome. Score 0 when its evidence doesn't hold, when it contradicts an ADR or a decisions line without
-naming what changed since, or when it adds a module, seam or adapter with one caller today.
+touched, new names, tests to move), on this scale: 9-10, the friction shows in most slices of the scope and the
+backlog's next items land in these files; 7-8, the evidence shows the next change here would touch fewer modules or
+tests than it does today; 4-6, real friction but small, one-off, or off the backlog's path; 1-3, the depth is already
+there or the gain is cosmetic. Score 0 when its evidence doesn't hold, when it contradicts an ADR or a decisions line
+without naming what changed since, or when it adds a module, seam or adapter with one caller today.
 
 Reply, one line per candidate:
 C<n> SCORE: <n>/10 EVIDENCE: verified | not found: <what> REASON: <one line, in the codebase-design vocabulary>
