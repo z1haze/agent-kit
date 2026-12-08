@@ -14,7 +14,9 @@
 
 `log` counts this session (with `--agent`, only that Agent subagent of it), the Agent subagents under it, and every T3 thread
 it started with `delegate_task`, recursively: a T3 child's session opens with the task text it was given. With
-`--alone`, only this session's own transcript. A reply written after `log` runs isn't in its line, so `show` and
+`--alone`, only this session's own transcript. Without `--agent`, the count starts at the session's last
+`/agent-kit:` command, so an earlier command in the same thread isn't counted again, and the id is `<session>@<its
+time>`; a recount ends at the next such command. A reply written after `log` runs isn't in its line, so `show` and
 `total` count the line's session again, and keeps the line's own numbers when the session file is gone. The counts are cumulative,
 so in `total` a later line with the same id replaces the earlier one.
 
@@ -61,8 +63,32 @@ def add(into, use):
         into[model] = [a + b for a, b in zip(into.get(model, [0] * 6), k)]
 
 
-def read(path, seen):
-    """One transcript's tokens by model (each message once), its model, and the task texts it delegated."""
+def when(o):
+    t = o.get("timestamp")
+    return dt.datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() if t else None
+
+
+def commands(path):
+    """When each /agent-kit: command the user typed in this session began."""
+    out = []
+    for line in open(path, errors="replace"):
+        if "<command-name>/agent-kit:" not in line:
+            continue
+        try:
+            o = json.loads(line)
+        except ValueError:
+            continue
+        c = (o.get("message") or {}).get("content")
+        if isinstance(c, list):  # a tool result quoting a command is a list holding a tool_result, not the user's
+            c = " ".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
+        if o.get("type") == "user" and not o.get("isMeta") and when(o) and "<command-name>/agent-kit:" in (c or ""):
+            out.append(when(o))
+    return out
+
+
+def read(path, seen, lo=0, hi=float("inf")):
+    """One transcript's tokens by model (each message once), its model, and the task texts it delegated, from the
+    messages written from lo until hi."""
     used, tasks = {}, []
     for line in open(path, errors="replace"):
         try:
@@ -71,6 +97,9 @@ def read(path, seen):
             continue
         m = o.get("message") or {}
         if o.get("type") != "assistant":
+            continue
+        t = when(o)
+        if t is not None and not lo <= t < hi:
             continue
         if m.get("id") not in seen:  # one message is written as several lines, each with its usage so far
             used[m.get("id")] = (m.get("model"), m.get("usage") or {})
@@ -133,15 +162,18 @@ def agent_tree(folder, agent):
     return [p for p in paths if os.path.exists(p)]
 
 
-def count(roots, alone):
+def count(roots, alone, lo=0, hi=float("inf")):
+    """The tokens of roots: the first in full from lo until hi, each other one when it began in that time."""
     seen, use, model, tasks, done = set(), {}, None, [], set(roots)
-    for p in roots:
-        u, m, k = read(p, seen)
+    for i, p in enumerate(roots):
+        if i and not lo <= started(p) + 60 < hi:
+            continue
+        u, m, k = read(p, seen, lo, hi)
         add(use, u)
         model, tasks = model or m, tasks + k
     if alone:
         return use, model
-    since = started(roots[0])
+    since = max(started(roots[0]), lo - 60)
     others = [p for p in glob.glob(os.path.join(SESSIONS, "*.jsonl"))
               if p not in done and os.path.getmtime(p) >= since]
     heads = {}
@@ -177,13 +209,15 @@ def delegations(path):
     return out
 
 
-def phases_of(sid):
-    """The session ids of the T3 threads a driver session started: for each delegate_task, the earliest session
+def phases_of(ident):
+    """The session ids of the T3 threads a driver line's session started: for each delegate_task, the earliest session
     opening with its task text that began after the call, so a retry with the same text goes to the right driver."""
+    sid, _, lo = parse(ident)
     own = glob.glob(os.path.join(SESSIONS, f"{sid}.jsonl"))
     if not own:
         return set()
-    calls = sorted(delegations(own[0]))
+    lo, hi = window(own[0], lo) if lo else (0, float("inf"))
+    calls = sorted(c for c in delegations(own[0]) if lo <= c[0] < hi)
     if not calls:
         return set()
     since = calls[0][0] - 60
@@ -203,6 +237,18 @@ def phases_of(sid):
     return ids
 
 
+def parse(ident):
+    """A logged id's session, Agent subagent and the time its command began."""
+    sid, _, agent = ident.partition("/")
+    sid, _, lo = sid.partition("@")
+    return sid, agent, float(lo) if lo.isdigit() else 0
+
+
+def window(path, lo):
+    """From lo until the next /agent-kit: command after it."""
+    return lo, min([t for t in commands(path) if t > lo + 1] or [float("inf")])  # lo is its command's whole second
+
+
 def transcripts(sid, agent, alone):
     """The files a line's count starts from: the session's, or those of one Agent subagent of it."""
     own = glob.glob(os.path.join(SESSIONS, f"{sid}.jsonl")) if sid else []
@@ -214,10 +260,11 @@ def transcripts(sid, agent, alone):
 def log(slug, phase, agent, effort, alone):
     sid = os.environ.get("CLAUDE_CODE_SESSION_ID")
     roots = transcripts(sid, agent, alone)
-    use, model = count(roots, alone) if roots else ({}, None)
+    lo = int(max(commands(roots[0]), default=0)) if roots and not agent else 0
+    use, model = count(roots, alone, lo) if roots else ({}, None)
     tokens = sum(sum(k[:5]) for k in use.values()) if roots else "?"
     effort = effort or (None if agent else os.environ.get("CLAUDE_EFFORT")) or "?"
-    ident = f"{sid}/{agent}" if agent else sid or "?"
+    ident = f"{sid}/{agent}" if agent else (f"{sid}@{lo}" if lo else sid) if sid else "?"
     with open(log_path(), "a") as f:
         f.write(f"{dt.datetime.now():%Y-%m-%d %H:%M} {slug} {phase} {model or '?'} {effort} {tokens} {ident} "
                 f"{json.dumps(use, separators=(',', ':'))}\n")
@@ -246,12 +293,17 @@ def logged():
         return [line.split(maxsplit=8) for line in f]
 
 
+ALONE = ("driver", "slice")  # the phases logged with --alone
+
+
 def recount(ident, phase):
     """A logged session's tokens as its files have them now, or None when they are gone."""
-    sid, _, agent = ident.partition("/")
-    alone = phase == "driver"  # the one line logged with --alone
+    sid, agent, lo = parse(ident)
+    alone = phase in ALONE
     roots = transcripts(sid, agent, alone)
-    return count(roots, alone)[0] if roots else None
+    if not roots:
+        return None
+    return count(roots, alone, *(window(roots[0], lo) if lo else (0, float("inf"))))[0]
 
 
 def show(ident):
@@ -297,7 +349,7 @@ def total(key):
     except ValueError:
         since = None
     driver = not since and any(len(p) == 9 and p[7] == key and p[3] == "driver" for p in logged())
-    mine = {key} | phases_of(key) if driver else set()
+    mine = {parse(key)[0]} | phases_of(key) if driver else set()
     latest, repeats, old, blank = {}, 0, [], 0
     for parts in logged():
         try:
@@ -305,7 +357,7 @@ def total(key):
         except (ValueError, IndexError):
             continue  # an older line without a time
         if driver:
-            if len(parts) < 9 or parts[7].partition("/")[0] not in mine:
+            if len(parts) < 9 or parse(parts[7])[0] not in mine:
                 continue
         elif len(parts) < 7 or not ((since and when >= since) or (not since and parts[2] == key)):
             continue
@@ -359,8 +411,7 @@ def total(key):
               " and not in the tables above.")
     if blank:
         print(f"Not counted: {blank} lines whose session wasn't found (`?`).")
-    print("Not counted: a phase or segment that ended before logging its line, as one a usage limit stops does, and"
-          " /slice's own session.")
+    print("Not counted: a phase or segment that ended before logging its line, as one a usage limit stops does.")
 
 
 if __name__ == "__main__":

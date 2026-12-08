@@ -62,12 +62,14 @@ yourself, and don't read code or diffs: you carry messages between the agents an
    - `waiting`: end your turn. Forward each finished notice for the tasks it names to that agent.
    - `done shape`: start Build. `done build`: start Review and Merge. Say each in one line; the user doesn't
      `/clear` or rerun.
-   - `done merge`: **Title** the thread, report the agent's line and the slice's tokens and estimated cost (`python3
-     -I ${CLAUDE_SKILL_DIR}/tokens.py total <slug>`, its tables and closing lines as printed, in a code block), and
+   - `done merge`: **Title** the thread, report the agent's line and the slice's tokens and estimated cost (log your
+     own session with `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py log <slug> slice --alone`, then show what `python3 -I
+     ${CLAUDE_SKILL_DIR}/tokens.py total <slug>` prints, its tables and closing lines, in a code block), and
      stop. To title it, in T3 Code only (load `t3_thread_update` with ToolSearch; without it, skip): rename this
      thread to a short, plain name for what the slice worked on, a few words taken from the slug and the agent's
      line, e.g. `CSV export for reports`.
-   - `due audit`, `due architecture`, `empty`: tell the user what it says and stop.
+   - `due audit`, `due architecture`, `empty`: tell the user what it says, then log your own session with `python3 -I
+     ${CLAUDE_SKILL_DIR}/tokens.py log - slice --alone` and show what it prints in a code block, and stop.
    - `failed`, or no line: tell the user why, and stop. Rerunning `/slice` resumes from the ledger.
 
 ## Segments

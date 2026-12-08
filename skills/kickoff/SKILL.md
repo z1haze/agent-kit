@@ -105,6 +105,8 @@ kickoff: tell the user `/agent-kit:idea` adds to its backlog, and stop.
 7. **Commit** on the base branch, subject `Kickoff: <the product sentence>`. Tell the user, in one line each: the
    files written, that `/agent-kit:slice` builds the skeleton next (or `/agent-kit:auto` runs the roadmap), and that
    `/agent-kit:setup` sets up council if they want it.
+8. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - kickoff` and end your reply with what it prints, word for word in a code
+   block. Done when that table is shown.
 
 ## Rebuild
 

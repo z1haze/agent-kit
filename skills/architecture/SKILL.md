@@ -81,6 +81,9 @@ back only with evidence newer than its parking.
    to Parked, and the scan's line to Scans. Remove each Parked line whose files are gone. Commit on the base branch
    with the Architecture commit's subject, so `/slice` counts slices from it. Tell the user the result in one line:
    the items added, or `No candidates with evidence; next scan after <n> more slices.`
+7. **Tokens**, outside Auto mode: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture`
+   and end your reply with what it prints, word for word in a code block: the scan's tokens and estimated cost, its
+   subagents and seats included. Done when that table is shown.
 
 ## Ranking brief
 
