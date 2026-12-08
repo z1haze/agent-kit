@@ -145,8 +145,9 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    its `driver` line, `PushNotification` its link in one line, and send the line to it. A message holding such a line
    is a finished notice for that lane, already in the run file: don't append it again. Once every phase this thread
    started has reported, log this thread's own tokens:
-   `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - driver --alone`, and end your reply with what it
-   prints, word for word in a code block. Done when that table is shown.
+   `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - driver --alone`, then count it with the phases it
+   started: `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <the id in its Logged as line>`. End your
+   reply with what the second prints, word for word in a code block. Done when that table is shown.
 5. Done when no lane is open (parked lanes aside), no phase is running, and new slices have stopped.
 
 ## End
@@ -164,8 +165,7 @@ Write it for someone who has never read the kit: no "parked", "lane", "ledger", 
 
 After them: why new slices stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the slices
 landed (slug and commit), the run's tokens and estimated cost (log this thread and show its table as **Hand off**
-does, then `python3
--I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the time in the last start line>"`; show its tables and its
-closing lines as printed, in a code block), each audit and architecture scan with its result, and how many decider
-answers the landed slices took (`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them
+does, headed `This thread:`, then `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the time in the
+last start line>"`, headed `Whole run:`; show its tables and its closing lines as printed, in a code block), each
+audit and architecture scan with its result, and how many decider answers the landed slices took (`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them
 in each slice's commit body).

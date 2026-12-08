@@ -7,9 +7,10 @@
       print `Logged as <id>`, then that line's tokens and estimated cost by kind and by model
   tokens.py show <id>
       print the same tables for the log's last line with that id, counted again from its session file
-  tokens.py total <slug | "YYYY-MM-DD HH:MM">
-      print the tokens and estimated cost of the token log's lines for that slug, or from that time on, by kind, by
-      phase and by model, each session counted again from its file
+  tokens.py total <slug | "YYYY-MM-DD HH:MM" | driver id>
+      print the tokens and estimated cost of the token log's lines for that slug, from that time on, or of that driver
+      line and the lines of the phases its session started, by kind, by phase and by model, each session counted again
+      from its file
 
 `log` counts this session (with `--agent`, only that Agent subagent of it), the Agent subagents under it, and every T3 thread
 it started with `delegate_task`, recursively: a T3 child's session opens with the task text it was given. With
@@ -160,6 +161,48 @@ def count(roots, alone):
     return use, model
 
 
+def delegations(path):
+    """When a transcript called delegate_task, and the task text it gave."""
+    out = []
+    for line in open(path, errors="replace"):
+        try:
+            o = json.loads(line)
+        except ValueError:
+            continue
+        for x in (o.get("message") or {}).get("content") or [] if o.get("type") == "assistant" else []:
+            if isinstance(x, dict) and x.get("type") == "tool_use" and x.get("name", "").endswith("delegate_task"):
+                task = squash((x.get("input") or {}).get("task") or "")[:300]
+                if task and o.get("timestamp"):
+                    out.append((dt.datetime.fromisoformat(o["timestamp"].replace("Z", "+00:00")).timestamp(), task))
+    return out
+
+
+def phases_of(sid):
+    """The session ids of the T3 threads a driver session started: for each delegate_task, the earliest session
+    opening with its task text that began after the call, so a retry with the same text goes to the right driver."""
+    own = glob.glob(os.path.join(SESSIONS, f"{sid}.jsonl"))
+    if not own:
+        return set()
+    calls = sorted(delegations(own[0]))
+    if not calls:
+        return set()
+    since = calls[0][0] - 60
+    others = sorted((started(p) + 60, p) for p in glob.glob(os.path.join(SESSIONS, "*.jsonl"))
+                    if p != own[0] and os.path.getmtime(p) >= since)
+    heads, ids = {}, set()
+    for when, task in calls:
+        for start, p in others:
+            name = os.path.basename(p)[:-len(".jsonl")]
+            if start < when - 5 or name in ids:
+                continue
+            if p not in heads:
+                heads[p] = first_prompt(p)
+            if task in heads[p]:
+                ids.add(name)
+                break
+    return ids
+
+
 def transcripts(sid, agent, alone):
     """The files a line's count starts from: the session's, or those of one Agent subagent of it."""
     own = glob.glob(os.path.join(SESSIONS, f"{sid}.jsonl")) if sid else []
@@ -253,13 +296,18 @@ def total(key):
         since = dt.datetime.strptime(key, "%Y-%m-%d %H:%M")
     except ValueError:
         since = None
+    driver = not since and any(len(p) == 9 and p[7] == key and p[3] == "driver" for p in logged())
+    mine = {key} | phases_of(key) if driver else set()
     latest, repeats, old, blank = {}, 0, [], 0
     for parts in logged():
         try:
             when = dt.datetime.strptime(" ".join(parts[:2]), "%Y-%m-%d %H:%M")
         except (ValueError, IndexError):
             continue  # an older line without a time
-        if len(parts) < 7 or not ((since and when >= since) or (not since and parts[2] == key)):
+        if driver:
+            if len(parts) < 9 or parts[7].partition("/")[0] not in mine:
+                continue
+        elif len(parts) < 7 or not ((since and when >= since) or (not since and parts[2] == key)):
             continue
         if not parts[6].isdigit():
             blank += 1
@@ -287,7 +335,8 @@ def total(key):
         add(every, by)
 
     if latest:
-        print(f"Tokens for {key}, with the estimated cost at Anthropic API list prices of 2026-11-03."
+        title = f"driver {key} and the phases it started" if driver else key
+        print(f"Tokens for {title}, with the estimated cost at Anthropic API list prices of 2026-11-03."
               " +? marks a sum with tokens of a model that has no rate.\n")
         by_kind(every)
 
