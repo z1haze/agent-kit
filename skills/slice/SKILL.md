@@ -54,18 +54,19 @@ yourself, and don't read code or diffs: you carry messages between the agents an
 
 2. **Log** when a segment finishes (any line but `ask` and `waiting`): run `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py
    log <slug, or -> <segment> --agent <the agentId its Agent result gives> --effort <its effort>`. It appends the
-   segment's tokens, its T3 seats included, to `agent-kit-tokens.md` in the git dir, untracked and kept across runs
-   so segment sizes can be compared.
+   segment's tokens by model and kind, its T3 seats included, to `agent-kit-tokens.md` in the git dir, untracked and
+   kept across runs so segment sizes can be compared. Show what it prints, word for word in a code block.
 3. **Act** on the agent's last `PHASE:` line:
    - `ask`: show the user everything above that line, word for word, and end your turn. Send their reply, word for
      word, to the same agent with SendMessage. Never answer for them.
    - `waiting`: end your turn. Forward each finished notice for the tasks it names to that agent.
    - `done shape`: start Build. `done build`: start Review and Merge. Say each in one line; the user doesn't
      `/clear` or rerun.
-   - `done merge`: **Title** the thread, report the agent's line and the slice's tokens (`python3 -I
-     ${CLAUDE_SKILL_DIR}/tokens.py total <slug>`), and stop. To title it, in T3 Code only (load
-     `t3_thread_update` with ToolSearch; without it, skip): rename this thread to a short, plain name for what the slice
-     worked on, a few words taken from the slug and the agent's line, e.g. `CSV export for reports`.
+   - `done merge`: **Title** the thread, report the agent's line and the slice's tokens and estimated cost (`python3
+     -I ${CLAUDE_SKILL_DIR}/tokens.py total <slug>`, its tables and closing lines as printed, in a code block), and
+     stop. To title it, in T3 Code only (load `t3_thread_update` with ToolSearch; without it, skip): rename this
+     thread to a short, plain name for what the slice worked on, a few words taken from the slug and the agent's
+     line, e.g. `CSV export for reports`.
    - `due audit`, `due architecture`, `empty`: tell the user what it says and stop.
    - `failed`, or no line: tell the user why, and stop. Rerunning `/slice` resumes from the ledger.
 
@@ -143,7 +144,9 @@ State the phase, the branch, the spec (if any) and the last ledger line in one l
 ## Pick
 
 1. Read the backlog, `git log --oneline <base>`, `git branch --no-merged <base>` and the open specs.
-2. Count the slices merged since the last audit commit, and the lines they changed, as the profile's Tracker says.
+2. Count the slices merged since the last audit commit, and the lines they changed, as the profile's Tracker says. The
+   last audit commit is the newest with any message line starting with the profile's Audit commit prefix (`git log
+   <base> -1 -E --grep='^<prefix>'`), since a host's merge or squash may rewrite the subject.
    When either reaches the profile's `## Audit` **Every** (without one: 6 slices or 1,500 changed lines, recorded and
    generated files aside), tell the user to run `/agent-kit:audit` first. Stop.
    When the profile has an `## Architecture` section, count the same way from the last architecture commit (from the

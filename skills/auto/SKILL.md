@@ -100,12 +100,13 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    Other lanes run the same commands at the same time: stop only processes you started, by their task id or PID, never
    by a name pattern (`pkill -f`, `killall`).
    Just before your last line, run `python3 -I <kit path>/skills/slice/tokens.py log <slug, or -> <phase>`.
-   End with the one PHASE: line the skill defines.
+   End your reply with what it prints, word for word in a code block, then the one PHASE: line the skill defines.
    ```
 
    `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
-   notice, read only its result's last `PHASE:` line (a missing line is `failed`), append it as `lane <n> PHASE: …`,
-   and act on it.
+   notice, read only its result's last `PHASE:` line, append it as `lane <n> PHASE: …`, and act on it. A missing line
+   is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit (`Claude API rate
+   limit reached`, `You've hit your 5-hour limit · resets 9:30pm`).
 3. **Act** on the status:
    - `done shape`: run Build next in that lane, at the effort in the spec's `Build effort:` ledger line (`grep` it;
      don't read the spec).
@@ -127,6 +128,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
      the answer, `PushNotification` the question in one line, and say it in your thread in the **Question** form under
      End. With the charter's On park `stop`, start no new
      phases and end the run once the running ones report.
+   - `limit`: once the limit resets, run the same phase again at the same effort, saying the last run stopped partway
+     on the usage limit, so it checks what is already done first. It doesn't count as a `failed`.
    - `failed`: run the same phase once more one effort level higher, saying why the last run failed. A second
      `failed`: park the item as `failed: <why>`, as above.
    - `empty`: **Remove** the lane and start no new slices.
@@ -138,7 +141,10 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    current driver (the run file's last `driver` line), nothing else. When that send fails because the thread is
    gone, read the last `driver` line again and send there if it changed; if not, launch a new driver as above, append
    its `driver` line, `PushNotification` its link in one line, and send the line to it. A message holding such a line
-   is a finished notice for that lane, already in the run file: don't append it again. Done when every phase this thread started has reported.
+   is a finished notice for that lane, already in the run file: don't append it again. Once every phase this thread
+   started has reported, log this thread's own tokens:
+   `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - driver --alone`, and end your reply with what it
+   prints, word for word in a code block. Done when that table is shown.
 5. Done when no lane is open (parked lanes aside), no phase is running, and new slices have stopped.
 
 ## End
@@ -155,7 +161,9 @@ then each as a **Question**:
 Write it for someone who has never read the kit: no "parked", "lane", "ledger", "decider" or test names.
 
 After them: why new slices stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the slices
-landed (slug and commit), the tokens the run's phases used (`python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py
-total "<the time in the last start line>"`), each audit and architecture scan with its result, and how many decider
+landed (slug and commit), the run's tokens and estimated cost (log this thread and show its table as **Hand off**
+does, then `python3
+-I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the time in the last start line>"`; show its tables and its
+closing lines as printed, in a code block), each audit and architecture scan with its result, and how many decider
 answers the landed slices took (`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them
 in each slice's commit body).

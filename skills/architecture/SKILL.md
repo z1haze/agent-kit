@@ -7,8 +7,8 @@ disable-model-invocation: true
 An **architecture scan** finds where the code that recent slices kept changing would be easier to change as a deeper
 module, and turns the best of those into backlog items that `/slice` builds. It runs `mattpocock-skills`'
 `improve-codebase-architecture` method without its interactive ends: candidates are ranked by council instead of picked
-by the user, and they become backlog items instead of a grilling session. **Nothing** is a normal result: most scans
-should end with no item, and a scan that finds nothing with evidence says so and stops.
+by the user, and they become backlog items instead of a grilling session. A scan that finds nothing with evidence says
+so and stops.
 
 Read the repo's **profile**, `docs/agents/workflow.md`, first. With no profile, tell the user to run `/agent-kit:setup`
 and stop. Its `## Architecture` section gives **Max items** (default 2) and **Pass score** (default 7); its Commits
@@ -35,7 +35,8 @@ and one it can't is parked in the log. End with one line,
 
 A candidate is **real** only with evidence of friction in the scope, each item cited by commit, file:line or path:
 
-- **churn**: its files changed in three or more slices in the scope;
+- **churn**: its files changed in three or more slices across this scope and the two before it (the log's Scans
+  ranges), at least one of them in this scope;
 - **spread**: one slice in the scope had to change several of its modules for one concept (`git log --stat`);
 - **untestable**: a spec's test plan row marked can't produce, or a Shape design change, that it would remove;
 - **found**: a review finding, an audit finding deferred as too big, or a decisions line (an unverified risk, a
@@ -46,14 +47,17 @@ back only with evidence newer than its parking.
 
 ## Steps
 
-1. **Scope**: on the base branch with a clean tree. The scope is `<last architecture commit>..HEAD`, or the last 50
+1. **Scope**: on the base branch with a clean tree. The scope is `<last architecture commit>..HEAD` (the newest commit with any message line starting with the
+   Architecture commit prefix: `git log <base> -1 -E --grep='^<prefix>'`), or the last 50
    commits when there is none. State the range and the number of slices in it in one line.
 2. **Explore**: read the method's `SKILL.md`, then call the Skill tool with `mattpocock-skills:codebase-design`. Spawn
    one subagent with a fresh context to run the method's **1. Explore** in the scope's hot spots, giving it the
-   glossary, the ADRs, the decisions, the log's Parked list and the Evidence section above. It returns each candidate
+   scope, the glossary, the ADRs, the decisions, the log's Parked list and the Evidence section above word for word;
+   add no limits of your own and no reading of the hot spots. It returns each candidate
    as: files, problem, solution, benefits (locality, leverage, what tests improve), strength (`Strong`, `Worth
    exploring`, `Speculative`), the evidence, and any ADR it contradicts. Drop each candidate without evidence, and
-   each one the decisions or a parked line already settles. None left: go to step 6 with the result `nothing with
+   each one the decisions or a parked line already settles. A candidate the backlog already holds is not new: drop it,
+   add its evidence to that item's detail, and name it in the scan's line as `confirmed`. None left: go to step 6 with the result `nothing with
    evidence`.
 3. **Rank**: invoke `agent-kit:council` with the ranking brief below and the profile's Paid seats cap. On `council
    unavailable`, spawn two `agent-kit:reviewer` agents in parallel with the brief and the lens `ranking`. Act on each

@@ -19,7 +19,8 @@ apply below. With no profile, tell the user to run `/agent-kit:setup`, which dra
 **Green**, the **rules**, the **criteria**, the **decisions** and the **review contract** are as `/slice` defines them
 (`${CLAUDE_PLUGIN_ROOT}/skills/slice/SKILL.md`).
 
-The **scope** is `git diff <last audit commit>` (the profile's Commits section). With no audit commit yet, it is the
+The **scope** is `git diff <last audit commit>`, the newest commit with any message line starting with the profile's Audit
+commit prefix (`git log <base> -1 -E --grep='^<prefix>'`), since a host's merge or squash may rewrite the subject. With no audit commit yet, it is the
 last three slices, counted as the profile's Slices since the last audit says. The whole codebase only with the
 argument `full`, and only when the user asks: a whole-codebase review keeps finding one more thing, which is why the
 default is the scope.
