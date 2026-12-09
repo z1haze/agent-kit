@@ -131,8 +131,8 @@ the user … Stop" returns the matching line instead.
   charter's Ship line says: `local` closes the spec and returns `done merge`, and the driver fast-forwards the base
   branch; `pr` uses the PR route below, merged once its checks pass.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
-  `wip: parked`, add `parked: <the question as a story, the options, the decider's reasons>` to the ledger, and
-  return `parked`. A ledger line `answer: …` after it is the user's answer: resume from the parked step with it.
+  `wip: parked`, add `parked: <the question as a story, the options, the recommendation, the decider's reasons>`
+  to the ledger, and return `parked`, its `PHASE:` line ending `spec <the spec's path from the checkout's root>`. A ledger line `answer: …` after it is the user's answer: resume from the parked step with it.
 
 ## Detect the phase
 

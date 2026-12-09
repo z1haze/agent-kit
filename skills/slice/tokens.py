@@ -376,6 +376,10 @@ def total(key):
             repeats += parts[7] in latest
             latest[parts[7]] = (parts[3].lower(), json.loads(parts[8]))
 
+    if not (latest or old or blank):
+        sys.exit(f"No logged line matches {key!r}. Give a slug, a date and time as \"YYYY-MM-DD HH:MM\", "
+                 "or a driver's id from its Logged as line.")
+
     gone = 0
     for ident, (phase, _) in latest.items():
         use = recount(ident, phase)

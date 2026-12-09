@@ -25,14 +25,16 @@ writing at once (see **Hand off**) lose nothing and the file shows where the run
 and after the time, are the run's state:
 
 - `start <YYYY-MM-DD HH:MM>` each time a run starts without the argument `hand-off`: the slices landed and `max`
-  count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver, the last one
-  current;
+  count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver a hand-off launches, written by the
+  driver that launched it with the link `t3_thread_launch` returned (a driver never writes one for itself), the last
+  one current;
 - `kit <path>`, this skill's `${CLAUDE_PLUGIN_ROOT}`, after each `start`: the run's kit, so a plugin update partway
   through changes nothing until the next run;
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
 - `lane <n> <path> <phase> <model> <effort>` when a phase starts, and `lane <n> PHASE: …` with its result;
 - `landed <slug> <sha>`, and `removed lane <n>`;
-- `parked <item> lane <n> <path> — <the question>`, closed by a later `unparked <item>`.
+- `parked <item> lane <n> <lane path> spec <spec path> — <the question>`, the spec path absolute (`-` when the item
+  has no spec), closed by a later `unparked <item>`.
 
 Create it on the first run.
 
@@ -70,8 +72,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
 1. Check: the `t3-code` tools are listed (load `delegate_task` with ToolSearch first) and `orchestrator_capabilities`
    resolves the models above on this session's provider instance. Missing: tell the user `/agent-kit:auto` needs T3
    Code, and stop. The main checkout is on the base branch with a clean tree, apart from the run file.
-2. Read the run file. For each open `parked` line, check its spec's ledger in its lane for a line `answer: …` the user
-   added: those resume first, in their lanes (Stack **Start** there first), and get `unparked <item>`.
+2. Read the run file. For each open `parked` line, check the spec at its spec path (an older line without `spec`: the
+   slice's spec in its lane) for a ledger line `answer: …` the user added: those resume first, in their lanes (Stack **Start** there first), and get `unparked <item>`.
 3. A lane whose last line starts a phase with no result: with the argument `hand-off`, that phase still runs under
    the driver before you, which forwards its result (see **Hand off**); wait for it. Without it, the phase died with
    an earlier run: run it again. Lanes whose last line is `done review` are queued, in the order of those lines.
@@ -107,6 +109,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    notice, read only its result's `Logged as <id>` line and last `PHASE:` line. With the first, run `python3 -I
    <kit path>/skills/slice/tokens.py show <id>` in the main checkout and show what it prints, word for word in a code
    block: the phase is over, so its last reply is counted. Append the second as `lane <n> PHASE: …`, and act on it. A
+   message from an earlier driver holding a `lane <n> PHASE: …` line (see **Hand off**) is already in the run file:
+   act on it without appending it, and with no `Logged as` line there is nothing to show. A
    missing `PHASE:` line is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit
    (`Claude API rate limit reached`, `You've hit your 5-hour limit · resets 9:30pm`).
 3. **Act** on the status:
@@ -126,14 +130,15 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    - `done audit`, `done architecture`: run **Idle**. A hand-off is due.
    - `due audit`, `due architecture`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
      lane is open (parked lanes aside), run that skill in the main checkout, on the base branch, alone.
-   - `parked`: append `parked <item> lane <n> <path> — <question>`, run the Stack **Stop** in the lane but keep it for
+   - `parked`: append `parked <item> lane <n> <lane path> spec <spec path> — <question>`, the spec path being the
+     lane path joined with the one the `PHASE:` line names, then run the Stack **Stop** in the lane but keep it for
      the answer, `PushNotification` the question in one line, and say it in your thread in the **Question** form under
      End. With the charter's On park `stop`, start no new
      phases and end the run once the running ones report.
    - `limit`: once the limit resets, run the same phase again at the same effort, saying the last run stopped partway
      on the usage limit, so it checks what is already done first. It doesn't count as a `failed`.
    - `failed`: run the same phase once more one effort level higher, saying why the last run failed. A second
-     `failed`: park the item as `failed: <why>`, as above.
+     `failed`: park the item as `failed: <why>`, as above, with spec path `-`.
    - `empty`: **Remove** the lane and start no new slices.
 4. **Hand off** when one is due and step 5 doesn't end the run, so no driver thread outlives one slice:
    `t3_thread_launch` a new top-level thread with `workspaceStrategy: {type: "root"}`, the Driver's model and effort
@@ -142,8 +147,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    this thread started still reports here: append its `lane <n> PHASE: …` line and `t3_thread_send` that line to the
    current driver (the run file's last `driver` line), nothing else. When that send fails because the thread is
    gone, read the last `driver` line again and send there if it changed; if not, launch a new driver as above, append
-   its `driver` line, `PushNotification` its link in one line, and send the line to it. A message holding such a line
-   is a finished notice for that lane, already in the run file: don't append it again. Once every phase this thread
+   its `driver` line, `PushNotification` its link in one line, and send the line to it. Once every phase this thread
    started has reported, log this thread's own tokens:
    `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - driver --alone`, then count it with the phases it
    started: `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <the id in its Logged as line>`. End your
@@ -154,19 +158,23 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
 
 `PushNotification` one line, then report, saying so in one line when that or an earlier push of the run wasn't sent.
 With parked items, the report opens with how many questions need the user,
-then each as a **Question**:
+then each as a **Question**, written from the spec's `parked:` ledger entry (`sed -n` from the spec's last line
+starting `- parked:` to the end of the file at the `parked` line's spec path, as the entry wraps), with its options
+and recommendation as the entry gives them, none added; with no spec or no entry, say the item has no recorded
+options:
 
 - what is set aside, and that none of it has landed;
 - the question as a story an actor would recognise, each option on its own line with what the user would see change,
   the recommendation, and why it is theirs to answer;
-- how to answer: add the line `answer: <option>` to the spec, linked by its absolute path, and run `/agent-kit:auto`
-  again.
+- how to answer: add the line `answer: <option>` to the spec, linked by the `parked` line's spec path, and run
+  `/agent-kit:auto` again.
 
 Write it for someone who has never read the kit: no "parked", "lane", "ledger", "decider" or test names.
 
-After them: why new slices stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the slices
-landed (slug and commit), the run's tokens and estimated cost (log this thread and show its table as **Hand off**
-does, headed `This thread:`, then `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the time in the
-last start line>"`, headed `Whole run:`; show its tables and its closing lines as printed, as Markdown tables, not in a code block), each
+After them, all taken from the run file's lines after its last `start`, not from what this thread saw: why new slices
+stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the slices landed (each `landed` line's
+slug and commit), the run's tokens and estimated cost (log this thread and show its table as **Hand off**
+does, headed `This thread:`, then `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the date and time
+after the word start in the last start line, e.g. 2026-12-08 17:45>"`, headed `Whole run:`; show its tables and its closing lines as printed, as Markdown tables, not in a code block), each
 audit and architecture scan with its result, and how many decider answers the landed slices took (`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them
 in each slice's commit body).
