@@ -101,6 +101,8 @@ the user … Stop" returns the matching line instead.
   review contract that asks, shows or proposes something to the user, or waits for them to agree, confirm, pick or
   settle. Send it all of one step's open questions in one request.
 - **One segment per run**: the one the phase detection finds (see **Segments**).
+- **T3 delegates** you start (council seats) report to you, not the driver: wait for their notices. Ending your turn
+  while one runs doesn't finish the segment, so write no `PHASE:` line until it is done.
 - **Lanes**: the driver runs each slice in its own worktree, a lane, made detached at the base branch's tip with its
   own environment (the profile's Stack). There, Detect treats the detached HEAD as the base branch, and Pick doesn't
   pull: it branches `slice/<slug>` from HEAD. Never check out the base branch in a lane; the driver lands the slice.

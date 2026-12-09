@@ -152,7 +152,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
 
 ## End
 
-`PushNotification` one line, then report. With parked items, the report opens with how many questions need the user,
+`PushNotification` one line, then report, saying so in one line when that or an earlier push of the run wasn't sent.
+With parked items, the report opens with how many questions need the user,
 then each as a **Question**:
 
 - what is set aside, and that none of it has landed;

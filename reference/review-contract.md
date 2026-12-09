@@ -126,7 +126,8 @@ would apply again go to the decisions.
   diff), every reviewer's score reaches the **Pass score**, and every **Also required** condition holds. Stop.
 - **Next round** only when a blocker or should was fixed in behaviour code, or a reviewer scored under the **Pass
   score**. It goes only to the reviewers with an open id, a score under the **Pass score**, or a finding fixed in
-  behaviour code; the others' last verdict and score stand. A comment, doc or format-only fix needs no new round.
+  behaviour code; the others' last verdict and score stand. A comment, doc or format-only fix starts no round by
+  itself: after one, only a score under the **Pass score** does.
 - **Low score with nothing open**: the next round's brief asks that reviewer what keeps its score under the pass score,
   with evidence. A reason that verifies as a blocker or should is fixed. Otherwise the score stands: the review is
   stuck on it, and the user decides.
