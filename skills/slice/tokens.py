@@ -278,10 +278,10 @@ def report(slug, phase, use):
         return
     print(f"{slug} {phase}, estimated cost at API list prices\n")
     by_kind(use)
-    print(f"\n{'model':<18}{'tokens':>16}{'cost':>12}")
-    for m, k in use.items():
-        per, unpriced = dollars({m: k})
-        print(f"{m.removeprefix('claude-'):<18}{sum(k[:5]):>16,}{usd(sum(per), unpriced):>12}")
+    print()
+    md(["model", "tokens", "cost"],
+       [(m.removeprefix("claude-"), f"{sum(k[:5]):,}", usd(sum(dollars({m: k})[0]), dollars({m: k})[1]))
+        for m, k in use.items()])
 
 
 def logged():
@@ -328,6 +328,14 @@ def dollars(use):
     return per, any(m not in RATES for m in use)
 
 
+def md(head, rows):
+    """Print a Markdown table, the first column left-aligned and the rest right-aligned."""
+    print("| " + " | ".join(head) + " |")
+    print("|" + "|".join(["---"] + ["---:"] * (len(head) - 1)) + "|")
+    for r in rows:
+        print("| " + " | ".join(str(c) for c in r) + " |")
+
+
 def usd(x, unpriced):
     return f"${x:,.2f}" + ("+?" if unpriced else "")
 
@@ -335,12 +343,11 @@ def usd(x, unpriced):
 def by_kind(every):
     """Print the tokens and cost per kind of {model: kinds}."""
     per, unpriced = dollars(every)
-    print(f"{'kind':<18}{'tokens':>16}{'cost':>12}")
-    for i, kind in enumerate(KINDS):
-        print(f"{kind:<18}{sum(k[i] for k in every.values()):>16,}{usd(per[i], unpriced):>12}")
     think, _ = dollars({m: [0, 0, 0, 0, k[5]] for m, k in every.items()})
-    print(f"{'  of it thinking':<18}{sum(k[5] for k in every.values()):>16,}{usd(think[4], unpriced):>12}")
-    print(f"{'total':<18}{sum(sum(k[:5]) for k in every.values()):>16,}{usd(sum(per), unpriced):>12}")
+    md(["kind", "tokens", "cost"],
+       [(kind, f"{sum(k[i] for k in every.values()):,}", usd(per[i], unpriced)) for i, kind in enumerate(KINDS)]
+       + [("of it thinking", f"{sum(k[5] for k in every.values()):,}", usd(think[4], unpriced)),
+          ("**total**", f"{sum(sum(k[:5]) for k in every.values()):,}", usd(sum(per), unpriced))])
 
 
 def total(key):
@@ -393,11 +400,11 @@ def total(key):
         by_kind(every)
 
         for name, table in rows.items():
-            print(f"\n{name:<20}{'tokens':>14}{'cost':>12}" + "".join(f"{k:>16}" for k in KINDS))
-            for by, use in sorted(table.items(), key=lambda t: -sum(dollars(t[1])[0])):
-                per, unpriced = dollars(use)
-                print(f"{by:<20}{sum(sum(k[:5]) for k in use.values()):>14,}{usd(sum(per), unpriced):>12}"
-                      + "".join(f"{usd(d, unpriced):>16}" for d in per))
+            print()
+            md([name, "tokens", "cost", *KINDS],
+               [(by, f"{sum(sum(k[:5]) for k in use.values()):,}", usd(sum(dollars(use)[0]), dollars(use)[1]),
+                 *(usd(d, dollars(use)[1]) for d in dollars(use)[0]))
+                for by, use in sorted(table.items(), key=lambda t: -sum(dollars(t[1])[0]))])
         print()
     print(f"Counted {len(latest)} logged lines" + (f", {repeats} repeated lines of the same session counted once"
                                                        if repeats else "") + ".")

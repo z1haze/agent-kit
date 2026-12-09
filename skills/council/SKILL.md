@@ -97,7 +97,7 @@ When the user said "council" themselves, there is no brief yet:
   what the seats agree on, where they disagree with each side's reason, and the next step you recommend. Check any
   claim a seat makes about the code against the code before repeating it.
 
-Then run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - council` and end your reply with what it prints, word for word in a code block.
+Then run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - council` and end your reply with what it prints, word for word as Markdown tables, not in a code block.
 
 ## Report
 

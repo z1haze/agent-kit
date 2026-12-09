@@ -83,7 +83,7 @@ back only with evidence newer than its parking.
    the items added; or, when candidates had evidence but none passed, `None passed: <each candidate, its seat
    scores>; next scan after <n> more slices.`; or `No candidates with evidence; next scan after <n> more slices.`
 7. **Tokens**, outside Auto mode: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture`
-   and end your reply with what it prints, word for word in a code block: the scan's tokens and estimated cost, its
+   and end your reply with what it prints, word for word as Markdown tables, not in a code block: the scan's tokens and estimated cost, its
    subagents and seats included. Done when that table is shown.
 
 ## Ranking brief
