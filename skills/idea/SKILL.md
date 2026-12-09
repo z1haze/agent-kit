@@ -30,5 +30,5 @@ and where detail that doesn't fit an item goes. The **criteria** are `${CLAUDE_P
    write them.
 5. **Commit**, when the backlog is a file in the repo: commit the change on the base branch in the profile's commit
    style, so `/slice` starts from a clean tree. Then tell the user the item is ready for `/slice`.
-6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - idea` and end your reply with what it prints, word for word in a code
-   block. Done when that table is shown.
+6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - idea` and end your reply with what it prints, word for word as
+   Markdown tables, not in a code block. Done when that table is shown.

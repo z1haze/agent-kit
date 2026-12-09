@@ -107,8 +107,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
 
    `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
    notice, read only its result's `Logged as <id>` line and last `PHASE:` line. With the first, run `python3 -I
-   <kit path>/skills/slice/tokens.py show <id>` in the main checkout and show what it prints, word for word in a code
-   block: the phase is over, so its last reply is counted. Append the second as `lane <n> PHASE: …`, and act on it. A
+   <kit path>/skills/slice/tokens.py show <id>` in the main checkout and show what it prints, word for word as
+   Markdown tables, not in a code block: the phase is over, so its last reply is counted. Append the second as `lane <n> PHASE: …`, and act on it. A
    message from an earlier driver holding a `lane <n> PHASE: …` line (see **Hand off**) is already in the run file:
    act on it without appending it, and with no `Logged as` line there is nothing to show. A
    missing `PHASE:` line is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit

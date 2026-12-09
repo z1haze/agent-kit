@@ -77,5 +77,5 @@ Rules for every step:
    stops.
 5. **Summary**: one line each: the account, the profile (present or missing), and what reviews in this repo will use
    now (council with its seats, or the three Claude reviewers), with the reason.
-6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - setup` and end your reply with what it prints, word for word in a code
-   block. Done when that table is shown.
+6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - setup` and end your reply with what it prints, word for word as
+   Markdown tables, not in a code block. Done when that table is shown.
