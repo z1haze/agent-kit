@@ -127,7 +127,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
      file's last `start`, and `name` is a short, plain name for what the slice worked on, a few words taken from the slug
      and the Merge result's line, e.g. `3 · CSV export for reports`.
    - `conflict`: the rebase onto the base branch conflicted. Run Build next in that lane; it leaves the queue.
-   - `done audit`, `done architecture`: run **Idle**. A hand-off is due.
+   - `done audit`, `done architecture`: **Title** your thread `<n> · audit` or `<n> · architecture`, `n` counted as
+     above, then run **Idle**. A hand-off is due.
    - `due audit`, `due architecture`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
      lane is open (parked lanes aside), run that skill in the main checkout, on the base branch, alone.
    - `parked`: append `parked <item> lane <n> <lane path> spec <spec path> — <question>`, the spec path being the
