@@ -289,8 +289,14 @@ def logged():
     path = log_path()
     if not os.path.exists(path):
         return []
+    out = []
     with open(path) as f:
-        return [line.split(maxsplit=8) for line in f]
+        for line in f:
+            p = line.split()
+            if len(p) > 9 and p[-1].startswith("{"):  # a phase with spaces, such as "Review and Merge"
+                p = p[:3] + [" ".join(p[3:-5])] + p[-5:]
+            out.append(p)
+    return out
 
 
 ALONE = ("driver", "slice")  # the phases logged with --alone
