@@ -406,7 +406,7 @@ def total(key):
     if latest:
         title = f"driver {key} and the phases it started" if driver else key
         print(f"Tokens for {title}, with the estimated cost at Anthropic API list prices of 2026-11-03."
-              " +? marks a sum with tokens of a model that has no rate.\n")
+              + (" +? marks a sum with tokens of a model that has no rate." if dollars(every)[1] else "") + "\n")
         by_kind(every)
 
         for name, table in rows.items():

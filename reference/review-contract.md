@@ -146,8 +146,10 @@ The mode, the rounds, and a table with a row per reviewer and a column per round
 reviewer that ran, in every round, with `no score` when one gave none, `no reply` when one failed and `stands` when
 a round wasn't sent to it. A missing row
 means the review didn't run as this contract says; say so. Then the findings fixed and rejected, one line each; the
-nits declined, as follow-ups; and the diff size before and after review. When the mode was fallback because the user
-has no council configured, end with: `No council configured; run /agent-kit:setup to add one.`
+nits declined, as follow-ups; and the diff size before and after review. When the mode was fallback because council
+replied `council unavailable: no council.md`, end with: `No council configured; run /agent-kit:setup to add one.` On
+any other `council unavailable`, end with its reason instead (e.g. a seat's usage limit and when it resets), and no
+setup line: the council is configured, and rerunning setup changes nothing.
 
 When the change ships through a pull request, the `## Review` block below also goes in the PR's description: edit the
 description of an open PR, and keep it out of PR comments. With no PR, it goes in the final reply only.

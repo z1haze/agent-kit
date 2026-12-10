@@ -51,6 +51,10 @@ The list chosen at round 1 holds for every round; from round 2 the caller may na
 rest sit the round out. If a seat fails in a later round, retry it once; if it still fails,
 switch to fallback from that round and say so.
 
+A seat refused for a usage limit (`You've hit your … limit · resets <when>`) can't run until that reset: don't retry
+it. In any round, stop the other seats of the list it is in and check the lists again as above, that seat counting as
+one that can't run, with the reset as its reason.
+
 ## Run the seats
 
 All seats of a round run in parallel. A fallback seat gets the brief plus `Lens: <its lens>` (an advice request:
