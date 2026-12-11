@@ -114,7 +114,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    missing `PHASE:` line is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit
    (`Claude API rate limit reached`, `You've hit your 5-hour limit · resets 9:30pm`).
 3. **Act** on the status:
-   - `done shape`: run Build next in that lane, at the effort in the spec's `Build effort:` ledger line (`grep` it;
+   - `done shape`: run Build next in that lane, at the effort the spec's `Build effort:` ledger line names first (`grep` it;
      don't read the spec).
    - `done build`: run Review next.
    - `done review`: join the **queue**: run Merge in that lane when no other lane is in Merge, first come first

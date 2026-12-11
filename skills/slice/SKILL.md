@@ -48,7 +48,7 @@ Without an argument, run **Detect the phase** and start agents for what it finds
 yourself, and don't read code or diffs: you carry messages between the agents and the user.
 
 1. **Start** the segment with the native Agent tool, `subagent_type: "general-purpose"`, with the model and effort
-   `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives it (Build's effort: `grep` the spec for `Build effort:`, don't read
+   `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives it (Build's effort: the first word after `Build effort:` in the spec, by `grep`; don't read
    it), and this task, filled in:
 
    ```
@@ -217,8 +217,10 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    go to the backlog the way `/idea` writes items. Done when the user agrees the scope.
 5. **Spec**: write it from the conversation with [spec-template.md](spec-template.md) and what the profile's Spec
    contents add to it, without re-interviewing. Its first line is `Branch: slice/<slug>`, and its ledger records Shape
-   as done, with the line `Build effort: xhigh`, or `max` when the slice touches security, auth, stored data,
-   concurrency or more than two audit areas, or Shape found it harder than its item suggested. Write an ADR for each
+   as done, with the line `Build effort: medium`; `high` when the slice changes behaviour across more than two audit
+   areas or touches security, auth or permission logic; `max` for concurrency, a schema or migration change, a change to what
+   stored data means, or when Shape found it harder than its item suggested. Above medium, the line ends with ` — ` and
+   the reason, in one clause. Write an ADR for each
    hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this slice goes in the doc that owns it, not only in the spec. Publish the spec as the profile's Tracker says.
 6. Return `done shape`.
 

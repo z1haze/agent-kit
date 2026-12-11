@@ -7,7 +7,7 @@ repo's charter Models line overrides these. A phase can be raised, never lowered
 |---|---|---|
 | Driver | `claude-sonnet-5-5` | medium |
 | Shape (Pick, Grill, Test plan, Spec) | `claude-opus-5-5` | max |
-| Build (TDD, Smoke, Docs) | `claude-opus-5-5` | the spec ledger's `Build effort`, default xhigh |
+| Build (TDD, Smoke, Docs) | `claude-opus-5-5` | the spec ledger's `Build effort`, default medium |
 | Review and Merge | `claude-opus-5-5` | high |
 | Audit | `claude-opus-5-5` | high |
 | Architecture | `claude-opus-5-5` | high |
