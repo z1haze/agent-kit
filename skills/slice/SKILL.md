@@ -35,8 +35,8 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
   file of the audit area it touches (the area's name from `docs/agents/audit-areas.md`, in kebab case), or in
   `general.md` when it touches several areas or none. Create a file the first time it gets a line. The decisions **for**
   a change, a question or a candidate are `general.md` plus the file of each area it touches; read only those, so
-  nobody reads what other areas settled. A repo still on one `docs/agents/decisions.md` reads it whole until an audit
-  splits it.
+  nobody reads what other areas settled. A repo still on one `docs/agents/decisions.md` keeps writing to it, under
+  the area's heading, and reads it whole until an audit splits it.
 - The **rules** are the sentences marked **R*n*.** in the repo's `CLAUDE.md` and `AGENTS.md` files, plus the numbered
   rules of each pack the profile lists.
 - The **ledger** is the spec's `## Progress` section: one line per finished step below, and one per review finding as
