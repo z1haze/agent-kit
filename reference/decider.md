@@ -39,7 +39,7 @@ recognise, the options scored by the criteria, a recommendation and the evidence
 ```
 Advise only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path>  Branch: <branch>  Work: <the spec, backlog item or audit notes path>
-Read first: docs/agents/charter.md, <the profile's Read list>, docs/agents/decisions.md, the ADRs the questions touch
+Read first: docs/agents/charter.md, <the profile's Read list>, <the decisions for the questions>, the ADRs the questions touch
 
 The owner of this repo is away. Answer each question as they would, from the charter, the docs and the code. Check
 the code yourself; don't trust the question's framing. Prefer the option the charter's Defaults and the criteria at

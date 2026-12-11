@@ -93,7 +93,7 @@ Fill in the `<…>` and send it word for word to every seat.
 ```
 Advise only. Do not edit, commit, push, comment on PRs, or start subagents.
 Repo: <abs path>  Scope: <commit range>
-Read first: <the profile's Read list>, docs/agents/decisions.md, docs/agents/architecture.md, the ADRs under docs/adr/
+Read first: <the profile's Read list>, <the decisions for the candidates>, docs/agents/architecture.md, the ADRs under docs/adr/
 Candidates:
 <C1..Cn: files, problem, solution, benefits, evidence>
 

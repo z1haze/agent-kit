@@ -31,8 +31,12 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
 - The **probes** are `${CLAUDE_PLUGIN_ROOT}/reference/probes.md`, each pack's `break-it.md` and the repo's
   `docs/agents/break-it.md`.
 - The **review contract** is `${CLAUDE_PLUGIN_ROOT}/reference/review-contract.md`.
-- The **decisions** are `docs/agents/decisions.md`: settled findings, one line each with its reason, under the heading
-  of the audit area it touches or `## General`. Create the file with a `# Decisions` heading the first time.
+- The **decisions** are the files in `docs/agents/decisions/`: settled findings, one line each with its reason, in the
+  file of the audit area it touches (the area's name from `docs/agents/audit-areas.md`, in kebab case), or in
+  `general.md` when it touches several areas or none. Create a file the first time it gets a line. The decisions **for**
+  a change, a question or a candidate are `general.md` plus the file of each area it touches; read only those, so
+  nobody reads what other areas settled. A repo still on one `docs/agents/decisions.md` reads it whole until an audit
+  splits it.
 - The **rules** are the sentences marked **R*n*.** in the repo's `CLAUDE.md` and `AGENTS.md` files, plus the numbered
   rules of each pack the profile lists.
 - The **ledger** is the spec's `## Progress` section: one line per finished step below, and one per review finding as

@@ -35,7 +35,7 @@ Then run `/agent-kit:setup` inside the repo.
 | | Where | Shared with |
 |---|---|---|
 | The process: skills, review contract, decider, models, criteria, probes, templates | this plugin | everyone who installs it |
-| The repo's facts: gates, backlog, docs to keep in step, review rules (rounds, pass score, paid-seat cap) | the repo's `docs/agents/workflow.md` (the **profile**), plus optional `criteria.md`, `break-it.md`, `audit-areas.md`, `decisions.md` | everyone working in the repo |
+| The repo's facts: gates, backlog, docs to keep in step, review rules (rounds, pass score, paid-seat cap) | the repo's `docs/agents/workflow.md` (the **profile**), plus optional `criteria.md`, `break-it.md`,  `audit-areas.md`, `decisions/` | everyone working in the repo |
 | What you want when you're not there to ask (goals, defaults, topics that always wait for you, run limits), for `/agent-kit:auto` | the repo's `docs/agents/charter.md` | everyone working in the repo |
 | Who reviews for you: council seats (models, where they run, effort) and your own spend cap | `council.md` in your Claude folder (`$CLAUDE_CONFIG_DIR`, or `~/.claude`) | only you |
 

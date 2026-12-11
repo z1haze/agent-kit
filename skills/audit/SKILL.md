@@ -55,7 +55,11 @@ with one line, `PHASE: <done audit | failed: <why>> audit/<date> — <one line>`
    decisions. When the code is right and an ADR is what drifted, replace the ADR as `mattpocock-skills:domain-modeling`'s
    ADR format says: a new ADR for the decision the code now holds, the old approach under its Considered Options, the
    old ADR deleted. Proceed on the rest without asking. Done when every such finding has an agreed outcome.
-6. **Prune**: remove each decisions line whose code is gone. Done when every line still names live code.
+6. **Prune**: when the repo is still on one `docs/agents/decisions.md`, split it into `docs/agents/decisions/` as `/slice`
+   defines them, filing each line by the area it touches (a section named for a slice or a date is no area: file its
+   lines one by one), and delete the old file. Remove each decisions line whose code is gone, move each line filed in
+   the wrong area to its own, and cut each to the finding and its reason. Done when every line still names live code
+   and sits in its area's file.
 7. **Smoke**: run every one of the profile's Smoke runs. A failure is a finding; fix it under the contract. Done when
    every run passes.
 8. **Merge**: show, and ask permission:

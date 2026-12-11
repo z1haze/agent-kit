@@ -45,7 +45,7 @@ A real scenario is **guarded** (one test, at the highest seam that reaches it, p
   built on purpose to trigger it and no non-default setting, and an actor would notice it with no retry or setting
   that gets past it.
 
-Any other real scenario is an **unverified risk**: one line in `docs/agents/decisions.md`, no test, no fix.
+Any other real scenario is an **unverified risk**: one line in the decisions (`docs/agents/decisions/`), no test, no fix.
 
 **Testable up front.** Every guarded scenario must be producible by a test. When no test can produce one, that's a
 design problem, settled in Shape: pull the decision into a module a test reaches, inject the clock, randomness or
@@ -67,6 +67,6 @@ simpler version would keep correct in every guarded scenario.
 
 - A decision on a stored data format, a wire or config shape, permission names or a public API gets an ADR in
   `docs/adr/`.
-- Any other decision goes in the spec, or in `docs/agents/decisions.md` when it settles a finding.
+- Any other decision goes in the spec, or in the decisions (`docs/agents/decisions/`) when it settles a finding.
 - When the user overrules a recommendation for a reason that names no detail of this one change, propose that reason as a new line here
   (every repo), in the repo's `docs/agents/criteria.md`, or as a rule.

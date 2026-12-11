@@ -56,7 +56,7 @@ Intent: <the spec path, or 1-2 sentences>  Out of scope: <…>
 Gates: <each gate with its result, run by the caller with no build cache replaying it>
 Don't run the gates or any whole package's tests: the caller has, and parallel reviewers running them exhaust memory.
 To check a scenario, run one test file.
-Read first: <the profile's Read list, the rules files covering the target, docs/agents/decisions.md>
+Read first: <the profile's Read list, the rules files covering the target, the decisions for the target>
 
 Report a finding only with evidence:
 - Behaviour: where the scenario comes from (a test or command you ran, with its output; a line in this repo that
@@ -65,7 +65,7 @@ Report a finding only with evidence:
 - Rule: the rule's file, number and text, quoted, and the offending file and line.
 - Doc: the doc and the code, both quoted, with file and line.
 - Untestable: an intended behaviour no test can reach; quote the spec line and say what blocks a test.
-Anything settled in decisions.md stays settled. Style is not a finding unless a rule asks for it.
+Anything settled in the decisions stays settled. Style is not a finding unless a rule asks for it.
 
 Severity:
 - blocker: an intended case (a spec story or test plan row) is wrong.
@@ -99,7 +99,8 @@ seats got a copy of the code and hold nothing up.
 Every finding, before acting on it:
 
 1. **Re-rate it yourself.** Another path, a rare case or a small cost is a nit, whatever label it came with, except an
-   audit's own targets, which stay should. A finding without the evidence the brief asks for is rejected.
+   audit's own targets, which stay should. A finding without the evidence the brief asks for is rejected, and so is one
+   any file in `docs/agents/decisions/` already settles, citing its line.
 2. **Behaviour**: write the test it names and run it. Red: confirmed. Green: rejected, with the output. **Rule, doc**:
    check the quotes. They match: confirmed. **Untestable**: confirmed when the spec line is real and no seam reaches
    it; the fix is the design change that makes it testable, or dropping the line with the user.
