@@ -213,7 +213,7 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    go to the backlog the way `/idea` writes items. Done when the user agrees the scope.
 5. **Spec**: write it from the conversation with [spec-template.md](spec-template.md) and what the profile's Spec
    contents add to it, without re-interviewing. Its first line is `Branch: slice/<slug>`, and its ledger records Shape
-   as done, with the line `Build effort: medium`, or `high` when the slice touches security, auth, stored data,
+   as done, with the line `Build effort: xhigh`, or `max` when the slice touches security, auth, stored data,
    concurrency or more than two audit areas, or Shape found it harder than its item suggested. Write an ADR for each
    hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this slice goes in the doc that owns it, not only in the spec. Publish the spec as the profile's Tracker says.
 6. Return `done shape`.

@@ -16,15 +16,15 @@ members:
     via: t3
     instance: Claude
     model: claude-opus-5-5
-    effort: xhigh
+    effort: high
   - name: GPT
     via: api
     model: openai/<model id from openrouter.ai/models>
-    effort: xhigh
+    effort: high
   - name: Gemini
     via: api
     model: google/<model id from openrouter.ai/models>
-    effort: xhigh
+    effort: high
 
 # Runs instead of members when a member can't. Same shape, plus the review contract's lens (intent, rules,
 # simplicity), since the seats are likely all one model maker.
@@ -33,19 +33,19 @@ fallback:
     via: t3
     instance: Claude
     model: claude-opus-5-5
-    effort: xhigh
+    effort: high
     lens: intent
   - name: Claude Opus
     via: t3
     instance: Claude
     model: claude-opus-5-5
-    effort: xhigh
+    effort: high
     lens: rules
   - name: Claude Opus
     via: t3
     instance: Claude
     model: claude-opus-5-5
-    effort: xhigh
+    effort: high
     lens: simplicity
 ---
 

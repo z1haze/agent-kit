@@ -138,7 +138,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
      phases and end the run once the running ones report.
    - `limit`: once the limit resets, run the same phase again at the same effort, saying the last run stopped partway
      on the usage limit, so it checks what is already done first. It doesn't count as a `failed`.
-   - `failed`: run the same phase once more one effort level higher, saying why the last run failed. A second
+   - `failed`: run the same phase once more one effort level higher (max stays max), saying why the last run failed. A second
      `failed`: park the item as `failed: <why>`, as above, with spec path `-`.
    - `empty`: **Remove** the lane and start no new slices.
 4. **Hand off** when one is due and step 5 doesn't end the run, so no driver thread outlives one slice:
