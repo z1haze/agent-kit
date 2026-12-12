@@ -42,6 +42,23 @@ Create it on the first run.
 
 Every model and effort below comes from `${CLAUDE_PLUGIN_ROOT}/reference/models.md` and the charter's Models line.
 
+## Titles
+
+Every thread the run makes is named for its work and numbered by slices landed, never by drivers, so the thread list
+reads as the run's story. `n` counts the `landed` lines since the run file's last `start`, and `max` is the run's Max
+slices.
+
+- A phase's thread, set by `delegate_task`'s `title`: `<slug> · <phase>`, e.g. `csv-export · build`. Shape, whose Pick
+  has named no slug yet, starts as `lane <k> · shape`; on its `done shape` result, `t3_thread_update` renames it
+  `<slug> · shape`, using the thread id `delegate_task` returned. An audit or scan: `audit` or `architecture`.
+- A driver at launch: `auto: <repo> · <n>/<max> landed`.
+- A driver once its event is done: on landing, `slice <n>/<max> · <name>`, `name` a few plain words for what the slice
+  worked on, from the slug and the Merge result's line, e.g. `slice 3/10 · CSV export for reports`; on `done audit` or
+  `done architecture`, `audit after slice <n>` or `architecture after slice <n>`.
+
+A driver also hosts the phases of other lanes that were running when it handed off, and T3 counts their cost on its
+thread, so its closing table splits the cost by slug and phase.
+
 ## Lanes
 
 A lane is a worktree at `<repo>-lanes/<n>` beside the repo, `n` the lowest number no lane uses, holding one slice from
@@ -89,8 +106,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    item: Pick skips each item an unmerged `slice/` branch holds, which covers every running lane past Pick. New
    slices stop once the slices landed plus the lanes running reach Max slices.
 2. **Run** a phase: **Check**, append `lane <n> <path> <phase> <model> <effort>`, then `delegate_task` with
-   `mode: "async"`, `isolation: "shared"`, the phase's model and `options: {effort}` from **Models**, `role: "implementation"`, a new
-   `clientRequestId`, and this task, filled in:
+   `mode: "async"`, `isolation: "shared"`, the `title` from **Titles**, the phase's model and `options: {effort}` from
+   **Models**, `role: "implementation"`, a new `clientRequestId`, and this task, filled in:
 
    ```
    In <abs path of the lane, or of the main checkout for an audit or scan>, read <kit path>/skills/<slice|audit|architecture>/SKILL.md
@@ -101,7 +118,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    Parked items, skip them: <list or none>
    Other lanes run the same commands at the same time: stop only processes you started, by their task id or PID, never
    by a name pattern (`pkill -f`, `killall`).
-   Just before your last line, run `python3 -I <kit path>/skills/slice/tokens.py log <slug, or -> <phase>`.
+   Just before your last line, run `python3 -I <kit path>/skills/slice/tokens.py log <slug> <phase>`, the slug being
+   the slice's once Pick has named one, else `-`.
    End your reply with the `Logged as` line it prints, then the one PHASE: line the skill defines.
    ```
 
@@ -114,21 +132,18 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    missing `PHASE:` line is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit
    (`Claude API rate limit reached`, `You've hit your 5-hour limit · resets 9:30pm`).
 3. **Act** on the status:
-   - `done shape`: run Build next in that lane, at the effort the spec's `Build effort:` ledger line names first (`grep` it;
-     don't read the spec).
+   - `done shape`: rename its thread (see **Titles**), then run Build next in that lane, at the effort the spec's
+     `Build effort:` ledger line names first (`grep` it; don't read the spec).
    - `done build`: run Review next.
    - `done review`: join the **queue**: run Merge in that lane when no other lane is in Merge, first come first
      served. Only one lane merges at a time and audits run with no lane open, so the base branch moves only by
      landings, and the fast-forward below always applies.
    - `done merge`: **Land**: in the main checkout, `git merge --ff-only slice/<slug>` (Ship `pr`: `git pull
      --ff-only`, the PR already merged), push the base branch when the charter's Push line says yes, append
-     `landed <slug> <sha>`, **Title** your thread, **Remove** the lane, and start the next queued Merge. A hand-off is due.
-     To title it, `t3_thread_update` renames this thread to `<n> · <name>`: `n` counts the `landed` lines since the run
-     file's last `start`, and `name` is a short, plain name for what the slice worked on, a few words taken from the slug
-     and the Merge result's line, e.g. `3 · CSV export for reports`.
+     `landed <slug> <sha>`, rename your thread with `t3_thread_update` (see **Titles**), **Remove** the lane, and start
+     the next queued Merge. A hand-off is due.
    - `conflict`: the rebase onto the base branch conflicted. Run Build next in that lane; it leaves the queue.
-   - `done audit`, `done architecture`: **Title** your thread `<n> · audit` or `<n> · architecture`, `n` counted as
-     above, then run **Idle**. A hand-off is due.
+   - `done audit`, `done architecture`: rename your thread (see **Titles**), then run **Idle**. A hand-off is due.
    - `due audit`, `due architecture`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
      lane is open (parked lanes aside), run that skill in the main checkout, on the base branch, alone.
    - `parked`: append `parked <item> lane <n> <lane path> spec <spec path> — <question>`, the spec path being the
@@ -143,7 +158,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    - `empty`: **Remove** the lane and start no new slices.
 4. **Hand off** when one is due and step 5 doesn't end the run, so no driver thread outlives one slice:
    `t3_thread_launch` a new top-level thread with `workspaceStrategy: {type: "root"}`, the Driver's model and effort
-   from **Models** on this session's provider instance, the title `auto: <repo> (<n>)`, and the message
+   from **Models** on this session's provider instance, its title from **Titles**, and the message
    `/agent-kit:auto hand-off`. Append `driver <its link>`, say its link in one line, and start no more phases. A phase
    this thread started still reports here: append its `lane <n> PHASE: …` line and `t3_thread_send` that line to the
    current driver (the run file's last `driver` line), nothing else. When that send fails because the thread is

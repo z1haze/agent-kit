@@ -9,8 +9,8 @@
       print the same tables for the log's last line with that id, counted again from its session file
   tokens.py total <slug | "YYYY-MM-DD HH:MM" | driver id>
       print the tokens and estimated cost of the token log's lines for that slug, from that time on, or of that driver
-      line and the lines of the phases its session started, by kind, by phase and by model, each session counted again
-      from its file
+      line and the lines of the phases its session started, by kind, by phase (by slug and phase for a time or a
+      driver) and by model, each session counted again from its file
 
 `log` counts this session (with `--agent`, only that Agent subagent of it), the Agent subagents under it, and every T3 thread
 it started with `delegate_task`, recursively: a T3 child's session opens with the task text it was given. With
@@ -380,22 +380,24 @@ def total(key):
             old.append(int(parts[6]))  # a line from before the kinds were logged: one summed number
         else:
             repeats += parts[7] in latest
-            latest[parts[7]] = (parts[3].lower(), json.loads(parts[8]))
+            latest[parts[7]] = (parts[3].lower(), json.loads(parts[8]), parts[2])
 
     if not (latest or old or blank):
         sys.exit(f"No logged line matches {key!r}. Give a slug, a date and time as \"YYYY-MM-DD HH:MM\", "
                  "or a driver's id from its Logged as line.")
 
     gone = 0
-    for ident, (phase, _) in latest.items():
+    for ident, (phase, _, slug) in latest.items():
         use = recount(ident, phase)
         if use is None:
             gone += 1
         else:
-            latest[ident] = (phase, use)
+            latest[ident] = (phase, use, slug)
 
     rows = {"phase": {}, "model": {}}
-    for phase, use in latest.values():
+    for phase, use, slug in latest.values():
+        if (driver or since) and slug != "-":
+            phase = f"{slug} {phase}"  # several slices' phases: name each one's slice
         for model, k in use.items():
             for name, by in (("phase", phase), ("model", model)):
                 add(rows[name].setdefault(by, {}), {model: k})
