@@ -78,10 +78,12 @@ back only with evidence newer than its parking.
    decision, as `mattpocock-skills:domain-modeling`'s format says. Done when every proposed item is approved or
    rejected.
 6. **Record**: write the approved items and their detail, every candidate that didn't pass (or was cut by Max items)
-   to Parked, and the scan's line to Scans. Remove each Parked line whose files are gone. Commit on the base branch
-   with the Architecture commit's subject, so `/slice` counts slices from it. Tell the user the result in one line:
-   the items added; or, when candidates had evidence but none passed, `None passed: <each candidate, its seat
-   scores>; next scan after <n> more slices.`; or `No candidates with evidence; next scan after <n> more slices.`
+   to Parked, and the scan's line to Scans, ending `next scan after <n> slices`: the profile's **Every**, or twice it
+   when this scan added no item, since a scan that finds nothing worth building says the code is keeping its depth.
+   `/slice` reads that line to know when the next scan is due. Remove each Parked line whose files are gone. Commit on
+   the base branch with the Architecture commit's subject, so `/slice` counts slices from it. Tell the user the result
+   in one line: the items added; or, when candidates had evidence but none passed, `None passed: <each candidate, its
+   seat scores>; next scan after <n> more slices.`; or `No candidates with evidence; next scan after <n> more slices.`
 7. **Tokens**, outside Auto mode: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture`
    and end your reply with what it prints, word for word as Markdown tables, not in a code block: the scan's tokens and estimated cost, its
    subagents and seats included. Done when that table is shown.

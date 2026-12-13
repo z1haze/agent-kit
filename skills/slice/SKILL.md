@@ -158,8 +158,9 @@ State the phase, the branch, the spec (if any) and the last ledger line in one l
    When either reaches the profile's `## Audit` **Every** (without one: 6 slices or 1,500 changed lines, recorded and
    generated files aside), tell the user to run `/agent-kit:audit` first. Stop.
    When the profile has an `## Architecture` section, count the same way from the last architecture commit (from the
-   first slice when there is none). At its **Every** or more, tell the user to run `/agent-kit:architecture` first.
-   Stop.
+   first slice when there is none). At the `next scan after <n> slices` that ends the last line of
+   `docs/agents/architecture.md`'s Scans (without one, the section's **Every**) or more, tell the user to run
+   `/agent-kit:architecture` first. Stop.
 3. Propose the next slice by the profile's Backlog rule. Offer up to two alternatives, one line each.
 4. Once the user agrees: `git pull` on the base branch, then `git checkout -b slice/<slug>`.
 5. Continue straight into **Shape**.
