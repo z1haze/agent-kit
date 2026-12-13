@@ -58,7 +58,8 @@ slices.
   `done architecture`, `audit after slice <n>` or `architecture after slice <n>`.
 
 A driver also hosts the phases of other lanes that were running when it handed off, and T3 counts their cost on its
-thread, so its closing table splits the cost by slug and phase.
+thread, so its closing table is the thread's cost, split by slug and phase, and not a slice's: a slice's phases can
+run under several drivers. The landing driver shows the slice's own cost from the token log (see **Land**).
 
 ## Lanes
 
@@ -142,7 +143,9 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    - `done merge`: **Land**: in the main checkout, `git merge --ff-only slice/<slug>` (Ship `pr`: `git pull
      --ff-only`, the PR already merged), push the base branch when the charter's Push line says yes, append
      `landed <slug> <sha>`, rename your thread with `t3_thread_update` (see **Titles**), **Remove** the lane, and start
-     the next queued Merge. A hand-off is due.
+     the next queued Merge. Then show the slice's cost: every phase logged under its slug, whichever driver ran it.
+     Run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <slug>` and show what it prints, headed
+     `Slice <n>/<max> · <slug>, all phases:`, word for word as Markdown tables, not in a code block. A hand-off is due.
    - `conflict`: the rebase onto the base branch conflicted. Run Build next in that lane; it leaves the queue.
    - `done audit`, `done architecture`: rename your thread (see **Titles**), then run **Idle**. A hand-off is due.
    - `due audit`, `due architecture`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
@@ -168,7 +171,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    started has reported, log this thread's own tokens:
    `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - driver --alone`, then count it with the phases it
    started: `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <the id in its Logged as line>`. End your
-   reply with what the second prints, word for word as Markdown tables, not in a code block. Done when that table is shown.
+   reply with what the second prints, headed `This thread, with every phase it started, any slice:`, word for word as
+   Markdown tables, not in a code block. Done when that table is shown.
 5. Done when no lane is open (parked lanes aside), no phase is running, and new slices have stopped.
 
 ## End
