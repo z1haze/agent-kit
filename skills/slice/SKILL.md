@@ -80,7 +80,7 @@ yourself, and don't read code or diffs: you carry messages between the agents an
 
 ## Segments
 
-The **segments** are Shape (from Pick), Build (steps 1–4), Review (step 5) and Merge (step 6). An agent started with
+The **segments** are Shape (from Pick), Build (steps 1–5), Review (step 6) and Merge (step 7). An agent started with
 `phase` or `auto` runs only the ones its task or the phase detection names, then returns, ending with one line,
 `PHASE: <status> <slug> — <one line>`. Status is `done shape`, `done build`, `done review`, `done merge`, `conflict`,
 `due audit`, `due architecture`, `empty` (nothing pickable), `failed: <why>`, or one the mode below adds. Each "tell
@@ -122,13 +122,13 @@ the user … Stop" returns the matching line instead.
   above the `decided by` lines, so the spec closing doesn't lose them. Merge's backlog items for defects and repeated
   rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
-  fetch first, and onto the remote's), and stay green with step 3's smoke runs passing on the rebased tree. On a
+  fetch first, and onto the remote's), and stay green with step 4's smoke runs passing on the rebased tree. On a
   rebase conflict, decide from the conflicted paths (`git diff --name-only --diff-filter=U`), not from what the
   resolution touches. When the profile's Gates **Not read** line covers every one, resolve each as the spec intends,
   keeping both sides' changes, add the ledger line `rebase conflict resolved: <paths>`, `git rebase --continue`, and
   carry on. Otherwise `git rebase --abort`, add the ledger line
   `rebase conflict: squash <sha> on <old base sha>, with <base> <sha>`, and return `conflict`: Build resumes at that
-  line, rebases, resolves each conflict as the spec intends, and runs steps 2–4 again. When the resolution changed
+  line, rebases, resolves each conflict as the spec intends, and runs steps 2–5 again. When the resolution changed
   more than docs (`git range-diff` of the reviewed squash against the rebased commit), it goes to one review round
   under the review contract: the first council seat at `high` (fallback: the **intent** reviewer), with the range-diff
   as the target, and its confirmed findings fixed. Then it returns `done review`, back in the queue. Ship as the
@@ -234,20 +234,27 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    The rows' **Test lives in** column holds tdd's pre-agreed seams, confirmed with the user in Shape, so tdd's seam
    question is already answered. Write no test, guard or handler without a row. A real scenario found while building gets a row first, with its
    source, and is guarded only when the criteria say so. Done when every row's test passes and the tree is green.
-3. **Smoke**: run each of the profile's Smoke runs whose condition the slice meets, first adding or extending a scenario
+3. **Tidy**: read `git diff <base>` and the untracked files beside the code around them, as someone who didn't write
+   them, and cut what the repo's own code wouldn't have: a comment that restates its line, narrates the change or
+   names the slice; a guard, fallback or `try`/`catch` for a scenario that isn't guarded (criteria, **Worth
+   guarding**); a cast or checker directive that only quiets a type or lint error, in place of the right type; nesting
+   an early return removes; a name, helper or pattern unlike the one the code around it uses for the same job. It comes before Review because
+   review declines nits, so this is the only step that fixes them. Behaviour stays the same: a bug this turns up gets
+   a test plan row first, as in step 2. Done when every hunk is read and the tree is green.
+4. **Smoke**: run each of the profile's Smoke runs whose condition the slice meets, first adding or extending a scenario
    that covers the change where the profile says to. Done when every one passes.
-4. **Docs**: check every decision and every change an actor would notice against each doc in the profile's Docs list,
+5. **Docs**: check every decision and every change an actor would notice against each doc in the profile's Docs list,
    and against every open backlog item and spec that mentions what changed; check each path the slice adds against
    the profile's Smoke conditions too, adding it to each condition that should name it. Done when each one already
    matches or is updated in this slice. It comes before Review so the reviewers read finished docs. Then return
    `done build`.
-5. **Review**: commit the working tree as `wip: review round <n>` (squashed at Merge), so each round can diff against
+6. **Review**: commit the working tree as `wip: review round <n>` (squashed at Merge), so each round can diff against
    the last. Run the review contract with the target `git diff <base>` plus untracked files and the spec as the intent.
-   Before each later round, commit the fixes as the next `wip:` commit. After every fix, stay green, keep step 3's smoke
+   Before each later round, commit the fixes as the next `wip:` commit. After every fix, stay green, keep step 4's smoke
    runs passing, and keep the docs matching what the fix changed. Append each rejection with a reason that would apply
    again, each unverified risk (`unverified risk: <scenario>`) and each user-settled outcome to the decisions. Done when
    the contract's stop rule says agreed, or the user settles what it leaves stuck.
-6. **Merge**: show:
+7. **Merge**: show:
    - every gate and smoke run with its result, and any not run with the reason;
    - the review contract's report;
    - every line added to the rules, the criteria or the decisions;
