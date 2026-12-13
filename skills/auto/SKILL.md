@@ -40,7 +40,8 @@ Create it on the first run.
 
 ## Models
 
-Every model and effort below comes from `${CLAUDE_PLUGIN_ROOT}/reference/models.md` and the charter's Models line.
+Every model and effort below comes from `${CLAUDE_PLUGIN_ROOT}/reference/models.md`, with the repo's own overrides it
+names.
 
 ## Titles
 

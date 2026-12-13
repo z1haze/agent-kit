@@ -24,5 +24,3 @@ deleting stored data, a public API or wire change, reversing an ADR.
 - **Ship**: local (`local`: fast-forward into the base branch; `pr`: open a pull request, merge it when checks pass)
 - **Push**: no (`yes`: push the base branch after each merge)
 - **On park**: next (`next`: carry on with the next item; `stop`: end the run)
-- **Models**: leave out for the defaults in agent-kit's `reference/models.md`, or name a model and effort per phase:
-  Shape, Build, Review, Audit, Architecture.

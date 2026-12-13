@@ -217,12 +217,13 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    go to the backlog the way `/idea` writes items. Done when the user agrees the scope.
 5. **Spec**: write it from the conversation with [spec-template.md](spec-template.md) and what the profile's Spec
    contents add to it, without re-interviewing. Its first line is `Branch: slice/<slug>`, and its ledger records Shape
-   as done, with the line `Build effort: medium`; `high` when the slice changes behaviour in more than two audit
-   areas (counted by their names in `docs/agents/audit-areas.md`), touches security, auth or permission logic, or
-   changes SQL functions, policies or grants without a schema change; `max` for concurrency, a schema change (a table,
-   column or constraint added, changed or dropped), a change to what stored data means, or when Shape found it harder
-   than its item suggested. Above medium, the line ends with ` — ` and
-   the reason, in one clause, naming those areas when they are the reason. Write an ADR for each
+   as done, with the line `Build effort: <effort>`. When the repo's `docs/agents/models.md` has a `## Build effort`
+   section, its criteria decide, applied as it says. Otherwise: `medium`; `high` when the slice changes behaviour in
+   more than two audit areas (counted by their names in `docs/agents/audit-areas.md`), touches security, auth or
+   permission logic, or changes SQL functions, policies or grants without a schema change; `max` for concurrency, a
+   schema change (a table, column or constraint added, changed or dropped), a change to what stored data means, or
+   when Shape found it harder than its item suggested. Above the default, the line ends with ` — ` and the reason, in
+   one clause, naming the criterion that decided it (and the areas, when they are the reason). Write an ADR for each
    hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this slice goes in the doc that owns it, not only in the spec. Publish the spec as the profile's Tracker says.
 6. Return `done shape`.
 
