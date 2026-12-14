@@ -271,7 +271,9 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
 
    A **repeated rule** is one this review fixed that `git log <base> -F --grep "R<n> (<file>)"` shows an earlier
    slice's review fixed too (a bare `R1`, or `<file> R1`, would also match `R12` and nested `AGENTS.md` paths): its
-   item makes the rule a lint or type check in the gates, or, when no tool can check it, a clearer rule.
+   item makes the rule a lint or type check in the gates, or, when no tool can check it, a clearer rule. Write no
+   backlog item, of this kind or another, that the decisions for the change already reject; the report names the
+   decision instead.
 
    Then ship, one of two ways:
    - **Through a PR**, when the user asked for full send or full stop and that skill is available: squash the `wip:`
