@@ -117,7 +117,8 @@ the user … Stop" returns the matching line instead.
   decider question.
 - **Grill**: don't call the grilling skill, which waits on the user. Answer the questions it would ask yourself, as
   the decider's first step says; the rest go to the decider, still as stories. Done when every question has an answer.
-- **Merge** asks no permission, and runs when the driver's queue reaches the slice. The review's declined nits go to
+- **Merge** skips the hand-back, its feedback question and the permission to ship, none of them going to the
+  decider, and runs when the driver's queue reaches the slice. The review's declined nits go to
   no decider and get no backlog item: each goes in the commit body as one line, `declined nit: <file>:<line> <claim>`,
   above the `decided by` lines, so the spec closing doesn't lose them. Merge's backlog items for defects and repeated
   rules (below) are written without asking. Then squash the slice into one commit
@@ -255,7 +256,12 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    runs passing, and keep the docs matching what the fix changed. Append each rejection with a reason that would apply
    again, each unverified risk (`unverified risk: <scenario>`) and each user-settled outcome to the decisions. Done when
    the contract's stop rule says agreed, or the user settles what it leaves stuck.
-7. **Merge**: show:
+7. **Merge**: first **hand back** the slice, so the user sees it in their own checkout as local changes: squash the
+   `wip:` commits into the working tree, uncommitted (`git reset --mixed $(git merge-base HEAD <base>)`), and add the
+   ledger line `handed back on <that sha>`. When the ledger already has it, the tree holds the slice: skip the reset.
+   Then show:
+   - how to try it: the profile's Smoke **Try it** line, with the pages or screens the slice changed; without one,
+     the files to open;
    - every gate and smoke run with its result, and any not run with the reason;
    - the review contract's report;
    - every line added to the rules, the criteria or the decisions;
@@ -276,14 +282,18 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    backlog item, of this kind or another, that the decisions for the change already reject; the report names the
    decision instead.
 
-   Then ship, one of two ways:
-   - **Through a PR**, when the user asked for full send or full stop and that skill is available: squash the `wip:`
-     commits into one (`git reset --soft <base>`, then commit) and hand it the branch. Tell it this review stands in
-     for its own feedback step, and that the review contract's `## Review` block goes in the PR description. Close
-     the spec as the profile's Tracker says once the PR is merged.
-   - **Locally** otherwise: ask permission, and on yes squash the `wip:` commits the same way, `git checkout <base>`,
-     `git merge --ff-only slice/<slug>`, close the spec as the profile's Tracker says, then
-     `git branch -d slice/<slug>`.
+   Ask the user to try it and reply with feedback, or to go ahead. Each point of feedback is a finding they raised:
+   fix it as Review's fixes are (green, smoke runs, docs), leaving it uncommitted, and add the ledger line
+   `user feedback: <claim> → <fixed | backlog item | declined: why>`; a point outside the spec's scope is offered as a
+   backlog item instead. Then show what each fix changed and the report's lines it moved, and ask again. Done when
+   the user approves shipping, in any words: that is permission to ship.
+
+   Then commit the tree (`git add -A`, then the commit message) and ship, one of two ways:
+   - **Through a PR**, when the user asked for full send or full stop and that skill is available: hand it the
+     branch. Tell it this review stands in for its own feedback step, and that the review contract's `## Review`
+     block goes in the PR description. Close the spec as the profile's Tracker says once the PR is merged.
+   - **Locally** otherwise: `git checkout <base>`, `git merge --ff-only slice/<slug>`, close the spec as the
+     profile's Tracker says, then `git branch -d slice/<slug>`.
 
    A change to the kit itself (its skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for the kit's repo.
 

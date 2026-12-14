@@ -33,7 +33,8 @@ Rules for every step:
      config, the README and docs, `AGENTS.md`/`CLAUDE.md` and `git log`, and fill every section from what they show:
      gates exactly as CI runs them, the base branch, the backlog and tracker, the docs to keep in step, the commit
      style. Ask only for what they don't show.
-   - **Present**: name each template section it lacks, and offer to add each.
+   - **Present**: name each template section it lacks, and each bolded line a section it has lacks (such as Smoke's
+     **Try it**), and offer to add each, drafted from what the repo shows.
    - **Gates' Not read line**, when the profile, new or present, has none: search for doc paths (e.g. `*.md`) that no
      gate reads, i.e. no lint or test config includes them and no code or test reads or imports them. Show the search
      and offer the line with what it found.

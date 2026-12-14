@@ -23,6 +23,9 @@ The commands that must all pass, exactly as run (e.g. `npm test`).
 Each run with its command and the condition that triggers it in `/slice`, and where a new scenario goes. `/audit` runs
 them all. "None" if the repo has none.
 
+- **Try it**: how the user runs the app to see a change by hand (the command, and where to look), or none. `/slice`
+  gives it when it hands a slice back before shipping.
+
 ## Stack
 
 What a checkout needs running for the gates and smoke runs, so `/agent-kit:auto` can build slices side by side, each
