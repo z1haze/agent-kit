@@ -265,7 +265,8 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
      per repeated rule, below;
    - the proposed commit message, in the profile's Commits style. When review fixed a rule finding, its body ends with
      `Rules fixed in review: R<n> (<file>), …`, each file from the repo root (a pack's rule: the pack's path), e.g.
-     `Rules fixed in review: R1 (apps/db/AGENTS.md)`. Its body also carries each `decided by` line from the spec's
+     `Rules fixed in review: R1 (apps/db/AGENTS.md)`, with only the trailers the Commits style puts last (such as
+     `Slice:`) below it. Its body also carries each `decided by` line from the spec's
      Assumptions, word for word, one per line starting `decided by`, above any `Rules fixed in review:` line: the spec
      is deleted at close, so the commit is where they stay.
 
