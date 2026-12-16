@@ -31,8 +31,8 @@ Check once, at the first round, and state the mode in one line:
   `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives that round's reviewers. For `/slice`, exactly three: **intent**
   (does the change do what the intent says, for every caller), **rules** (the rules, docs and decisions), **simplicity** (code, tests or
   guards the intent doesn't need). For `/audit`, exactly one per group: **cross-slice** (consistency, duplication,
-  dead code, rules and drift). Use no other agent type, whatever else is installed: an older `break-it`,
-  `rules-reviewer` or a general-purpose agent doesn't follow this brief's reply format.
+  dead code, rules and drift). Use no other agent type: only this one knows the lenses and
+  this brief's reply format.
 
 The mode holds for every round of this review, unless council becomes unavailable partway; then later rounds use
 the fallback and the report says from which round. The report names the mode that ran. A fallback run is
@@ -107,9 +107,11 @@ Every finding, before acting on it:
 3. **Confirmed blocker or should**: the smallest fix. Prefer deleting or narrowing over a new lock, cache, helper or
    option. If the fix changes what an actor sees, or changes a rule instead of the code that broke it, and the spec didn't
    settle it, ask the user first.
-4. **Nit**: never fixed during the review, however cheap: a nit fix grows the diff the next round must re-review.
-   Decline it in one line and list it as a follow-up in the report; the user picks which to do afterwards. A nit never
-   starts another round.
+4. **Nit**: never starts another round, and is never fixed while rounds run, since that grows the diff the next round
+   must re-review. Once the review has stopped, fix each nit that is true and takes only a change to a comment or a
+   doc, leaving alone what a rule, an ADR or a decisions line decides: nothing has to re-review it, and `/slice`'s
+   **Green** says which few gates run again. Decline the rest in one line each and list them as follow-ups in the
+   report; the user picks which to do afterwards.
 5. **Disagree**: say why with evidence (file:line, test, output). Never agree just to end the loop.
 
 Rerun the gates `/slice`'s **Green** doesn't let you skip, with no build cache replaying them, one run at a time, then

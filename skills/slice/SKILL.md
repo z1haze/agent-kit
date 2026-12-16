@@ -101,9 +101,9 @@ the user … Stop" returns the matching line instead.
 
 `/agent-kit:slice auto` is how `/agent-kit:auto` runs a slice unattended. Every step holds, with these changes:
 
-- **The decider stands in for the user** (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`): every point below or in the
-  review contract that asks, shows or proposes something to the user, or waits for them to agree, confirm, pick or
-  settle. Send it all of one step's open questions in one request.
+- **The decider stands in for the user** (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) at every point below or in the
+  review contract that asks them something, or waits for them to agree, confirm, pick or settle. Its steps say which
+  questions you answer yourself and which go to council.
 - **One segment per run**: the one the phase detection finds (see **Segments**).
 - **T3 delegates** you start (council seats) report to you, not the driver: wait for their notices. Ending your turn
   while one runs doesn't finish the segment, so write no `PHASE:` line until it is done.
@@ -115,8 +115,8 @@ the user … Stop" returns the matching line instead.
   an unmerged `slice/` branch, and states the pick in one line. When no item is pickable by the Backlog rule, it
   returns `empty`, naming what each remaining item waits on. The backlog's order and the charter's order are never a
   decider question.
-- **Grill**: don't call the grilling skill, which waits on the user. Answer the questions it would ask yourself, as
-  the decider's first step says; the rest go to the decider, still as stories. Done when every question has an answer.
+- **Grill**: don't call the grilling skill, which waits on the user. Take the questions it would ask
+  through the decider's steps, those that reach council still as stories. Done when every question has an answer.
 - **Merge** skips the hand-back, its feedback question and the permission to ship, none of them going to the
   decider, and runs when the driver's queue reaches the slice. The review's declined nits go to
   no decider and get no backlog item: each goes in the commit body as one line, `declined nit: <file>:<line> <claim>`,
@@ -241,7 +241,7 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    names the slice; a guard, fallback or `try`/`catch` for a scenario that isn't guarded (criteria, **Worth
    guarding**); a cast or checker directive that only quiets a type or lint error, in place of the right type; nesting
    an early return removes; a name, helper or pattern unlike the one the code around it uses for the same job. It comes before Review because
-   review declines nits, so this is the only step that fixes them. Behaviour stays the same: a bug this turns up gets
+   review fixes no nit but a comment's or a doc's, so this is the only step that fixes the rest. Behaviour stays the same: a bug this turns up gets
    a test plan row first, as in step 2. Done when every hunk is read and the tree is green.
 4. **Smoke**: run each of the profile's Smoke runs whose condition the slice meets, first adding or extending a scenario
    that covers the change where the profile says to. Done when every one passes.
@@ -252,7 +252,7 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    `done build`.
 6. **Review**: commit the working tree as `wip: review round <n>` (squashed at Merge), so each round can diff against
    the last. Run the review contract with the target `git diff <base>` plus untracked files and the spec as the intent.
-   Before each later round, commit the fixes as the next `wip:` commit. After every fix, stay green, keep step 4's smoke
+   Before each later round, and after the review's last fix, commit the fixes as the next `wip:` commit. After every fix, stay green, keep step 4's smoke
    runs passing, and keep the docs matching what the fix changed. Append each rejection with a reason that would apply
    again, each unverified risk (`unverified risk: <scenario>`) and each user-settled outcome to the decisions. Done when
    the contract's stop rule says agreed, or the user settles what it leaves stuck.

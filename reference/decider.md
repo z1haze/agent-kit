@@ -10,23 +10,32 @@ the owner wants, how they usually decide, and the topics they always decide them
 ## Steps
 
 1. **Settle it yourself first.** Answer each question the profile's Read list, the ADRs, the decisions, the charter or
-   the code settles, citing which. Never send the decider a question the evidence answers. Done when only open
-   questions are left.
+   the code settles, citing which. A point that only shows the user something (dropped probes, a slice that needs no
+   split) asks nothing: note it in the spec and carry on. Done when only open questions are left.
 2. **Ask the owner list.** A question on the charter's **Ask me** list is `needs owner` at once; nobody else answers
    it.
-3. **Council**: invoke `agent-kit:council` with the decide brief below, every open question of the step in one
+3. **Decide what you can.** Take your own recommendation when it clearly wins on the criteria, you checked the
+   evidence it rests on, and a later slice could cheaply reverse it. You have read more of the code around the question
+   than a seat will, and seats nearly always confirm such a recommendation, each at the cost of reading that code
+   again. Council settles the rest:
+   - a decision the criteria's **Recording** gives an ADR, or one about money, stored data or who sees what;
+   - one that adds, changes or departs from a rule or an ADR, or departs from a decisions line already there
+     (recording this answer as a new one doesn't count);
+   - options that tie on the criteria, or a recommendation resting on something you couldn't check;
+   - a disagreement: a review left stuck, a candidate the seats split on.
+4. **Council**: invoke `agent-kit:council` with the decide brief below, every question left for it in the step in one
    request. On `council unavailable`, start two seats yourself, in parallel: `delegate_task` on this session's
    provider instance (`role: "design"`), or, without T3 tools, two `agent-kit:reviewer` agents with the lens `ranking`,
    each on the **Decider seat** model and effort in `${CLAUDE_PLUGIN_ROOT}/reference/models.md`. Check each claim a
    seat makes about the code before using it.
-4. **Settle each question** by the replies:
+5. **Settle each question** by the replies:
    - Every seat gives the same answer with `high` confidence: take it.
    - Every seat replies `NEEDS OWNER`: `needs owner`.
    - Otherwise (answers differ, or any `low`): one **tiebreak** seat, started the same way on models.md's **Tiebreak**
      row, with the brief, the question and each seat's reply and reason. Take its answer; its `NEEDS OWNER` is
      `needs owner`.
-5. **Record** each answer taken, in the spec's Assumptions (an audit's notes; an architecture scan's log) as
-   `decided by <council | tiebreak>: <question> → <answer> (<reason>)`. One that would apply again beyond this work
+6. **Record** each answer steps 3 to 5 took, in the spec's Assumptions (an audit's notes; an architecture scan's log) as
+   `decided by <agent | council | tiebreak>: <question> → <answer> (<reason>)`. One that would apply again beyond this work
    also goes to the decisions. Done when every question has an answer or is `needs owner`.
 
 `needs owner` parks the work, as the calling skill's Auto mode says. Never guess past it.

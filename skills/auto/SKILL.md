@@ -34,7 +34,9 @@ and after the time, are the run's state:
 - `lane <n> <path> <phase> <model> <effort>` when a phase starts, and `lane <n> PHASE: …` with its result;
 - `landed <slug> <sha>`, and `removed lane <n>`;
 - `parked <item> lane <n> <lane path> spec <spec path> — <the question>`, the spec path absolute (`-` when the item
-  has no spec), closed by a later `unparked <item>`.
+  has no spec), closed by a later `unparked <item>`;
+- `problem <slug, or -> <what got in the way, and what was done about it>`, whenever a phase or a driver works around a
+  tool, a gate or the environment failing it.
 
 Create it on the first run.
 
@@ -120,6 +122,9 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    Parked items, skip them: <list or none>
    Other lanes run the same commands at the same time: stop only processes you started, by their task id or PID, never
    by a name pattern (`pkill -f`, `killall`).
+   When a tool, a gate or the environment gets in your way and you work around it, append one line with `>>` to <abs path
+   of the run file>: `<HH:MM> problem <slug, or -> <what got in the way, and what you did>`, with no secret in it. Nobody
+   answers it during the run; the final report shows it to the user.
    Just before your last line, run `python3 -I <kit path>/skills/slice/tokens.py log <slug> <phase>`, the slug being
    the slice's once Pick has named one, else `-`.
    End your reply with the `Logged as` line it prints, then the one PHASE: line the skill defines.
@@ -197,5 +202,7 @@ stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the
 slug and commit), the run's tokens and estimated cost (log this thread and show its table as **Hand off**
 does, headed `This thread:`, then `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the date and time
 after the word start in the last start line, e.g. 2026-12-08 17:45>"`, headed `Whole run:`; show its tables and its closing lines as printed, as Markdown tables, not in a code block), each
-audit and architecture scan with its result, and how many decider answers the landed slices took (`git show -s --format=%b <each landed sha> | grep -c '^decided by '`; Merge puts them
-in each slice's commit body).
+audit and architecture scan with its result, each problem the run worked around (the `problem` lines, one for each
+cause) with what would fix it, and how many questions the landed slices settled without the user, by who settled them
+(`git show -s --format=%b <each landed sha> | grep -o '^decided by [a-z]*' | sort | uniq -c`; Merge puts them in each
+slice's commit body).

@@ -50,11 +50,11 @@ back only with evidence newer than its parking.
 1. **Scope**: on the base branch with a clean tree. The scope is `<last architecture commit>..HEAD` (the newest commit with any message line starting with the
    Architecture commit prefix: `git log <base> -1 -E --grep='^<prefix>'`), or the last 50
    commits when there is none. State the range and the number of slices in it in one line.
-2. **Explore**: read the method's `SKILL.md`, then call the Skill tool with `mattpocock-skills:codebase-design`. Spawn
-   one subagent with a fresh context to run the method's **1. Explore** in the scope's hot spots, giving it the
-   scope, the glossary, the ADRs, the decisions, the log's Parked list and the Evidence section above word for word;
-   add no limits of your own and no reading of the hot spots. It returns each candidate
-   as: files, problem, solution, benefits (locality, leverage, what tests improve), strength (`Strong`, `Worth
+2. **Explore**: read the method's `SKILL.md`, then call the Skill tool with `mattpocock-skills:codebase-design`. Run
+   the method's **1. Explore** yourself in the scope's hot spots, after reading the glossary, the ADRs, the decisions
+   and the log's Parked list. This replaces the subagent the method spawns: you check each candidate against the code
+   anyway, so a subagent has most of the same files read twice. Use one when the hot spots are too large to read in this
+   session, giving it those docs and the Evidence section above. Note each candidate as: files, problem, solution, benefits (locality, leverage, what tests improve), strength (`Strong`, `Worth
    exploring`, `Speculative`), the evidence, and any ADR it contradicts. Drop each candidate without evidence, and
    each one the decisions or a parked line already settles. A candidate the backlog already holds is not new: drop it,
    add its evidence to that item's detail, and name it in the scan's line as `confirmed`. None left: go to step 6 with the result `nothing with
