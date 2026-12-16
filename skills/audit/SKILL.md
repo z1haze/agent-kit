@@ -5,8 +5,8 @@ disable-model-invocation: true
 argument-hint: "[full]"
 ---
 
-An **audit** runs as the profile's `## Audit` **Every** says. Each slice was already reviewed on its own, so an audit doesn't review the
-code again; it looks for what only shows across slices:
+An **audit** runs as the profile's `## Audit` **Every** says. Each slice was already reviewed on its own, so an audit
+doesn't review the code again; it looks for what only shows across slices:
 
 - **consistency**: two slices solving the same kind of thing two ways, or naming one concept two ways;
 - **duplication**: logic, helpers or tests repeated across the changes;
@@ -19,11 +19,11 @@ apply below. With no profile, tell the user to run `/agent-kit:setup`, which dra
 **Green**, the **rules**, the **criteria**, the **decisions** and the **review contract** are as `/slice` defines them
 (`${CLAUDE_PLUGIN_ROOT}/skills/slice/SKILL.md`).
 
-The **scope** is `git diff <last audit commit>`, the newest commit with any message line starting with the profile's Audit
-commit prefix (`git log <base> -1 -E --grep='^<prefix>'`), since a host's merge or squash may rewrite the subject. With no audit commit yet, it is the
-last three slices, counted as the profile's Slices since the last audit says. The whole codebase only with the
-argument `full`, and only when the user asks: a whole-codebase review keeps finding one more thing, which is why the
-default is the scope.
+The **scope** is `git diff <last audit commit>`, the newest commit with any message line starting with the profile's
+Audit commit prefix (`git log <base> -1 -E --grep='^<prefix>'`), since a host's merge or squash may rewrite the subject.
+With no audit commit yet, it is the last three slices, counted as the profile's Slices since the last audit says. The
+whole codebase only with the argument `full`, and only when the user asks: a whole-codebase review keeps finding one
+more thing, which is why the default is the scope.
 
 ## Auto mode
 
@@ -45,36 +45,39 @@ with one line, `PHASE: <done audit | failed: <why>> audit/<date> — <one line>`
 4. **Review**: group the scoped areas into as few reviews as one reviewer can read whole, diff plus the callers it
    touches (roughly 1,500 changed lines per review); merge areas that share files or concepts first, since
    consistency and duplication only show inside one review. A scope under that is a single review. Run the review
-   contract once per group, at most three groups at a time (a group starts when another finishes), with the target the scope's diff limited to the group's paths, and as the intent the five things this skill looks for (listed above), so it reviews only those.
-   Keep its ledger in the notes. Done when every area's contract stops at agreed or stuck.
+   contract once per group, at most three groups at a time (a group starts when another finishes), with the target the
+   scope's diff limited to the group's paths, and as the intent the five things this skill looks for (listed above), so
+   it reviews only those. Keep its ledger in the notes. Done when every group's contract stops at agreed or stuck.
 5. **Settle** with the user every confirmed finding an actor would notice, every drift where it's unclear whether the
    code or the doc is right, every one too big for this branch (it needs its own grill, or reshapes a module), and
    whatever the contract left stuck: as a table with one row each, an example (state and actions → what the actor
    sees) and the proposed outcome, chosen by the criteria. An outcome is a fix, no change, or **deferred**: a backlog
    item written the way `/idea` writes one, its decisions line reading `deferred to <item>`. Record each outcome in the
-   decisions. When the code is right and an ADR is what drifted, replace the ADR as `mattpocock-skills:domain-modeling`'s
-   ADR format says: a new ADR for the decision the code now holds, the old approach under its Considered Options, the
-   old ADR deleted. Proceed on the rest without asking. Done when every such finding has an agreed outcome.
-6. **Prune**: when the repo is still on one `docs/agents/decisions.md`, split it into `docs/agents/decisions/` as `/slice`
-   defines them, filing each line by the area it touches (a section named for a slice or a date is no area: file its
-   lines one by one), and delete the old file. Remove each decisions line whose code is gone, move each line filed in
-   the wrong area to its own, and cut each to the finding and its reason. Done when every line still names live code
-   and sits in its area's file.
+   decisions. When the code is right and an ADR is what drifted, replace the ADR as
+   `mattpocock-skills:domain-modeling`'s ADR format says: a new ADR for the decision the code now holds, the old
+   approach under its Considered Options, the old ADR deleted. Proceed on the rest without asking. Done when every such
+   finding has an agreed outcome.
+6. **Prune**: when the repo is still on one `docs/agents/decisions.md`, split it into `docs/agents/decisions/` as
+   `/slice` defines them, filing each line by the area it touches (a section named for a slice or a date is no area:
+   file its lines one by one), and delete the old file. Remove each decisions line whose code is gone, move each line
+   filed in the wrong area to its own, and cut each to the finding and its reason. Done when every line still names live
+   code and sits in its area's file.
 7. **Smoke**: run every one of the profile's Smoke runs. A failure is a finding; fix it under the contract. Done when
    every run passes.
 8. **Merge**: show, and ask permission:
    - every gate and smoke run with its result;
-   - each area's review contract report; every deferred item and every unverified risk;
+   - each group's review contract report; every deferred item and every unverified risk;
    - every line added to the rules and decisions;
    - the proposed commit message, an audit commit in the profile's Commits style.
 
-   On yes: commit, `git checkout <base>`, `git merge --ff-only audit/<yyyy-mm-dd>`. A change to the kit itself (its skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for the kit's repo.
+   On yes: commit, `git checkout <base>`, `git merge --ff-only audit/<yyyy-mm-dd>`. A change to the kit itself (its
+   skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for
+   the kit's repo.
 9. **Tokens**, outside Auto mode, once the audit merges or stops: run `python3 -I
    ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - audit` and end your reply with what it prints, word for word as
-   Markdown tables, not in a code block: the audit's tokens and estimated cost, its subagents and seats included. Done when that table is
-   shown.
+   Markdown tables, not in a code block: the audit's tokens and estimated cost, its subagents and seats included. Done
+   when that table is shown.
 
 A rule broken in more than one audit is a gap: propose making it a lint or type check in the gates, or, when no tool
 can check it, a clearer rule. When the user overrules a proposal for a reason that would apply again, propose it as a
-rule: in a pack's standards when it holds for every repo using the pack, otherwise as the next **R*n*.** in the
-`CLAUDE.md` or `AGENTS.md` it belongs to.
+rule or a criterion, as the criteria's **Recording** says.

@@ -24,8 +24,8 @@ Rules for every step:
    account `claude auth status` reports. Done when both are stated.
 2. **Dependencies**: `/agent-kit:slice` uses the `mattpocock-skills` plugin's `grilling`, `domain-modeling`, `tdd`,
    `diagnosing-bugs` and `codebase-design` skills. When they aren't in this session's skill list, give the user
-   `/plugin marketplace add mattpocock/skills` and `/plugin install mattpocock-skills@mattpocock`, then `/reload-plugins`. Done when they're listed or the
-   user has the commands.
+   `/plugin marketplace add mattpocock/skills` and `/plugin install mattpocock-skills@mattpocock`, then
+   `/reload-plugins`. Done when they're listed or the user has the commands.
 3. **Profile**: the repo's `docs/agents/workflow.md`, in the format of `${CLAUDE_PLUGIN_ROOT}/templates/workflow.md`.
    - **Missing**, in a repo with no build files or code yet: suggest `/agent-kit:kickoff`, which plans the project
      and writes the profile, and stop.
@@ -47,16 +47,16 @@ Rules for every step:
      - *Also required*: "Anything else that must be true before review stops?" Offer only conditions this profile
        supports, such as its smoke runs when it has some. Recommended: nothing extra.
      - *Paid seats*: don't ask here; write `none`. Step 4 offers to change it if the user sets up paid seats.
-
-   Done when the profile exists with every template section, or the user declines.
    - **The charter** (optional, for `/agent-kit:auto`): when `docs/agents/charter.md` is missing, ask "To run slices
      unattended, the kit needs your goals, how you usually decide, and what must always wait for you. Draft that now?
      Recommended: only if you'll use `/agent-kit:auto`." On yes, draft it from
      `${CLAUDE_PLUGIN_ROOT}/templates/charter.md` the same way.
-4. **Council** (optional). Ask first, before checking anything about it: "Reviews normally use three Claude
-   reviewers, which need no setup. A council instead runs each review past models you choose: other Claude models,
-   or GPT and Gemini through OpenRouter (paid). Set one up? Recommended: no, unless you want outside models." On no,
-   go to step 5.
+
+   Done when the profile exists with every template section, or the user declines.
+4. **Council** (optional). Ask first, before checking anything about it: "Reviews normally use the kit's own Claude
+   reviewers, which need no setup. A council instead runs each review past models you choose: other Claude models, or
+   GPT and Gemini through OpenRouter (paid). Set one up? Recommended: no, unless you want outside models." On no, go to
+   step 5.
    - The config is `council.md` in the Claude folder from step 1, and only there; its format is
      `${CLAUDE_PLUGIN_ROOT}/templates/council.md`, an example, never the user's own seats. Found: show its seats and
      ask what to change. Missing: start from the template's shape with no seats filled in.
@@ -77,6 +77,6 @@ Rules for every step:
    Done when `council.md` has the seats the user wants and the check passes for each OpenRouter seat, or the user
    stops.
 5. **Summary**: one line each: the account, the profile (present or missing), and what reviews in this repo will use
-   now (council with its seats, or the three Claude reviewers), with the reason.
-6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - setup` and end your reply with what it prints, word for word as
-   Markdown tables, not in a code block. Done when that table is shown.
+   now (council with its seats, or the kit's own reviewers), with the reason.
+6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - setup` and end your reply with what it
+   prints, word for word as Markdown tables, not in a code block. Done when that table is shown.

@@ -1,9 +1,9 @@
 # Choosing between options
 
-When more than one option survives **Not options** (below), show two or three of them, score each against the criteria below
-in this order, and recommend the first option that wins on the highest criterion where they differ. The user decides.
-Each pack's `criteria.md` and the repo's `docs/agents/criteria.md` sharpen these for their domain:
-what **Correct** must never allow, the **Testable** seam order, and their own **Not options**.
+When more than one option survives **Not options** (below), show two or three of them, score each against the criteria
+below in this order, and recommend the first option that wins on the highest criterion where they differ. The user
+decides. Each pack's `criteria.md` and the repo's `docs/agents/criteria.md` sharpen these for their domain: what
+**Correct** must never allow, the **Testable** seam order, and their own **Not options**.
 
 1. **Correct**: matches the spec, the design doc and the glossary in every scenario worth guarding (below). No data
    lost, duplicated or leaked to the wrong actor; a "no" the spec lists is a refusal and any other a fault.
@@ -20,7 +20,7 @@ An option that adds something no backlog item needs loses on **Small** even if i
 
 **Simplest wins.** Among options that are all **Correct**, the one with the fewest moving parts (new state, UI, names,
 places to check, lines) wins, even over a more thorough one. Making a race harmless after the fact beats preventing it
-with a lock. This holds for code already written: an audit flags it as OVERBUILT.
+with a lock. This holds for code already written: see **Overbuilt**, below.
 
 ## Worth guarding
 
@@ -45,7 +45,8 @@ A real scenario is **guarded** (one test, at the highest seam that reaches it, p
   built on purpose to trigger it and no non-default setting, and an actor would notice it with no retry or setting
   that gets past it.
 
-Any other real scenario is an **unverified risk**: one line in the decisions (`docs/agents/decisions/`), no test, no fix.
+Any other real scenario is an **unverified risk**: one line in the decisions (`docs/agents/decisions/`), no test, no
+fix.
 
 **Testable up front.** Every guarded scenario must be producible by a test. When no test can produce one, that's a
 design problem, settled in Shape: pull the decision into a module a test reaches, inject the clock, randomness or
@@ -68,5 +69,7 @@ simpler version would keep correct in every guarded scenario.
 - A decision on a stored data format, a wire or config shape, permission names or a public API gets an ADR in
   `docs/adr/`.
 - Any other decision goes in the spec, or in the decisions (`docs/agents/decisions/`) when it settles a finding.
-- When the user overrules a recommendation for a reason that names no detail of this one change, propose that reason as a new line here
-  (every repo), in the repo's `docs/agents/criteria.md`, or as a rule.
+- When the user overrules a recommendation for a reason that would apply again (it names no detail of this one change),
+  propose that reason as a rule: in a pack's standards when it holds for every repo using the pack, otherwise as the
+  next **R*n*.** in the `CLAUDE.md` or `AGENTS.md` it belongs to; or as a criterion: here (every repo), or in the repo's
+  `docs/agents/criteria.md`. One a linter or type check could enforce becomes a gate instead.

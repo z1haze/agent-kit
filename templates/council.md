@@ -2,7 +2,7 @@
 # Council config, read by agent-kit's council skill. Copy it to $CLAUDE_CONFIG_DIR/council.md (or ~/.claude/council.md)
 # and edit it there, or run /agent-kit:setup. It's personal: it names the seats (who reviews, where, at what effort),
 # never committed to a repo. A repo's review rules (rounds, pass score, paid-seat cap) are in its profile's Review
-# section. Without this file, reviews use the kit's three reviewers.
+# section. Without this file, reviews use the kit's own reviewers.
 
 budget_usd: 3.00       # optional: your own cap per review on paid (api) seats; the repo's Paid seats cap still applies, and the lower wins
 

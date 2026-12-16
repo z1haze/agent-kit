@@ -1,6 +1,6 @@
 # Models
 
-Which model and effort each agent the kit starts runs on, for `/slice`, `/auto` and the review contract alike. A
+Which model and effort each agent the kit starts runs on. A
 repo's `docs/agents/models.md` overrides these row by row, with the same table. A phase can be raised, never lowered,
 by what it reports.
 

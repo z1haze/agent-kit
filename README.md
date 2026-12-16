@@ -26,7 +26,8 @@ itself in a few files under `docs/agents/`.
 Run these once per machine. A repo that lists the plugin in its `.claude/settings.json` registers the marketplace
 for you, so only the install is needed, but it doesn't install the plugin by itself. Installing agent-kit also
 installs the `mattpocock-skills` plugin it depends on, from Matt Pocock's own marketplace, which must be added first.
-For a private copy of this repo, your git needs to reach it without a prompt (`gh auth login`, then `gh auth setup-git`).
+For a private copy of this repo, your git needs to reach it without a prompt (`gh auth login`, then `gh auth
+setup-git`).
 
 Then run `/agent-kit:setup` inside the repo.
 
@@ -39,7 +40,7 @@ Then run `/agent-kit:setup` inside the repo.
 | What you want when you're not there to ask (goals, defaults, topics that always wait for you, run limits), for `/agent-kit:auto` | the repo's `docs/agents/charter.md` | everyone working in the repo |
 | Who reviews for you: council seats (models, where they run, effort) and your own spend cap | `council.md` in your Claude folder (`$CLAUDE_CONFIG_DIR`, or `~/.claude`) | only you |
 
-Only the profile is required. Without `council.md`, every review uses the kit's three reviewers, which need no setup.
+Only the profile is required. Without `council.md`, every review uses the kit's own reviewers, which need no setup.
 
 ## Reviews
 

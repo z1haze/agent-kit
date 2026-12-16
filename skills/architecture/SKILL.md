@@ -12,8 +12,8 @@ so and stops.
 
 Read the repo's **profile**, `docs/agents/workflow.md`, first. With no profile, tell the user to run `/agent-kit:setup`
 and stop. Its `## Architecture` section gives **Max items** (default 2) and **Pass score** (default 7); its Commits
-section gives the **Architecture commit**. **Criteria**, **decisions** and the **review contract** are as `/slice`
-defines them (`${CLAUDE_PLUGIN_ROOT}/skills/slice/SKILL.md`).
+section gives the **Architecture commit**. The **decisions** are as `/slice` defines them
+(`${CLAUDE_PLUGIN_ROOT}/skills/slice/SKILL.md`).
 
 The **log** is `docs/agents/architecture.md`: a `## Scans` list (date, commit range, result, one line each) and a
 `## Parked` list (each candidate that didn't make the backlog: its files, its score, why, and its evidence). Create it
@@ -47,24 +47,25 @@ back only with evidence newer than its parking.
 
 ## Steps
 
-1. **Scope**: on the base branch with a clean tree. The scope is `<last architecture commit>..HEAD` (the newest commit with any message line starting with the
-   Architecture commit prefix: `git log <base> -1 -E --grep='^<prefix>'`), or the last 50
-   commits when there is none. State the range and the number of slices in it in one line.
+1. **Scope**: on the base branch with a clean tree. The scope is `<last architecture commit>..HEAD` (the newest commit
+   with any message line starting with the Architecture commit prefix: `git log <base> -1 -E --grep='^<prefix>'`), or
+   the last 50 commits when there is none. State the range and the number of slices in it in one line.
 2. **Explore**: read the method's `SKILL.md`, then call the Skill tool with `mattpocock-skills:codebase-design`. Run
    the method's **1. Explore** yourself in the scope's hot spots, after reading the glossary, the ADRs, the decisions
    and the log's Parked list. This replaces the subagent the method spawns: you check each candidate against the code
    anyway, so a subagent has most of the same files read twice. Use one when the hot spots are too large to read in this
-   session, giving it those docs and the Evidence section above. Note each candidate as: files, problem, solution, benefits (locality, leverage, what tests improve), strength (`Strong`, `Worth
-   exploring`, `Speculative`), the evidence, and any ADR it contradicts. Drop each candidate without evidence, and
-   each one the decisions or a parked line already settles. A candidate the backlog already holds is not new: drop it,
-   add its evidence to that item's detail, and name it in the scan's line as `confirmed`. None left: go to step 6 with the result `nothing with
+   session, giving it those docs and the Evidence section above. Note each candidate as: files, problem, solution,
+   benefits (locality, leverage, what tests improve), strength (`Strong`, `Worth exploring`, `Speculative`), the
+   evidence, and any ADR it contradicts. Drop each candidate without evidence, and each one the decisions or a parked
+   line already settles. A candidate the backlog already holds is not new: drop it, add its evidence to that item's
+   detail, and name it in the scan's line as `confirmed`. None left: go to step 6 with the result `nothing with
    evidence`.
 3. **Rank**: invoke `agent-kit:council` with the ranking brief below and the profile's Paid seats cap. On `council
-   unavailable`, spawn two `agent-kit:reviewer` agents in parallel with the brief and the lens `ranking`. Act on each
-   reply as it arrives: check every claim about the code before using it. A candidate's **score** is its lowest seat
-   score; the seats **split** on it when their scores are 3 or more apart. It **passes** at the Pass score or above,
-   with no split and evidence every seat verified. Done when every seat has replied or is `no reply`; with fewer than
-   two replies, nothing passes.
+   unavailable`, spawn two `agent-kit:reviewer` agents in parallel with the brief and the lens `ranking`, on the model
+   and effort `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives them. Act on each reply as it arrives: check every claim
+   about the code before using it. A candidate's **score** is its lowest seat score; the seats **split** on it when
+   their scores are 3 or more apart. It **passes** at the Pass score or above, with no split and evidence every seat
+   verified. Done when every seat has replied or is `no reply`; with fewer than two replies, nothing passes.
 4. **Report**: write a self-contained HTML report to `${TMPDIR:-/tmp}/architecture-scan-<timestamp>.html`, built as the
    method's `HTML-REPORT.md` says, open it, and give the absolute path. Passing candidates come first, by score, each
    card adding its evidence and each seat's score and reason; the rest follow, collapsed, marked parked or split. Its
@@ -85,8 +86,8 @@ back only with evidence newer than its parking.
    in one line: the items added; or, when candidates had evidence but none passed, `None passed: <each candidate, its
    seat scores>; next scan after <n> more slices.`; or `No candidates with evidence; next scan after <n> more slices.`
 7. **Tokens**, outside Auto mode: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture`
-   and end your reply with what it prints, word for word as Markdown tables, not in a code block: the scan's tokens and estimated cost, its
-   subagents and seats included. Done when that table is shown.
+   and end your reply with what it prints, word for word as Markdown tables, not in a code block: the scan's tokens and
+   estimated cost, its subagents and seats included. Done when that table is shown.
 
 ## Ranking brief
 

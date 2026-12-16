@@ -35,8 +35,8 @@ the owner wants, how they usually decide, and the topics they always decide them
      row, with the brief, the question and each seat's reply and reason. Take its answer; its `NEEDS OWNER` is
      `needs owner`.
 6. **Record** each answer steps 3 to 5 took, in the spec's Assumptions (an audit's notes; an architecture scan's log) as
-   `decided by <agent | council | tiebreak>: <question> → <answer> (<reason>)`. One that would apply again beyond this work
-   also goes to the decisions. Done when every question has an answer or is `needs owner`.
+   `decided by <agent | council | tiebreak>: <question> → <answer> (<reason>)`. One that would apply again beyond this
+   work also goes to the decisions. Done when every question has an answer or is `needs owner`.
 
 `needs owner` parks the work, as the calling skill's Auto mode says. Never guess past it.
 

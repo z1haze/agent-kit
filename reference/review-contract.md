@@ -1,7 +1,7 @@
 # Review contract
 
 The one definition of how a review runs and when it stops, for `/slice`'s review and `/audit` alike. Whoever reviews
-(a council of other providers, or the fallback reviewers), the brief, the finding format, the verification and the stop
+(a council, or the fallback reviewers), the brief, the finding format, the verification and the stop
 rule below are the same, so every run judges findings the same way.
 
 ## Settings
@@ -29,10 +29,10 @@ Check once, at the first round, and state the mode in one line:
 - **Fallback**: when council replies `council unavailable`, spawn agents of type `agent-kit:reviewer` in parallel,
   one per lens, each with the brief below plus its lens, on the model and effort
   `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives that round's reviewers. For `/slice`, exactly three: **intent**
-  (does the change do what the intent says, for every caller), **rules** (the rules, docs and decisions), **simplicity** (code, tests or
-  guards the intent doesn't need). For `/audit`, exactly one per group: **cross-slice** (consistency, duplication,
-  dead code, rules and drift). Use no other agent type: only this one knows the lenses and
-  this brief's reply format.
+  (does the change do what the intent says, for every caller), **rules** (the rules, docs and decisions), **simplicity**
+  (code, tests or guards the intent doesn't need). For `/audit`, exactly one per group: **cross-slice** (consistency,
+  duplication, dead code, rules and drift). Use no other agent type: only this one knows the lenses and this brief's
+  reply format.
 
 The mode holds for every round of this review, unless council becomes unavailable partway; then later rounds use
 the fallback and the report says from which round. The report names the mode that ran. A fallback run is
@@ -105,8 +105,8 @@ Every finding, before acting on it:
    check the quotes. They match: confirmed. **Untestable**: confirmed when the spec line is real and no seam reaches
    it; the fix is the design change that makes it testable, or dropping the line with the user.
 3. **Confirmed blocker or should**: the smallest fix. Prefer deleting or narrowing over a new lock, cache, helper or
-   option. If the fix changes what an actor sees, or changes a rule instead of the code that broke it, and the spec didn't
-   settle it, ask the user first.
+   option. If the fix changes what an actor sees, or changes a rule instead of the code that broke it, and the spec
+   didn't settle it, ask the user first.
 4. **Nit**: never starts another round, and is never fixed while rounds run, since that grows the diff the next round
    must re-review. Once the review has stopped, fix each nit that is true and takes only a change to a comment or a
    doc, leaving alone what a rule, an ADR or a decisions line decides: nothing has to re-review it, and `/slice`'s

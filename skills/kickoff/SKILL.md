@@ -17,8 +17,8 @@ existing product to rebuild: see **Rebuild**. With no argument, ask for the idea
 next stop. At each stop, ask only what the idea and the earlier answers leave open: draft every answer you can, and
 mark which are yours.
 
-Shared terms are as `/slice` defines them (`${CLAUDE_PLUGIN_ROOT}/skills/slice/SKILL.md`): **criteria**, **review
-contract**, **decisions**. Run it on the Shape model and effort in `${CLAUDE_PLUGIN_ROOT}/reference/models.md`.
+The **criteria** are as `/slice` defines them (`${CLAUDE_PLUGIN_ROOT}/skills/slice/SKILL.md`). Run the kickoff on the
+Shape model and effort in `${CLAUDE_PLUGIN_ROOT}/reference/models.md`.
 
 ## Outputs
 
@@ -71,8 +71,8 @@ kickoff: tell the user `/agent-kit:idea` adds to its backlog, and stop.
      `agent-kit:reviewer` agents in parallel with the brief and the lens `ranking`, on the model and effort
      models.md gives a first-round reviewer. Check every claim a seat makes before using it.
    - Show a table (decision, options with scores, each seat's pick, your recommendation, what it costs to reverse),
-     with the seats' splits first. Done when the user settles each one (stop 2); write one ADR each, in domain-modeling's
-     format.
+     with the seats' splits first. Done when the user settles each one (stop 2); write one ADR each, in
+     domain-modeling's format.
 4. **Design**: call the Skill tool with `mattpocock-skills:codebase-design`. Write `docs/DESIGN.md`:
    - **Modules**: as few as the v1 jobs need, each deep: what it owns, its interface in one line, what it depends on,
      and the seam its tests reach it through. A module no v1 job passes through is cut.
@@ -100,13 +100,13 @@ kickoff: tell the user `/agent-kit:idea` adds to its backlog, and stop.
    Stack as the skeleton will make them, each line marked `(planned)`; Backlog with Where `docs/ROADMAP.md`, Pick
    "the first item not yet merged whose dependencies are merged and whose open questions are settled", and step 5's
    item format, with detail going in `docs/PRODUCT.md`; Review, Audit
-   and Architecture at the template's defaults. Write `docs/agents/charter.md` from the brief's charter answers, with Run
-   at the template's defaults. Done when both files have every template heading.
+   and Architecture at the template's defaults. Write `docs/agents/charter.md` from the brief's charter answers, with
+   Run at the template's defaults. Done when both files have every template heading.
 7. **Commit** on the base branch, subject `Kickoff: <the product sentence>`. Tell the user, in one line each: the
    files written, that `/agent-kit:slice` builds the skeleton next (or `/agent-kit:auto` runs the roadmap), and that
    `/agent-kit:setup` sets up council if they want it.
-8. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - kickoff` and end your reply with what it prints, word for word as
-   Markdown tables, not in a code block. Done when that table is shown.
+8. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - kickoff` and end your reply with what
+   it prints, word for word as Markdown tables, not in a code block. Done when that table is shown.
 
 ## Rebuild
 

@@ -18,10 +18,10 @@ that it defines comes from it. With no profile, tell the user to run `/agent-kit
   changes: note each gate and smoke run that passes in the ledger (an audit's notes) as `passed <command> <tree>`
   (the tree is `git add -A && git write-tree`), and skip a run whose last pass was on the current tree. A gate's pass
   also holds while `git diff --name-only <passed tree> <current tree>` lists only paths the profile's Gates
-  **Not read** line covers, and a smoke run's while nothing changed since it meets the run's condition. A change to comments alone runs
-  nothing, so every test's and smoke run's pass holds across it, and only the gates that read source text (lint,
-  format, type checks) run again; a comment a tool runs or obeys (a doc test's example, a lint or type directive) is
-  code. Report a skipped run with the pass it relies on.
+  **Not read** line covers, and a smoke run's while nothing changed since it meets the run's condition. A change to
+  comments alone runs nothing, so every test's and smoke run's pass holds across it, and only the gates that read source
+  text (lint, format, type checks) run again; a comment a tool runs or obeys (a doc test's example, a lint or type
+  directive) is code. Report a skipped run with the pass it relies on.
 - The **kit** is this plugin, at `${CLAUDE_PLUGIN_ROOT}`. A **pack** is a folder of rules shared by a family of repos,
   outside the kit; the profile's Packs line gives each one's path. A pack may hold numbered rules, a `criteria.md` and
   a `break-it.md`.
@@ -48,8 +48,8 @@ Without an argument, run **Detect the phase** and start agents for what it finds
 yourself, and don't read code or diffs: you carry messages between the agents and the user.
 
 1. **Start** the segment with the native Agent tool, `subagent_type: "general-purpose"`, with the model and effort
-   `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives it (Build's effort: the first word after `Build effort:` in the spec, by `grep`; don't read
-   it), and this task, filled in:
+   `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives it (Build's effort: the first word after `Build effort:` in the
+   spec, by `grep`; don't read it), and this task, filled in:
 
    ```
    In <abs path of the repo>, read <kit path>/skills/slice/SKILL.md and follow it with the argument `phase`.
@@ -61,7 +61,8 @@ yourself, and don't read code or diffs: you carry messages between the agents an
 2. **Log** when a segment finishes (any line but `ask` and `waiting`): run `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py
    log <slug, or -> <segment> --agent <the agentId its Agent result gives> --effort <its effort>`. It appends the
    segment's tokens by model and kind, its T3 seats included, to `agent-kit-tokens.md` in the git dir, untracked and
-   kept across runs so segment sizes can be compared. Show what it prints, word for word as Markdown tables, not in a code block.
+   kept across runs so segment sizes can be compared. Show what it prints, word for word as Markdown tables, not in a
+   code block.
 3. **Act** on the agent's last `PHASE:` line:
    - `ask`: show the user everything above that line, word for word, and end your turn. Send their reply, word for
      word, to the same agent with SendMessage. Never answer for them.
@@ -70,12 +71,13 @@ yourself, and don't read code or diffs: you carry messages between the agents an
      `/clear` or rerun.
    - `done merge`: **Title** the thread, report the agent's line and the slice's tokens and estimated cost (log your
      own session with `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py log <slug> slice --alone`, then show what `python3 -I
-     ${CLAUDE_SKILL_DIR}/tokens.py total <slug>` prints, its tables and closing lines, as Markdown tables, not in a code block), and
-     stop. To title it, in T3 Code only (load `t3_thread_update` with ToolSearch; without it, skip): rename this
-     thread to a short, plain name for what the slice worked on, a few words taken from the slug and the agent's
+     ${CLAUDE_SKILL_DIR}/tokens.py total <slug>` prints, its tables and closing lines, as Markdown tables, not in a code
+     block), and stop. To title it, in T3 Code only (load `t3_thread_update` with ToolSearch; without it, skip): rename
+     this thread to a short, plain name for what the slice worked on, a few words taken from the slug and the agent's
      line, e.g. `CSV export for reports`.
    - `due audit`, `due architecture`, `empty`: tell the user what it says, then log your own session with `python3 -I
-     ${CLAUDE_SKILL_DIR}/tokens.py log - slice --alone` and show what it prints as Markdown tables, not in a code block, and stop.
+     ${CLAUDE_SKILL_DIR}/tokens.py log - slice --alone` and show what it prints as Markdown tables, not in a code block,
+     and stop.
    - `failed`, or no line: tell the user why, and stop. Rerunning `/slice` resumes from the ledger.
 
 ## Segments
@@ -137,7 +139,8 @@ the user … Stop" returns the matching line instead.
   branch; `pr` uses the PR route below, merged once its checks pass.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
   `wip: parked`, add `parked: <the question as a story, the options, the recommendation, the decider's reasons>`
-  to the ledger, and return `parked`, its `PHASE:` line ending `spec <the spec's path from the checkout's root>`. A ledger line `answer: …` after it is the user's answer: resume from the parked step with it.
+  to the ledger, and return `parked`, its `PHASE:` line ending `spec <the spec's path from the checkout's root>`. A
+  ledger line `answer: …` after it is the user's answer: resume from the parked step with it.
 
 ## Detect the phase
 
@@ -194,10 +197,11 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    the deepened module's interface twice, as its design-it-twice pattern says, starting from the item's card. Then
    invoke `agent-kit:council` (on `council unavailable`, two `agent-kit:reviewer` agents with the lens `ranking`, on the
    model and effort `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives them) with the request: the item, its card, each
-   interface option, `Advise only. Do not edit, commit, push, comment on PRs, or start subagents.`, and "Pick one option by the criteria at `${CLAUDE_PLUGIN_ROOT}/reference/criteria.md`, and name
-   which tests move to the new interface and which are deleted as covered there. Reply: OPTION: <n> REASON: <one
-   line>." Take the option every seat picks; name new terms in the glossary as `mattpocock-skills:domain-modeling`
-   says. Done when the seats agree, or the user picks between the options they split on.
+   interface option, `Advise only. Do not edit, commit, push, comment on PRs, or start subagents.`, and "Pick one option
+   by the criteria at `${CLAUDE_PLUGIN_ROOT}/reference/criteria.md`, and name which tests move to the new interface and
+   which are deleted as covered there. Reply: OPTION: <n> REASON: <one line>." Take the option every seat picks; name
+   new terms in the glossary as `mattpocock-skills:domain-modeling` says. Done when the seats agree, or the user picks
+   between the options they split on.
 3. **Test plan**, except for no-code: write the spec template's Test plan table yourself, from the user stories and
    every probe the slice touches; a probe with nothing real behind it is dropped in one line. For each row, find the
    existing test file and the closest existing test it goes beside, and how a test makes it happen. Show the user only:
@@ -226,7 +230,8 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    schema change (a table, column or constraint added, changed or dropped), a change to what stored data means, or
    when Shape found it harder than its item suggested. Above the default, the line ends with ` — ` and the reason, in
    one clause, naming the criterion that decided it (and the areas, when they are the reason). Write an ADR for each
-   hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this slice goes in the doc that owns it, not only in the spec. Publish the spec as the profile's Tracker says.
+   hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this slice goes in the doc that
+   owns it, not only in the spec. Publish the spec as the profile's Tracker says.
 6. Return `done shape`.
 
 ## Build
@@ -234,15 +239,17 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
 1. **Read** the spec, every doc in the profile's Read list, the ADRs the spec touches, and the rules.
 2. **TDD**: call the Skill tool with `mattpocock-skills:tdd`, one test per test plan row, in the file the row names.
    The rows' **Test lives in** column holds tdd's pre-agreed seams, confirmed with the user in Shape, so tdd's seam
-   question is already answered. Write no test, guard or handler without a row. A real scenario found while building gets a row first, with its
-   source, and is guarded only when the criteria say so. Done when every row's test passes and the tree is green.
+   question is already answered. Write no test, guard or handler without a row. A real scenario found while building
+   gets a row first, with its source, and is guarded only when the criteria say so. Done when every row's test passes
+   and the tree is green.
 3. **Tidy**: read `git diff <base>` and the untracked files beside the code around them, as someone who didn't write
    them, and cut what the repo's own code wouldn't have: a comment that restates its line, narrates the change or
    names the slice; a guard, fallback or `try`/`catch` for a scenario that isn't guarded (criteria, **Worth
    guarding**); a cast or checker directive that only quiets a type or lint error, in place of the right type; nesting
-   an early return removes; a name, helper or pattern unlike the one the code around it uses for the same job. It comes before Review because
-   review fixes no nit but a comment's or a doc's, so this is the only step that fixes the rest. Behaviour stays the same: a bug this turns up gets
-   a test plan row first, as in step 2. Done when every hunk is read and the tree is green.
+   an early return removes; a name, helper or pattern unlike the one the code around it uses for the same job. It comes
+   before Review because review fixes no nit but a comment's or a doc's, so this is the only step that fixes the rest.
+   Behaviour stays the same: a bug this turns up gets a test plan row first, as in step 2. Done when every hunk is read
+   and the tree is green.
 4. **Smoke**: run each of the profile's Smoke runs whose condition the slice meets, first adding or extending a scenario
    that covers the change where the profile says to. Done when every one passes.
 5. **Docs**: check every decision and every change an actor would notice against each doc in the profile's Docs list,
@@ -252,10 +259,11 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    `done build`.
 6. **Review**: commit the working tree as `wip: review round <n>` (squashed at Merge), so each round can diff against
    the last. Run the review contract with the target `git diff <base>` plus untracked files and the spec as the intent.
-   Before each later round, and after the review's last fix, commit the fixes as the next `wip:` commit. After every fix, stay green, keep step 4's smoke
-   runs passing, and keep the docs matching what the fix changed. Append each rejection with a reason that would apply
-   again, each unverified risk (`unverified risk: <scenario>`) and each user-settled outcome to the decisions. Done when
-   the contract's stop rule says agreed, or the user settles what it leaves stuck.
+   Before each later round, and after the review's last fix, commit the fixes as the next `wip:` commit. After every
+   fix, stay green, keep step 4's smoke runs passing, and keep the docs matching what the fix changed. Append each
+   rejection with a reason that would apply again, each unverified risk (`unverified risk: <scenario>`) and each
+   user-settled outcome to the decisions. Done when the contract's stop rule says agreed, or the user settles what it
+   leaves stuck.
 7. **Merge**: first **hand back** the slice, so the user sees it in their own checkout as local changes: squash the
    `wip:` commits into the working tree, uncommitted (`git reset --mixed $(git merge-base HEAD <base>)`), and add the
    ledger line `handed back on <that sha>`. When the ledger already has it, the tree holds the slice: skip the reset.
@@ -295,9 +303,8 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    - **Locally** otherwise: `git checkout <base>`, `git merge --ff-only slice/<slug>`, close the spec as the
      profile's Tracker says, then `git branch -d slice/<slug>`.
 
-   A change to the kit itself (its skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for the kit's repo.
+   A change to the kit itself (its skills, criteria or probes) is never edited in the plugin's install folder: list it
+   in the report as a proposal for the kit's repo.
 
-When the user overrules a recommendation for a reason that would apply again, propose that reason as a rule: in a
-pack's standards when it holds for every repo using the pack, otherwise as the next **R*n*.** in the `CLAUDE.md` or
-`AGENTS.md` it belongs to; or as a line in the criteria. A rule a linter or type check could enforce goes there
-instead, as a gate.
+When the user overrules a recommendation for a reason that would apply again, propose that reason as a rule or a
+criterion, as the criteria's **Recording** says.

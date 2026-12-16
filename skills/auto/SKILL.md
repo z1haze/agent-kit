@@ -25,9 +25,9 @@ writing at once (see **Hand off**) lose nothing and the file shows where the run
 and after the time, are the run's state:
 
 - `start <YYYY-MM-DD HH:MM>` each time a run starts without the argument `hand-off`: the slices landed and `max`
-  count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver a hand-off launches, written by the
-  driver that launched it with the link `t3_thread_launch` returned (a driver never writes one for itself), the last
-  one current;
+  count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver a
+  hand-off launches, written by the driver that launched it with the link `t3_thread_launch` returned (a driver never
+  writes one for itself), the last one current;
 - `kit <path>`, this skill's `${CLAUDE_PLUGIN_ROOT}`, after each `start`: the run's kit, so a plugin update partway
   through changes nothing until the next run;
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
@@ -93,8 +93,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
 1. Check: the `t3-code` tools are listed (load `delegate_task` with ToolSearch first) and `orchestrator_capabilities`
    resolves the models above on this session's provider instance. Missing: tell the user `/agent-kit:auto` needs T3
    Code, and stop. The main checkout is on the base branch with a clean tree, apart from the run file.
-2. Read the run file. For each open `parked` line, check the spec at its spec path (an older line without `spec`: the
-   slice's spec in its lane) for a ledger line `answer: …` the user added: those resume first, in their lanes (Stack **Start** there first), and get `unparked <item>`.
+2. Read the run file. For each open `parked` line, check the spec at its spec path for a ledger line `answer: …` the
+   user added: those resume first, in their lanes (Stack **Start** there first), and get `unparked <item>`.
 3. A lane whose last line starts a phase with no result: with the argument `hand-off`, that phase still runs under
    the driver before you, which forwards its result (see **Hand off**); wait for it. Without it, the phase died with
    an earlier run: run it again. Lanes whose last line is `done review` are queued, in the order of those lines.
@@ -133,9 +133,9 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
    notice, read only its result's `Logged as <id>` line and last `PHASE:` line. With the first, run `python3 -I
    <kit path>/skills/slice/tokens.py show <id>` in the main checkout and show what it prints, word for word as
-   Markdown tables, not in a code block: the phase is over, so its last reply is counted. Append the second as `lane <n> PHASE: …`, and act on it. A
-   message from an earlier driver holding a `lane <n> PHASE: …` line (see **Hand off**) is already in the run file:
-   act on it without appending it, and with no `Logged as` line there is nothing to show. A
+   Markdown tables, not in a code block: the phase is over, so its last reply is counted. Append the second as `lane <n>
+   PHASE: …`, and act on it. A message from an earlier driver holding a `lane <n> PHASE: …` line (see **Hand off**) is
+   already in the run file: act on it without appending it, and with no `Logged as` line there is nothing to show. A
    missing `PHASE:` line is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit
    (`Claude API rate limit reached`, `You've hit your 5-hour limit · resets 9:30pm`).
 3. **Act** on the status:
@@ -162,8 +162,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
      phases and end the run once the running ones report.
    - `limit`: once the limit resets, run the same phase again at the same effort, saying the last run stopped partway
      on the usage limit, so it checks what is already done first. It doesn't count as a `failed`.
-   - `failed`: run the same phase once more one effort level higher (max stays max), saying why the last run failed. A second
-     `failed`: park the item as `failed: <why>`, as above, with spec path `-`.
+   - `failed`: run the same phase once more one effort level higher (max stays max), saying why the last run failed. A
+     second `failed`: park the item as `failed: <why>`, as above, with spec path `-`.
    - `empty`: **Remove** the lane and start no new slices.
 4. **Hand off** when one is due and step 5 doesn't end the run, so no driver thread outlives one slice:
    `t3_thread_launch` a new top-level thread with `workspaceStrategy: {type: "root"}`, the Driver's model and effort
@@ -201,8 +201,8 @@ After them, all taken from the run file's lines after its last `start`, not from
 stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the slices landed (each `landed` line's
 slug and commit), the run's tokens and estimated cost (log this thread and show its table as **Hand off**
 does, headed `This thread:`, then `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the date and time
-after the word start in the last start line, e.g. 2026-12-08 17:45>"`, headed `Whole run:`; show its tables and its closing lines as printed, as Markdown tables, not in a code block), each
-audit and architecture scan with its result, each problem the run worked around (the `problem` lines, one for each
-cause) with what would fix it, and how many questions the landed slices settled without the user, by who settled them
-(`git show -s --format=%b <each landed sha> | grep -o '^decided by [a-z]*' | sort | uniq -c`; Merge puts them in each
-slice's commit body).
+after the word start in the last start line, e.g. 2026-12-08 17:45>"`, headed `Whole run:`; show its tables and its
+closing lines as printed, as Markdown tables, not in a code block), each audit and architecture scan with its result,
+each problem the run worked around (the `problem` lines, one for each cause) with what would fix it, and how many
+questions the landed slices settled without the user, by who settled them (`git show -s --format=%b <each landed sha> |
+grep -o '^decided by [a-z]*' | sort | uniq -c`; Merge puts them in each slice's commit body).

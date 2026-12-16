@@ -17,8 +17,8 @@ it started with `delegate_task`, recursively: a T3 child's session opens with th
 `--alone`, only this session's own transcript. Without `--agent`, the count starts at the session's last
 `/agent-kit:` command, so an earlier command in the same thread isn't counted again, and the id is `<session>@<its
 time>`; a recount ends at the next such command. A reply written after `log` runs isn't in its line, so `show` and
-`total` count the line's session again, and keeps the line's own numbers when the session file is gone. The counts are cumulative,
-so in `total` a later line with the same id replaces the earlier one.
+`total` count the line's session again, and keep the line's own numbers when the session file is gone. The counts are
+cumulative, so in `total` a later line with the same id replaces the earlier one.
 
 The kinds are the API's usage fields: input, cache writes (5-minute and 1-hour), cache reads and output. Thinking is
 part of output, at the output rate; `total` shows it as its own line under output. Each message is priced at its own
@@ -63,21 +63,36 @@ def add(into, use):
         into[model] = [a + b for a, b in zip(into.get(model, [0] * 6), k)]
 
 
+def epoch(iso):
+    return dt.datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
+
+
 def when(o):
-    t = o.get("timestamp")
-    return dt.datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp() if t else None
+    return epoch(o["timestamp"]) if o.get("timestamp") else None
+
+
+def records(path, holding=""):
+    """A transcript's records, from the lines holding that text; a line that isn't JSON is skipped."""
+    for line in open(path, errors="replace"):
+        if holding in line:
+            try:
+                yield json.loads(line)
+            except ValueError:
+                continue
+
+
+def delegated(o):
+    """The start of each task text an assistant record gave delegate_task: a child's first prompt is matched on it."""
+    tasks = [squash((x.get("input") or {}).get("task") or "")[:300]
+             for x in (o.get("message") or {}).get("content") or []
+             if isinstance(x, dict) and x.get("type") == "tool_use" and x.get("name", "").endswith("delegate_task")]
+    return [t for t in tasks if t]
 
 
 def commands(path):
     """When each /agent-kit: command the user typed in this session began."""
     out = []
-    for line in open(path, errors="replace"):
-        if "<command-name>/agent-kit:" not in line:
-            continue
-        try:
-            o = json.loads(line)
-        except ValueError:
-            continue
+    for o in records(path, "<command-name>/agent-kit:"):
         c = (o.get("message") or {}).get("content")
         if isinstance(c, list):  # a tool result quoting a command is a list holding a tool_result, not the user's
             c = " ".join(x.get("text", "") for x in c if isinstance(x, dict) and x.get("type") == "text")
@@ -90,24 +105,16 @@ def read(path, seen, lo=0, hi=float("inf")):
     """One transcript's tokens by model (each message once), its model, and the task texts it delegated, from the
     messages written from lo until hi."""
     used, tasks = {}, []
-    for line in open(path, errors="replace"):
-        try:
-            o = json.loads(line)
-        except ValueError:
-            continue
-        m = o.get("message") or {}
+    for o in records(path):
         if o.get("type") != "assistant":
             continue
+        m = o.get("message") or {}
         t = when(o)
         if t is not None and not lo <= t < hi:
             continue
         if m.get("id") not in seen:  # one message is written as several lines, each with its usage so far
             used[m.get("id")] = (m.get("model"), m.get("usage") or {})
-        for x in m.get("content") or []:
-            if isinstance(x, dict) and x.get("type") == "tool_use" and x.get("name", "").endswith("delegate_task"):
-                task = squash((x.get("input") or {}).get("task") or "")[:300]
-                if task:
-                    tasks.append(task)
+        tasks += delegated(o)
     seen.update(used)
     use, model = {}, None
     for name, u in used.values():
@@ -119,11 +126,7 @@ def read(path, seen, lo=0, hi=float("inf")):
 
 
 def first_prompt(path):
-    for line in open(path, errors="replace"):
-        try:
-            o = json.loads(line)
-        except ValueError:
-            continue
+    for o in records(path):
         if o.get("type") == "user":
             c = (o.get("message") or {}).get("content")
             if isinstance(c, list):
@@ -136,7 +139,7 @@ def started(path):
     for line in open(path, errors="replace"):
         m = re.search(r'"timestamp":"([^"]+)"', line)
         if m:
-            return dt.datetime.fromisoformat(m.group(1).replace("Z", "+00:00")).timestamp() - 60
+            return epoch(m.group(1))
     return 0
 
 
@@ -166,14 +169,14 @@ def count(roots, alone, lo=0, hi=float("inf")):
     """The tokens of roots: the first in full from lo until hi, each other one when it began in that time."""
     seen, use, model, tasks, done = set(), {}, None, [], set(roots)
     for i, p in enumerate(roots):
-        if i and not lo <= started(p) + 60 < hi:
+        if i and not lo <= started(p) < hi:
             continue
         u, m, k = read(p, seen, lo, hi)
         add(use, u)
         model, tasks = model or m, tasks + k
     if alone:
         return use, model
-    since = max(started(roots[0]), lo - 60)
+    since = max(started(roots[0]), lo) - 60
     others = [p for p in glob.glob(os.path.join(SESSIONS, "*.jsonl"))
               if p not in done and os.path.getmtime(p) >= since]
     heads = {}
@@ -195,18 +198,7 @@ def count(roots, alone, lo=0, hi=float("inf")):
 
 def delegations(path):
     """When a transcript called delegate_task, and the task text it gave."""
-    out = []
-    for line in open(path, errors="replace"):
-        try:
-            o = json.loads(line)
-        except ValueError:
-            continue
-        for x in (o.get("message") or {}).get("content") or [] if o.get("type") == "assistant" else []:
-            if isinstance(x, dict) and x.get("type") == "tool_use" and x.get("name", "").endswith("delegate_task"):
-                task = squash((x.get("input") or {}).get("task") or "")[:300]
-                if task and o.get("timestamp"):
-                    out.append((dt.datetime.fromisoformat(o["timestamp"].replace("Z", "+00:00")).timestamp(), task))
-    return out
+    return [(when(o), task) for o in records(path) if o.get("type") == "assistant" and when(o) for task in delegated(o)]
 
 
 def phases_of(ident):
@@ -216,18 +208,18 @@ def phases_of(ident):
     own = glob.glob(os.path.join(SESSIONS, f"{sid}.jsonl"))
     if not own:
         return set()
-    lo, hi = window(own[0], lo) if lo else (0, float("inf"))
+    lo, hi = window(own[0], lo)
     calls = sorted(c for c in delegations(own[0]) if lo <= c[0] < hi)
     if not calls:
         return set()
     since = calls[0][0] - 60
-    others = sorted((started(p) + 60, p) for p in glob.glob(os.path.join(SESSIONS, "*.jsonl"))
+    others = sorted((started(p), p) for p in glob.glob(os.path.join(SESSIONS, "*.jsonl"))
                     if p != own[0] and os.path.getmtime(p) >= since)
     heads, ids = {}, set()
-    for when, task in calls:
+    for called, task in calls:
         for start, p in others:
             name = os.path.basename(p)[:-len(".jsonl")]
-            if start < when - 5 or name in ids:
+            if start < called - 5 or name in ids:
                 continue
             if p not in heads:
                 heads[p] = first_prompt(p)
@@ -245,7 +237,9 @@ def parse(ident):
 
 
 def window(path, lo):
-    """From lo until the next /agent-kit: command after it."""
+    """From lo until the next /agent-kit: command after it, or all time when lo is 0."""
+    if not lo:
+        return 0, float("inf")
     return lo, min([t for t in commands(path) if t > lo + 1] or [float("inf")])  # lo is its command's whole second
 
 
@@ -309,7 +303,7 @@ def recount(ident, phase):
     roots = transcripts(sid, agent, alone)
     if not roots:
         return None
-    return count(roots, alone, *(window(roots[0], lo) if lo else (0, float("inf"))))[0]
+    return count(roots, alone, *window(roots[0], lo))[0]
 
 
 def show(ident):
@@ -366,13 +360,13 @@ def total(key):
     latest, repeats, old, blank = {}, 0, [], 0
     for parts in logged():
         try:
-            when = dt.datetime.strptime(" ".join(parts[:2]), "%Y-%m-%d %H:%M")
-        except (ValueError, IndexError):
+            logged_at = dt.datetime.strptime(" ".join(parts[:2]), "%Y-%m-%d %H:%M")
+        except ValueError:
             continue  # an older line without a time
         if driver:
             if len(parts) < 9 or parse(parts[7])[0] not in mine:
                 continue
-        elif len(parts) < 7 or not ((since and when >= since) or (not since and parts[2] == key)):
+        elif len(parts) < 7 or not ((since and logged_at >= since) or (not since and parts[2] == key)):
             continue
         if not parts[6].isdigit():
             blank += 1
@@ -437,7 +431,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     alone = "--alone" in a
     a = [x for x in a if x != "--alone"]
-    opts = {k: v for k, v in zip(a[3::2], a[4::2])}
+    opts = dict(zip(a[3::2], a[4::2]))
     if len(a) >= 3 and a[0] == "log" and set(opts) <= {"--agent", "--effort"} and len(a) % 2 == 1:
         log(a[1], a[2], opts.get("--agent"), opts.get("--effort"), alone)
     elif len(a) == 2 and a[0] == "total" and not alone:

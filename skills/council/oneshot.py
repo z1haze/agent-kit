@@ -71,8 +71,8 @@ def build_prompt(a):
     if a.base:
         spec = ["--", *a.paths] if a.paths else []
         diff = git(a.repo, "diff", a.base, *spec)
-        changed = git(a.repo, "diff", "--name-only", a.base, *spec).split()
-        untracked = git(a.repo, "ls-files", "--others", "--exclude-standard", *spec).split()
+        changed = git(a.repo, "diff", "--name-only", a.base, *spec).splitlines()
+        untracked = git(a.repo, "ls-files", "--others", "--exclude-standard", *spec).splitlines()
         parts.append("# Diff\n\n```diff\n" + diff + "\n```")
     skipped = []
     for title, paths in (("Changed and untracked files", changed + untracked), ("Read-first docs", a.include or [])):

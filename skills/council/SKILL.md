@@ -6,7 +6,7 @@ description: Run a review brief, or a question, past several models at once, as 
 # Council
 
 A council runs one request past several reviewers (**seats**) and returns each reply. The request is a review brief
-from the review contract, an advice request from `/architecture` or `/slice` (sent word for word, one round, no
+from the review contract, an advice request from another kit file (sent word for word, one round, no
 verdicts or ledger), or whatever the user said "council" about (see **Asked directly**). It belongs to the kit, but
 its seats are personal: which models, where they run, and what they may cost come from the user's **config**, not
 from here. Every step below says what to do when something it needs is missing; none of them is a reason to stop
@@ -101,7 +101,8 @@ When the user said "council" themselves, there is no brief yet:
   what the seats agree on, where they disagree with each side's reason, and the next step you recommend. Check any
   claim a seat makes about the code against the code before repeating it.
 
-Then run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - council` and end your reply with what it prints, word for word as Markdown tables, not in a code block.
+Then run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - council` and end your reply with what it prints,
+word for word as Markdown tables, not in a code block.
 
 ## Report
 

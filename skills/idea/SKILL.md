@@ -8,8 +8,8 @@ An **idea** becomes one backlog item that `/slice` can later pick. This skill re
 slice starts, so ask only what the item itself needs.
 
 Read the repo's **profile**, `docs/agents/workflow.md`, first: its Backlog section says where items live, their format,
-and where detail that doesn't fit an item goes. The **criteria** are `${CLAUDE_PLUGIN_ROOT}/reference/criteria.md`, each pack's
-`criteria.md` and the repo's `docs/agents/criteria.md`, where they exist.
+and where detail that doesn't fit an item goes. The **criteria** are `${CLAUDE_PLUGIN_ROOT}/reference/criteria.md`, each
+pack's `criteria.md` and the repo's `docs/agents/criteria.md`, where they exist.
 
 1. **Read** the backlog, the open specs and every doc in the profile's Read list. Done when you can name the backlog
    items, modules, ADRs and glossary terms the idea touches.
@@ -30,5 +30,5 @@ and where detail that doesn't fit an item goes. The **criteria** are `${CLAUDE_P
    write them.
 5. **Commit**, when the backlog is a file in the repo: commit the change on the base branch in the profile's commit
    style, so `/slice` starts from a clean tree. Then tell the user the item is ready for `/slice`.
-6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - idea` and end your reply with what it prints, word for word as
-   Markdown tables, not in a code block. Done when that table is shown.
+6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - idea` and end your reply with what it
+   prints, word for word as Markdown tables, not in a code block. Done when that table is shown.

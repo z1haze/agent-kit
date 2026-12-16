@@ -1,7 +1,6 @@
 # Workflow
 
-The profile `/slice`, `/idea`, `/audit` and `/architecture` read (the agent-kit plugin). Each section heading below is one they refer to by
-name; keep the headings.
+The profile the agent-kit plugin's skills read. They refer to each section heading below by name; keep the headings.
 
 - **Base branch**: `main`
 - **Actors**: who uses what this repo ships, as reviewers name them in "noticed by" (e.g. customers, admins).
