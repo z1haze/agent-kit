@@ -75,7 +75,7 @@ yourself, and don't read code or diffs: you carry messages between the agents an
      block), and stop. To title it, in T3 Code only (load `t3_thread_update` with ToolSearch; without it, skip): rename
      this thread to a short, plain name for what the slice worked on, a few words taken from the slug and the agent's
      line, e.g. `CSV export for reports`.
-   - `due audit`, `due architecture`, `empty`: tell the user what it says, then log your own session with `python3 -I
+   - `due audit`, `empty`: tell the user what it says, then log your own session with `python3 -I
      ${CLAUDE_SKILL_DIR}/tokens.py log - slice --alone` and show what it prints as Markdown tables, not in a code block,
      and stop.
    - `failed`, or no line: tell the user why, and stop. Rerunning `/slice` resumes from the ledger.
@@ -85,7 +85,7 @@ yourself, and don't read code or diffs: you carry messages between the agents an
 The **segments** are Shape (from Pick), Build (steps 1–5), Review (step 6) and Merge (step 7). An agent started with
 `phase` or `auto` runs only the ones its task or the phase detection names, then returns, ending with one line,
 `PHASE: <status> <slug> — <one line>`. Status is `done shape`, `done build`, `done review`, `done merge`, `conflict`,
-`due audit`, `due architecture`, `empty` (nothing pickable), `failed: <why>`, or one the mode below adds. Each "tell
+`due audit`, `empty` (nothing pickable), `failed: <why>`, or one the mode below adds. Each "tell
 the user … Stop" returns the matching line instead.
 
 ## Phase agents
@@ -161,10 +161,6 @@ State the phase, the branch, the spec (if any) and the last ledger line in one l
    <base> -1 -E --grep='^<prefix>'`), since a host's merge or squash may rewrite the subject.
    When either reaches the profile's `## Audit` **Every** (without one: 6 slices or 1,500 changed lines, recorded and
    generated files aside), tell the user to run `/agent-kit:audit` first. Stop.
-   When the profile has an `## Architecture` section, count the same way from the last architecture commit (from the
-   first slice when there is none). At the `next scan after <n> slices` that ends the last line of
-   `docs/agents/architecture.md`'s Scans (without one, the section's **Every**) or more, tell the user to run
-   `/agent-kit:architecture` first. Stop.
 3. Propose the next slice by the profile's Backlog rule. Offer up to two alternatives, one line each.
 4. Once the user agrees: `git pull` on the base branch, then `git checkout -b slice/<slug>`.
 5. Continue straight into **Shape**.

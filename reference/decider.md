@@ -1,7 +1,7 @@
 # Decider
 
-Who answers in the user's place when a skill runs with the argument `auto`. Every point in `/slice`, `/audit`,
-`/architecture` or the review contract that asks the user, waits for them to agree, confirm, pick or settle, comes
+Who answers in the user's place when a skill runs with the argument `auto`. Every point in `/slice`, `/audit`
+or the review contract that asks the user, waits for them to agree, confirm, pick or settle, comes
 here instead. The aim is that a run stops only for what no doc, no code and no stronger model can settle.
 
 The **charter** is the repo's `docs/agents/charter.md` (format: `${CLAUDE_PLUGIN_ROOT}/templates/charter.md`): what
@@ -22,7 +22,7 @@ the owner wants, how they usually decide, and the topics they always decide them
    - one that adds, changes or departs from a rule or an ADR, or departs from a decisions line already there
      (recording this answer as a new one doesn't count);
    - options that tie on the criteria, or a recommendation resting on something you couldn't check;
-   - a disagreement: a review left stuck, a candidate the seats split on.
+   - a disagreement: a review left stuck.
 4. **Council**: invoke `agent-kit:council` with the decide brief below, every question left for it in the step in one
    request. On `council unavailable`, start two seats yourself, in parallel: `delegate_task` on this session's
    provider instance (`role: "design"`), or, without T3 tools, two `agent-kit:reviewer` agents with the lens `ranking`,
@@ -34,7 +34,7 @@ the owner wants, how they usually decide, and the topics they always decide them
    - Otherwise (answers differ, or any `low`): one **tiebreak** seat, started the same way on models.md's **Tiebreak**
      row, with the brief, the question and each seat's reply and reason. Take its answer; its `NEEDS OWNER` is
      `needs owner`.
-6. **Record** each answer steps 3 to 5 took, in the spec's Assumptions (an audit's notes; an architecture scan's log) as
+6. **Record** each answer steps 3 to 5 took, in the spec's Assumptions (an audit's notes) as
    `decided by <agent | council | tiebreak>: <question> → <answer> (<reason>)`. One that would apply again beyond this
    work also goes to the decisions. Done when every question has an answer or is `needs owner`.
 

@@ -11,7 +11,6 @@ by what it reports.
 | Build (TDD, Tidy, Smoke, Docs) | `claude-opus-5-5` | the spec ledger's `Build effort`, default medium |
 | Review and Merge | `claude-opus-5-5` | high |
 | Audit | `claude-opus-5-5` | high |
-| Architecture | `claude-opus-5-5` | high |
 | Reviewer, first round (and ranking) | `claude-opus-5-5` | high |
 | Reviewer, later rounds | `claude-opus-5-5` | medium |
 | Decider seat, without council | `claude-opus-5-5` | xhigh |

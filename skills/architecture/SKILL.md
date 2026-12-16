@@ -1,6 +1,6 @@
 ---
 name: architecture
-description: Scan the code changed since the last scan for deepening opportunities with evidence, rank them by council, and add the top ones to the backlog.
+description: Run by hand: scan the code changed since the last scan for deepening opportunities with evidence, rank them by council, and add the top ones to the backlog.
 disable-model-invocation: true
 ---
 
@@ -22,14 +22,6 @@ with those headings the first time.
 The **method** is Matt's skill folder: find it with
 `find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins" -path '*improve-codebase-architecture/SKILL.md'`, newest version.
 Missing: tell the user to install `mattpocock-skills` (`/agent-kit:setup` step 2) and stop.
-
-## Auto mode
-
-`/agent-kit:architecture auto` is how `/agent-kit:auto` runs a scan unattended. Every step holds, except: skip the
-HTML report, and at Approve the passing candidates up to Max items are approved without asking, since council already
-ranked them; the decider (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) settles only a candidate the seats split on,
-and one it can't is parked in the log. End with one line,
-`PHASE: <done architecture | failed: <why>> - — <the items added, or nothing>`.
 
 ## Evidence
 
@@ -79,13 +71,11 @@ back only with evidence newer than its parking.
    decision, as `mattpocock-skills:domain-modeling`'s format says. Done when every proposed item is approved or
    rejected.
 6. **Record**: write the approved items and their detail, every candidate that didn't pass (or was cut by Max items)
-   to Parked, and the scan's line to Scans, ending `next scan after <n> slices`: the profile's **Every**, or twice it
-   when this scan added no item, since a scan that finds nothing worth building says the code is keeping its depth.
-   `/slice` reads that line to know when the next scan is due. Remove each Parked line whose files are gone. Commit on
-   the base branch with the Architecture commit's subject, so `/slice` counts slices from it. Tell the user the result
-   in one line: the items added; or, when candidates had evidence but none passed, `None passed: <each candidate, its
-   seat scores>; next scan after <n> more slices.`; or `No candidates with evidence; next scan after <n> more slices.`
-7. **Tokens**, outside Auto mode: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture`
+   to Parked, and the scan's line to Scans. Remove each Parked line whose files are gone. Commit on the base branch
+   with the Architecture commit's subject, so the next scan's scope starts from it. Tell the user the result in one
+   line: the items added; or, when candidates had evidence but none passed, `None passed: <each candidate, its seat
+   scores>.`; or `No candidates with evidence.`
+7. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture`
    and end your reply with what it prints, word for word as Markdown tables, not in a code block: the scan's tokens and
    estimated cost, its subagents and seats included. Done when that table is shown.
 

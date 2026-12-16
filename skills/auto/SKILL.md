@@ -1,11 +1,11 @@
 ---
 name: auto
-description: Run slices, audits and architecture scans with nobody watching, up to the charter's Parallel slices at once, each in its own worktree and each phase in a fresh agent, the decider answering in the user's place.
+description: Run slices and audits with nobody watching, up to the charter's Parallel slices at once, each in its own worktree and each phase in a fresh agent, the decider answering in the user's place.
 disable-model-invocation: true
 argument-hint: "[max slices]"
 ---
 
-`/agent-kit:auto` is a thin **driver**: it runs `/agent-kit:slice`, `/agent-kit:audit` and `/agent-kit:architecture`
+`/agent-kit:auto` is a thin **driver**: it runs `/agent-kit:slice` and `/agent-kit:audit`
 with the argument `auto`, each phase in a fresh T3 Code agent with its own model and effort. Up to the charter's
 **Parallel** slices (2 when it has no such line) run at once, each in its own worktree, a **lane**, and they land on
 the base branch one at a time through the **queue**. Questions the user would answer go to the **decider**
@@ -53,11 +53,11 @@ slices.
 
 - A phase's thread, set by `delegate_task`'s `title`: `<slug> · <phase>`, e.g. `csv-export · build`. Shape, whose Pick
   has named no slug yet, starts as `lane <k> · shape`; on its `done shape` result, `t3_thread_update` renames it
-  `<slug> · shape`, using the thread id `delegate_task` returned. An audit or scan: `audit` or `architecture`.
+  `<slug> · shape`, using the thread id `delegate_task` returned. An audit: `audit`.
 - A driver at launch: `auto: <repo> · <n>/<max> landed`.
 - A driver once its event is done: on landing, `slice <n>/<max> · <name>`, `name` a few plain words for what the slice
-  worked on, from the slug and the Merge result's line, e.g. `slice 3/10 · CSV export for reports`; on `done audit` or
-  `done architecture`, `audit after slice <n>` or `architecture after slice <n>`.
+  worked on, from the slug and the Merge result's line, e.g. `slice 3/10 · CSV export for reports`; on `done audit`,
+  `audit after slice <n>`.
 
 A driver also hosts the phases of other lanes that were running when it handed off, and T3 counts their cost on its
 thread, so its closing table is the thread's cost, split by slug and phase, and not a slice's: a slice's phases can
@@ -114,7 +114,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    **Models**, `role: "implementation"`, a new `clientRequestId`, and this task, filled in:
 
    ```
-   In <abs path of the lane, or of the main checkout for an audit or scan>, read <kit path>/skills/<slice|audit|architecture>/SKILL.md
+   In <abs path of the lane, or of the main checkout for an audit>, read <kit path>/skills/<slice|audit>/SKILL.md
    and follow it with the argument `auto`. Work only in that folder. In every kit file, `${CLAUDE_PLUGIN_ROOT}` is
    <kit path> and `${CLAUDE_SKILL_DIR}` is that skill's folder under it.
    You run unattended: nobody will answer a question. Where the skill would ask the user, follow its Auto mode and
@@ -152,9 +152,9 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
      Run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <slug>` and show what it prints, headed
      `Slice <n>/<max> · <slug>, all phases:`, word for word as Markdown tables, not in a code block. A hand-off is due.
    - `conflict`: the rebase onto the base branch conflicted. Run Build next in that lane; it leaves the queue.
-   - `done audit`, `done architecture`: rename your thread (see **Titles**), then run **Idle**. A hand-off is due.
-   - `due audit`, `due architecture`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
-     lane is open (parked lanes aside), run that skill in the main checkout, on the base branch, alone.
+   - `done audit`: rename your thread (see **Titles**), then run **Idle**. A hand-off is due.
+   - `due audit`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
+     lane is open (parked lanes aside), run the audit in the main checkout, on the base branch, alone.
    - `parked`: append `parked <item> lane <n> <lane path> spec <spec path> — <question>`, the spec path being the
      lane path joined with the one the `PHASE:` line names, then run the Stack **Stop** in the lane but keep it for
      the answer, `PushNotification` the question in one line, and say it in your thread in the **Question** form under
@@ -202,7 +202,7 @@ stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the
 slug and commit), the run's tokens and estimated cost (log this thread and show its table as **Hand off**
 does, headed `This thread:`, then `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the date and time
 after the word start in the last start line, e.g. 2026-12-08 17:45>"`, headed `Whole run:`; show its tables and its
-closing lines as printed, as Markdown tables, not in a code block), each audit and architecture scan with its result,
+closing lines as printed, as Markdown tables, not in a code block), each audit with its result,
 each problem the run worked around (the `problem` lines, one for each cause) with what would fix it, and how many
 questions the landed slices settled without the user, by who settled them (`git show -s --format=%b <each landed sha> |
 grep -o '^decided by [a-z]*' | sort | uniq -c`; Merge puts them in each slice's commit body).

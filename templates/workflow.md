@@ -74,10 +74,8 @@ Leave a line out for its default.
 
 ## Architecture
 
-Optional: leave the section out and `/slice` never asks for an architecture scan.
+Optional: settings for `/agent-kit:architecture`, which runs only when you start it.
 
-- **Every**: 6 (slices between scans, twice that after a scan that adds no item; `/slice` asks for
-  `/agent-kit:architecture` at this count)
 - **Max items**: 2 (most backlog items one scan adds)
 - **Pass score**: 7 (lowest council score out of 10 a candidate needs)
 
