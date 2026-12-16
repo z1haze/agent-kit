@@ -217,10 +217,11 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    at the new interface, as the option council picked says. Tests of the modules the deepening absorbs are moved or
    deleted, never kept beside their replacement. Show the user only rows no design change reaches.
 4. **Size**: propose a split when the agreed work splits into parts that each deliver value alone and differ in kind
-   or risk (a migration and the page built on it), or when its diff would pass roughly 1,500 changed lines, recorded
-   and generated files aside (what one reviewer reads whole). One kind of change repeated across many files or audit
-   areas stays one slice: each split pays a whole slice's fixed cost again. This slice keeps the first part; the rest
-   go to the backlog the way `/idea` writes items. Done when the user agrees the scope.
+   or risk (a migration and the page built on it), or when its diff would pass the size limit the rules set, counted
+   as they say; without one, roughly 1,500 changed lines, recorded and generated files aside (what one reviewer reads
+   whole). One kind of change repeated across many files or audit areas stays one slice: each split pays a whole
+   slice's fixed cost again. This slice keeps the first part; the rest go to the backlog the way `/idea` writes items.
+   Done when the user agrees the scope.
 5. **Spec**: write it from the conversation with [spec-template.md](spec-template.md) and what the profile's Spec
    contents add to it, without re-interviewing. Its first line is `Branch: slice/<slug>`, and its ledger records Shape
    as done, with the line `Build effort: <effort>`. When the repo's `docs/agents/models.md` has a `## Build effort`
