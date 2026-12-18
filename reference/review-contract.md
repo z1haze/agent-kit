@@ -110,9 +110,10 @@ Every finding, before acting on it:
 1. **Re-rate it yourself.** Another path, a rare case or a small cost is a nit, whatever label it came with, except an
    audit's own targets, which stay should. A finding without the evidence the brief asks for is rejected, and so is one
    any file in `docs/agents/decisions/` already settles, by the instance or by its class, citing its line.
-2. **Behaviour**: write the test it names and run it. Red: confirmed. Green: rejected, with the output. **Rule, doc**:
-   check the quotes. They match: confirmed. **Untestable**: confirmed when the spec line is real and no seam reaches
-   it; the fix is the design change that makes it testable, or dropping the line with the user.
+2. **Behaviour**: write the test it names and run it. Red: confirmed, and the test stays only when the criteria keep
+   one for the scenario. Green: rejected, with the output. **Rule, doc**: check the quotes. They match: confirmed.
+   **Untestable**: confirmed when the spec line is real and no seam reaches it; the fix is the design change that
+   makes it testable, or dropping the line with the user.
 3. **Confirmed blocker or should**: the smallest fix. Prefer deleting or narrowing over a new lock, cache, helper or
    option. If the fix changes what an actor sees, or changes a rule instead of the code that broke it, and the spec
    didn't settle it, ask the user first.

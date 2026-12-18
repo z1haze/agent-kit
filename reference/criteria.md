@@ -37,7 +37,7 @@ unsure, find out before raising it: run the code, write a throwaway test, or cal
 allows. A scenario that can't be checked is dropped, unless it would be Severe; then it goes to the user as a question,
 saying what was tried.
 
-A real scenario is **guarded** (one test, at the highest seam that reaches it, plus the fix) when either:
+A real scenario is **guarded** (fixed) when either:
 
 - it's **Severe**: data lost, duplicated or leaked to the wrong actor, a secret exposed, money wrong, or a crash (each
   pack's and the repo's criteria add to this list); or
@@ -45,16 +45,21 @@ A real scenario is **guarded** (one test, at the highest seam that reaches it, p
   built on purpose to trigger it and no non-default setting, and an actor would notice it with no retry or setting
   that gets past it.
 
+A user story path or a guarded scenario keeps **one test**, at the highest seam that reaches it, only when it's
+Severe or it's the main path of a **critical path**: a flow the product can't do without (sign in, check out, save),
+as each pack's and the repo's criteria name them. Anything else is **fix-only**: built or fixed, and checked once with
+a throwaway test or run that is deleted once it passes.
+
 Any other real scenario is an **unverified risk**: one line in the decisions (`docs/agents/decisions/`), no test, no
 fix.
 
-**Testable up front.** Every guarded scenario must be producible by a test. When no test can produce one, that's a
+**Testable up front.** Everything that keeps a test must be producible by one. When no test can produce it, that's a
 design problem, settled in Shape: pull the decision into a module a test reaches, inject the clock, randomness or
 dependency, or drop the scenario with the user. A behaviour nothing can test is never shipped as if it were covered.
 
-**Overbuilt**, and cutting it is a fix: a test or guard for a scenario that isn't real or isn't guarded; a test of
-behaviour another test covers at a higher seam; a test asserting anything besides its own scenario's outcome; code a
-simpler version would keep correct in every guarded scenario.
+**Overbuilt**, and cutting it is a fix: a test or guard for a scenario that isn't real or isn't guarded; a kept test
+for something fix-only; a test of behaviour another test covers at a higher seam; a test asserting anything besides
+its own scenario's outcome; code a simpler version would keep correct in every guarded scenario.
 
 ## Not options
 

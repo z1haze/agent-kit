@@ -198,19 +198,23 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    new terms in the glossary as `mattpocock-skills:domain-modeling` says. Done when the seats agree, or the user picks
    between the options they split on.
 3. **Test plan**, except for no-code: write the spec template's Test plan table yourself, from the user stories and
-   every probe the slice touches; a probe with nothing real behind it is dropped in one line. For each row, find the
-   existing test file and the closest existing test it goes beside, and how a test makes it happen. Show the user only:
+   every probe the slice touches; a probe that isn't guarded is dropped in one line. For each row, find the
+   existing test file and the closest existing test it goes beside, how a test makes it happen, and its **Test** as
+   the criteria's **Worth guarding** says. Show the user only:
+   - the rows that keep a test, one line each with their **Test** reason, to keep, cut or make fix-only; a critical
+     path the criteria don't name yet is proposed with them and, once agreed, added to `docs/agents/criteria.md`;
    - rows marked **can't produce**, each with the design change that would let a test reach it, or the option to drop
      it. When any row is marked, first call the Skill tool with `mattpocock-skills:codebase-design` and propose each
      change in its terms (a deeper module or a new seam a test reaches; inject the clock, randomness or dependency);
    - rows whose source is weak, to keep or cut;
    - the probes you dropped, one line each.
 
-   Done when every row has a test that can produce it, and the user agrees the changes and cuts.
+   Done when every row that keeps a test has one that can produce it, and the user agrees the changes and cuts.
 
    For **architecture**: the rows are the behaviours the existing tests of the touched modules cover, each now tested
    at the new interface, as the option council picked says. Tests of the modules the deepening absorbs are moved or
-   deleted, never kept beside their replacement. Show the user only rows no design change reaches.
+   deleted, never kept beside their replacement, and an overbuilt one (criteria) is deleted, not moved. Show the user
+   only rows no design change reaches.
 4. **Size**: propose a split when the agreed work splits into parts that each deliver value alone and differ in kind
    or risk (a migration and the page built on it), or when its diff would pass the size limit the rules set, counted
    as they say; without one, roughly 1,500 changed lines, recorded and generated files aside (what one reviewer reads
@@ -233,11 +237,11 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
 ## Build
 
 1. **Read** the spec, every doc in the profile's Read list, the ADRs the spec touches, and the rules.
-2. **TDD**: call the Skill tool with `mattpocock-skills:tdd`, one test per test plan row, in the file the row names.
-   The rows' **Test lives in** column holds tdd's pre-agreed seams, confirmed with the user in Shape, so tdd's seam
-   question is already answered. Write no test, guard or handler without a row. A real scenario found while building
-   gets a row first, with its source, and is guarded only when the criteria say so. Done when every row's test passes
-   and the tree is green.
+2. **TDD**: call the Skill tool with `mattpocock-skills:tdd`, one test per test plan row, in the file the row names; a
+   fix-only row's test is the criteria's throwaway, deleted once green. The rows' **Test lives in** column holds tdd's
+   pre-agreed seams, confirmed with the user in Shape, so tdd's seam question is already answered. Write no test,
+   guard or handler without a row. A real scenario found while building gets a row first, with its source, and is
+   guarded only when the criteria say so. Done when every row's test passes and the tree is green.
 3. **Tidy**: read `git diff <base>` and the untracked files beside the code around them, as someone who didn't write
    them, and cut what the repo's own code wouldn't have: a comment that restates its line, narrates the change or
    names the slice; a guard, fallback or `try`/`catch` for a scenario that isn't guarded (criteria, **Worth

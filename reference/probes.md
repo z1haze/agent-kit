@@ -1,8 +1,8 @@
 # Probes
 
 The checklist `/slice`'s Shape walks while writing the test plan. A probe is a question to ask of the change, not a
-finding: each one the slice touches becomes a test plan row when something real produces its scenario (criteria,
-**Worth guarding**), or is dropped in one line when nothing does. Each pack's `break-it.md` and the repo's
+finding: each one the slice touches becomes a test plan row when its scenario is guarded (criteria, **Worth
+guarding**), or is dropped in one line when it isn't. Each pack's `break-it.md` and the repo's
 `docs/agents/break-it.md` add their own.
 
 - **Concurrency**: two calls interleaving (two clicks, two users, two devices or tabs, a save racing a load); work on a
