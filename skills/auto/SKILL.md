@@ -26,9 +26,8 @@ and after the time, are the run's state:
 
 - `start <YYYY-MM-DD HH:MM>` each time a run starts without the argument `hand-off`: the slices landed and `max`
   count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link or id>` for each
-  driver: written by whoever launched it (a driver handing off, or the **Watch**) with the link `t3_thread_launch`
-  returned, or by the run's first driver for itself at **Start**, the last one current;
-- `watch <scheduled task id>`, the run's **Watch** task, and `end` when the run ends;
+  driver: written by the driver handing off with the link `t3_thread_launch` returned, or by the run's first driver
+  for itself at **Start**, the last one current; `end` when the run ends;
 - `kit <path>`, this skill's `${CLAUDE_PLUGIN_ROOT}`, after each `start`: the run's kit, so a plugin update partway
   through changes nothing until the next run;
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
@@ -69,17 +68,6 @@ run under several drivers. The landing driver shows the slice's own cost from th
 To **notify** is to run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/auto/notify.py send "<one line>"`, which reaches the
 user's phone without Remote Control, and, when it exits non-zero, `PushNotification` the same line instead.
 
-## Watch
-
-A driver thread can vanish, deleted or closed, with no phase left to report to it, and then the run stalls with
-nobody told. A scheduled task runs `/agent-kit:auto watch` every 15 minutes. With the argument `watch`, do only this:
-
-1. Read the run file. Its last line is `end`, or it has no `driver` line: reply `watch: nothing to do` and stop.
-2. `t3_thread_read` the thread in the last `driver` line (its id, or the last part of its link), with `limit: 1`. It
-   reads: reply `watch: driver alive` and stop.
-3. It doesn't: launch a new driver as **Hand off** says, append `driver <its link>`, **notify** `auto: <repo> · the
-   driver was gone; started <its link>`, and reply with that line.
-
 ## Lanes
 
 A lane is a worktree at `<repo>-lanes/<n>` beside the repo, `n` the lowest number no lane uses, holding one slice from
@@ -107,8 +95,7 @@ With the argument `hand-off`, when the run file's last `kit` line isn't this ski
 folder still exists, read its `skills/auto/SKILL.md` and follow that instead, with that folder as
 `${CLAUDE_PLUGIN_ROOT}`. When the folder is gone, append `kit` with this one and carry on.
 
-1. Check: the `t3-code` tools are listed (load `delegate_task`, `schedule_task` and `delete_scheduled_task` with
-   ToolSearch first) and `orchestrator_capabilities` resolves the models above on this session's provider instance.
+1. Check: the `t3-code` tools are listed (load `delegate_task` with ToolSearch first) and `orchestrator_capabilities` resolves the models above on this session's provider instance.
    Missing: tell the user `/agent-kit:auto` needs T3 Code, and stop. The main checkout is on the base branch with a
    clean tree, apart from the run file.
 2. Read the run file. For each open `parked` line, check the spec at its spec path for a ledger line `answer: …` the
@@ -120,10 +107,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    Lanes whose last line is `done review` are queued, in the order of those lines.
 4. A number argument (`/agent-kit:auto 4`) sets Max slices for this run: append `max <n>`.
 5. Without the argument `hand-off`: append `driver <this thread's id>`, the `parentThreadId`
-   `orchestrator_capabilities` reported. Delete the task the last `watch` line names, if any (`delete_scheduled_task`;
-   one already gone is fine), then `schedule_task` a new one: prompt `/agent-kit:auto watch`, `schedule: {type:
-   "interval", everyMs: 900000}`, `bindToCurrentThread: false`, `freshSession: true`, title `auto: <repo> · watch`.
-   Append `watch <its id>`.
+   `orchestrator_capabilities` reported.
 6. State in one line: the slices landed so far against Max slices, the lanes running, the parked count, and the base
    branch. Run **Idle**.
 
@@ -207,7 +191,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
 
 ## End
 
-Delete the task the last `watch` line names (`delete_scheduled_task`) and append `end`. **Notify** one line, then
+Append `end`. **Notify** one line, then
 report, saying so in one line when that or an earlier notice of the run reached the user by neither route.
 With parked items, the report opens with how many questions need the user,
 then each as a **Question**, written from the spec's `parked:` ledger entry (`sed -n` from the spec's last line
