@@ -48,36 +48,45 @@ with one line, `PHASE: <done audit | failed: <why>> audit/<date> — <one line>`
    contract once per group, at most three groups at a time (a group starts when another finishes), with the target the
    scope's diff limited to the group's paths, and as the intent the five things this skill looks for (listed above), so
    it reviews only those. Keep its ledger in the notes. Done when every group's contract stops at agreed or stuck.
-5. **Settle** with the user every confirmed finding an actor would notice, every drift where it's unclear whether the
-   code or the doc is right, every one too big for this branch (it needs its own grill, or reshapes a module), and
-   whatever the contract left stuck: as a table with one row each, an example (state and actions → what the actor
-   sees) and the proposed outcome, chosen by the criteria. An outcome is a fix, no change, or **deferred**: a backlog
-   item written the way `/idea` writes one, its decisions line reading `deferred to <item>`. Record each outcome in the
-   decisions. When the code is right and an ADR is what drifted, replace the ADR as
+5. **Nits**: collect the scope's declined nits (`git log <last audit commit>..<base> --format=%b | grep '^declined
+   nit:'`) and the findings its slices rejected (the decisions lines added in the scope), and group them by class: one
+   kind of defect, such as a comment that went stale, a name unlike its neighbours' or a missing edge test. A class
+   with two or more lines that no decisions line already rules on gets a proposed outcome: a lint or type check, as a
+   backlog item done when the check fails on one of those lines' code as it was; a numbered rule, when no tool can
+   check it and it should be fixed; or, when it shouldn't, a class line in the decisions' `general.md`, `<class>: not a
+   finding — <reason>`, which review then applies to every later one. Done when every such class has a proposed
+   outcome.
+6. **Settle** with the user every nit class from step 5, every confirmed finding an actor would notice, every drift
+   where it's unclear whether the code or the doc is right, every one too big for this branch (it needs its own grill,
+   or reshapes a module), and whatever the contract left stuck: as a table with one row each, an example (state and
+   actions → what the actor sees) and the proposed outcome, chosen by the criteria. An outcome is a fix, no change, or
+   **deferred**: a backlog item written the way `/idea` writes one, its decisions line reading `deferred to <item>`.
+   Record each outcome in the decisions. When the code is right and an ADR is what drifted, replace the ADR as
    `mattpocock-skills:domain-modeling`'s ADR format says: a new ADR for the decision the code now holds, the old
    approach under its Considered Options, the old ADR deleted. Proceed on the rest without asking. Done when every such
    finding has an agreed outcome.
-6. **Prune**: when the repo is still on one `docs/agents/decisions.md`, split it into `docs/agents/decisions/` as
+7. **Prune**: when the repo is still on one `docs/agents/decisions.md`, split it into `docs/agents/decisions/` as
    `/slice` defines them, filing each line by the area it touches (a section named for a slice or a date is no area:
-   file its lines one by one), and delete the old file. Remove each decisions line whose code is gone, move each line
-   filed in the wrong area to its own, and cut each to the finding and its reason. Done when every line still names live
-   code and sits in its area's file.
-7. **Smoke**: run every one of the profile's Smoke runs. A failure is a finding; fix it under the contract. Done when
+   file its lines one by one), and delete the old file. Remove each decisions line whose code is gone (a class line
+   names none and stays), move each line filed in the wrong area to its own, and cut each to the finding and its
+   reason. Done when every line but a class line still names live code, and each sits in its area's file.
+8. **Smoke**: run every one of the profile's Smoke runs. A failure is a finding; fix it under the contract. Done when
    every run passes.
-8. **Merge**: show, and ask permission:
+9. **Merge**: show, and ask permission:
    - every gate and smoke run with its result;
    - each group's review contract report; every deferred item and every unverified risk;
-   - every line added to the rules and decisions;
+   - every line added to the rules and decisions, and every nit class with its outcome;
    - the proposed commit message, an audit commit in the profile's Commits style.
 
    On yes: commit, `git checkout <base>`, `git merge --ff-only audit/<yyyy-mm-dd>`. A change to the kit itself (its
    skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for
    the kit's repo.
-9. **Tokens**, outside Auto mode, once the audit merges or stops: run `python3 -I
-   ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - audit` and end your reply with what it prints, word for word as
-   Markdown tables, not in a code block: the audit's tokens and estimated cost, its subagents and seats included. Done
-   when that table is shown.
+10. **Tokens**, outside Auto mode, once the audit merges or stops: run `python3 -I
+    ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - audit` and end your reply with what it prints, word for word as
+    Markdown tables, not in a code block: the audit's tokens and estimated cost, its subagents and seats included.
+    Done when that table is shown.
 
-A rule broken in more than one audit is a gap: propose making it a lint or type check in the gates, or, when no tool
-can check it, a clearer rule. When the user overrules a proposal for a reason that would apply again, propose it as a
-rule or a criterion, as the criteria's **Recording** says.
+A rule broken in more than one audit is a gap: propose making it a lint or type check in the gates, done when it fails
+on the code an earlier audit fixed, as it was; or, when no tool can check it, a clearer rule. When the user overrules
+a proposal for a reason that would apply again, propose it as a rule or a criterion, as the criteria's **Recording**
+says.

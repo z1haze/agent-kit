@@ -25,9 +25,10 @@ writing at once (see **Hand off**) lose nothing and the file shows where the run
 and after the time, are the run's state:
 
 - `start <YYYY-MM-DD HH:MM>` each time a run starts without the argument `hand-off`: the slices landed and `max`
-  count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link>` for each driver a
-  hand-off launches, written by the driver that launched it with the link `t3_thread_launch` returned (a driver never
-  writes one for itself), the last one current;
+  count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link or id>` for each
+  driver: written by whoever launched it (a driver handing off, or the **Watch**) with the link `t3_thread_launch`
+  returned, or by the run's first driver for itself at **Start**, the last one current;
+- `watch <scheduled task id>`, the run's **Watch** task, and `end` when the run ends;
 - `kit <path>`, this skill's `${CLAUDE_PLUGIN_ROOT}`, after each `start`: the run's kit, so a plugin update partway
   through changes nothing until the next run;
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
@@ -63,6 +64,22 @@ A driver also hosts the phases of other lanes that were running when it handed o
 thread, so its closing table is the thread's cost, split by slug and phase, and not a slice's: a slice's phases can
 run under several drivers. The landing driver shows the slice's own cost from the token log (see **Land**).
 
+## Notify
+
+To **notify** is to run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/auto/notify.py send "<one line>"`, which reaches the
+user's phone without Remote Control, and, when it exits non-zero, `PushNotification` the same line instead.
+
+## Watch
+
+A driver thread can vanish, deleted or closed, with no phase left to report to it, and then the run stalls with
+nobody told. A scheduled task runs `/agent-kit:auto watch` every 15 minutes. With the argument `watch`, do only this:
+
+1. Read the run file. Its last line is `end`, or it has no `driver` line: reply `watch: nothing to do` and stop.
+2. `t3_thread_read` the thread in the last `driver` line (its id, or the last part of its link), with `limit: 1`. It
+   reads: reply `watch: driver alive` and stop.
+3. It doesn't: launch a new driver as **Hand off** says, append `driver <its link>`, **notify** `auto: <repo> · the
+   driver was gone; started <its link>`, and reply with that line.
+
 ## Lanes
 
 A lane is a worktree at `<repo>-lanes/<n>` beside the repo, `n` the lowest number no lane uses, holding one slice from
@@ -90,16 +107,24 @@ With the argument `hand-off`, when the run file's last `kit` line isn't this ski
 folder still exists, read its `skills/auto/SKILL.md` and follow that instead, with that folder as
 `${CLAUDE_PLUGIN_ROOT}`. When the folder is gone, append `kit` with this one and carry on.
 
-1. Check: the `t3-code` tools are listed (load `delegate_task` with ToolSearch first) and `orchestrator_capabilities`
-   resolves the models above on this session's provider instance. Missing: tell the user `/agent-kit:auto` needs T3
-   Code, and stop. The main checkout is on the base branch with a clean tree, apart from the run file.
+1. Check: the `t3-code` tools are listed (load `delegate_task`, `schedule_task` and `delete_scheduled_task` with
+   ToolSearch first) and `orchestrator_capabilities` resolves the models above on this session's provider instance.
+   Missing: tell the user `/agent-kit:auto` needs T3 Code, and stop. The main checkout is on the base branch with a
+   clean tree, apart from the run file.
 2. Read the run file. For each open `parked` line, check the spec at its spec path for a ledger line `answer: …` the
    user added: those resume first, in their lanes (Stack **Start** there first), and get `unparked <item>`.
-3. A lane whose last line starts a phase with no result: with the argument `hand-off`, that phase still runs under
-   the driver before you, which forwards its result (see **Hand off**); wait for it. Without it, the phase died with
-   an earlier run: run it again. Lanes whose last line is `done review` are queued, in the order of those lines.
+3. A lane whose last line starts a phase with no result: that phase belongs to the driver in the last `driver` line
+   above it. With the argument `hand-off`, when that thread still reads (`t3_thread_read`, `limit: 1`), it forwards
+   the phase's result (see **Hand off**): wait for it. When it doesn't, or without the argument `hand-off`, the phase
+   died with its driver: run it again, saying the last run stopped partway, so it checks what is already done first.
+   Lanes whose last line is `done review` are queued, in the order of those lines.
 4. A number argument (`/agent-kit:auto 4`) sets Max slices for this run: append `max <n>`.
-5. State in one line: the slices landed so far against Max slices, the lanes running, the parked count, and the base
+5. Without the argument `hand-off`: append `driver <this thread's id>`, the `parentThreadId`
+   `orchestrator_capabilities` reported. Delete the task the last `watch` line names, if any (`delete_scheduled_task`;
+   one already gone is fine), then `schedule_task` a new one: prompt `/agent-kit:auto watch`, `schedule: {type:
+   "interval", everyMs: 900000}`, `bindToCurrentThread: false`, `freshSession: true`, title `auto: <repo> · watch`.
+   Append `watch <its id>`.
+6. State in one line: the slices landed so far against Max slices, the lanes running, the parked count, and the base
    branch. Run **Idle**.
 
 ## Loop
@@ -157,7 +182,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
      lane is open (parked lanes aside), run the audit in the main checkout, on the base branch, alone.
    - `parked`: append `parked <item> lane <n> <lane path> spec <spec path> — <question>`, the spec path being the
      lane path joined with the one the `PHASE:` line names, then run the Stack **Stop** in the lane but keep it for
-     the answer, `PushNotification` the question in one line, and say it in your thread in the **Question** form under
+     the answer, **notify** the question in one line, and say it in your thread in the **Question** form under
      End. With the charter's On park `stop`, start no new
      phases and end the run once the running ones report.
    - `limit`: once the limit resets, run the same phase again at the same effort, saying the last run stopped partway
@@ -172,7 +197,7 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    this thread started still reports here: append its `lane <n> PHASE: …` line and `t3_thread_send` that line to the
    current driver (the run file's last `driver` line), nothing else. When that send fails because the thread is
    gone, read the last `driver` line again and send there if it changed; if not, launch a new driver as above, append
-   its `driver` line, `PushNotification` its link in one line, and send the line to it. Once every phase this thread
+   its `driver` line, **notify** its link in one line, and send the line to it. Once every phase this thread
    started has reported, log this thread's own tokens:
    `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - driver --alone`, then count it with the phases it
    started: `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <the id in its Logged as line>`. End your
@@ -182,7 +207,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
 
 ## End
 
-`PushNotification` one line, then report, saying so in one line when that or an earlier push of the run wasn't sent.
+Delete the task the last `watch` line names (`delete_scheduled_task`) and append `end`. **Notify** one line, then
+report, saying so in one line when that or an earlier notice of the run reached the user by neither route.
 With parked items, the report opens with how many questions need the user,
 then each as a **Question**, written from the spec's `parked:` ledger entry (`sed -n` from the spec's last line
 starting `- parked:` to the end of the file at the `parked` line's spec path, as the entry wraps), with its options

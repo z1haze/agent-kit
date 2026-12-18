@@ -20,7 +20,7 @@ in the first round's mode line and in the report.
 
 ## Who reviews
 
-Check once, at the first round, and state the mode in one line:
+Check once, at the first round, and state the mode and the breadth in one line:
 
 - **Council**: invoke the kit's `agent-kit:council` skill with the brief below as its request, filled in, and the
   **Paid seats** cap. It returns
@@ -28,11 +28,15 @@ Check once, at the first round, and state the mode in one line:
   configured or none of its seats can run.
 - **Fallback**: when council replies `council unavailable`, spawn agents of type `agent-kit:reviewer` in parallel,
   one per lens, each with the brief below plus its lens, on the model and effort
-  `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives that round's reviewers. For `/slice`, exactly three: **intent**
+  `${CLAUDE_PLUGIN_ROOT}/reference/models.md` gives that round's reviewers. For `/slice`, three: **intent**
   (does the change do what the intent says, for every caller), **rules** (the rules, docs and decisions), **simplicity**
   (code, tests or guards the intent doesn't need). For `/audit`, exactly one per group: **cross-slice** (consistency,
   duplication, dead code, rules and drift). Use no other agent type: only this one knows the lenses and this brief's
   reply format.
+- **Breadth**, for `/slice`: a slice whose spec's `Build effort:` is low or medium gets one reviewer, since review
+  has found behaviour bugs almost only in slices above medium: the council's first `members` seat, named to it as the
+  seat to run, or in fallback one reviewer with the lenses intent and rules. A high, xhigh or max slice gets every
+  seat, or all three lenses. A user who asks for a full review gets every seat or lens, as a setting for this run.
 
 The mode holds for every round of this review, unless council becomes unavailable partway; then later rounds use
 the fallback and the report says from which round. The report names the mode that ran. A fallback run is
@@ -46,7 +50,7 @@ out; a reviewer's round spent rediscovering it is wasted.
 
 ## Brief
 
-Fill in the `<…>` and send it word for word. Round 2 onward adds the ledger section.
+Fill in the `<…>` and send it word for word. Round 2 onward adds the block below it.
 
 ```
 Review only. Do not edit, commit, push, comment on PRs, or start subagents.
@@ -83,11 +87,16 @@ F1 [blocker|should|nit] <file>:<line> <claim>. Evidence: <…>. Fix: <smallest f
 From round 2 the brief also carries:
 
 ```
-Ledger: <every id with its status and evidence>
+Recheck: <each id fixed since the last round, as its reviewer first wrote it: claim and file:line>
+Answered: <each id the caller rejected or disputes, with the caller's evidence in one line>, or none
 Changed since round <n-1>: git diff <last round's commit>
-Check only open ids and the changed lines. Mark each id: resolved, or still open: <reason>. A new finding counts only
-on a changed line, or as an omission a changed line causes.
+Check only these ids and the changed lines. Mark each Recheck id: resolved, or still open: <reason>. Mark each
+Answered id: accepted, or still open: <new evidence>. A new finding counts only on a changed line, or as an omission a
+changed line causes.
 ```
+
+The brief says nothing else about earlier rounds: not what a fix did, nor any score or verdict. A recap of what was
+fixed raises reviewers' scores without their finding more.
 
 ## Verify
 
@@ -100,7 +109,7 @@ Every finding, before acting on it:
 
 1. **Re-rate it yourself.** Another path, a rare case or a small cost is a nit, whatever label it came with, except an
    audit's own targets, which stay should. A finding without the evidence the brief asks for is rejected, and so is one
-   any file in `docs/agents/decisions/` already settles, citing its line.
+   any file in `docs/agents/decisions/` already settles, by the instance or by its class, citing its line.
 2. **Behaviour**: write the test it names and run it. Red: confirmed. Green: rejected, with the output. **Rule, doc**:
    check the quotes. They match: confirmed. **Untestable**: confirmed when the spec line is real and no seam reaches
    it; the fix is the design change that makes it testable, or dropping the line with the user.
@@ -131,8 +140,8 @@ would apply again go to the decisions.
   score**. It goes only to the reviewers with an open id, a score under the **Pass score**, or a finding fixed in
   behaviour code; the others' last verdict and score stand. A comment, doc or format-only fix starts no round by
   itself: after one, only a score under the **Pass score** does.
-- **Low score with nothing open**: the next round's brief asks that reviewer what keeps its score under the pass score,
-  with evidence. A reason that verifies as a blocker or should is fixed. Otherwise the score stands: the review is
+- **Low score with nothing open**: the next round's brief asks that reviewer for the evidence behind any score under
+  the pass score. A reason that verifies as a blocker or should is fixed. Otherwise the score stands: the review is
   stuck on it, and the user decides.
 - **Budget**: **Max rounds**. Up to 2 more only for security, auth, data loss or concurrency, while a blocker with
   evidence stays open.

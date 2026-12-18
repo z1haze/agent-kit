@@ -10,6 +10,7 @@ itself in a few files under `docs/agents/`.
 | `/agent-kit:setup` | Checks this machine and repo, drafts the repo's profile (and, for `/agent-kit:auto`, its charter) if it has none, points an empty repo to `/agent-kit:kickoff`, and optionally sets up council |
 | `/agent-kit:kickoff [idea \| from <path>]` | Starts a new repo from an idea, or a rebuild of an existing product: brief, glossary, ADRs for the hard-to-reverse choices, a short design, a roadmap that opens with a walking skeleton, the profile and the charter. It stops for you three times: the brief, the decisions, the plan |
 | `/agent-kit:idea` | Adds an idea to the backlog as one slice-ready item |
+| `/agent-kit:prune` | Cuts the repo's `CLAUDE.md`/`AGENTS.md` down to the preferences and guardrails every session needs: procedures become skills, repo facts go to the profile, rules a tool could check go to the backlog, and the rest is deleted. Shows every change before writing |
 | `/agent-kit:slice` | Walks the next slice: pick, grill, test plan, spec, build, review, merge, in one session. Run it on Sonnet: it hands each segment to an agent on the model and effort in `reference/models.md` and relays their questions to you. A rerun resumes where the last stopped |
 | `/agent-kit:audit [full]` | When `/slice` asks for it, at the profile's Audit Every (default 6 slices or 1,500 changed lines): reviews what the slices changed together, for what a per-slice review can't see, and fixes what's confirmed. `full` reviews the whole codebase instead |
 | `/agent-kit:auto [max slices]` | Runs slices, audits and scans unattended (needs T3 Code, and the profile's Stack section): two slices at once by default, each in its own worktree and environment, landing one at a time; each phase in a fresh agent with its own model and effort, questions answered from the repo's charter, by the phase's agent or, for the harder ones, by council or stronger models, stopping only for what only you can answer |
@@ -46,7 +47,8 @@ Only the profile is required. Without `council.md`, every review uses the kit's 
 
 Every review, in `/agent-kit:slice` and `/agent-kit:audit`, runs under `reference/review-contract.md`: one brief,
 findings only with evidence (a source and a test that would fail), blocker/should/nit severities, a ledger across
-rounds, and a stop rule the repo's profile tunes. Council, when you've configured it, runs that brief past the seats
+rounds, and a stop rule the repo's profile tunes. A slice Shape rates `low` or `medium` gets one reviewer; `high`,
+`xhigh` and `max` get every seat. Council, when you've configured it, runs that brief past the seats
 in your `council.md`, which can be T3 Code agent threads or one-shot OpenRouter requests. Saying "council" yourself
 runs that review on the change at hand, or, for a plan or a question, asks each seat once and reports where they
 agree and disagree.

@@ -76,7 +76,14 @@ Rules for every step:
 
    Done when `council.md` has the seats the user wants and the check passes for each OpenRouter seat, or the user
    stops.
-5. **Summary**: one line each: the account, the profile (present or missing), and what reviews in this repo will use
-   now (council with its seats, or the kit's own reviewers), with the reason.
-6. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - setup` and end your reply with what it
+5. **Notifications** (optional, for `/agent-kit:auto`): run `python3 -I
+   ${CLAUDE_PLUGIN_ROOT}/skills/auto/notify.py check`. Exit 0: say they're set up. Otherwise ask: "An unattended run
+   can message your phone when it needs your answer, restarts itself or finishes, through a notification address such
+   as an ntfy topic. Set one up? Recommended: yes, if you'll use `/agent-kit:auto`." On yes, have the user store the
+   address themselves, outside the chat: on macOS `security add-generic-password -s agent-kit-notify -a "$USER" -w`
+   (it prompts for it), elsewhere an `AGENT_KIT_NOTIFY_URL` environment variable. Then run `notify.py send
+   "agent-kit: notifications work"` and ask whether it arrived. Done when it arrived, or the user declines.
+6. **Summary**: one line each: the account, the profile (present or missing), what reviews in this repo will use
+   now (council with its seats, or the kit's own reviewers), with the reason, and whether notifications are set up.
+7. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - setup` and end your reply with what it
    prints, word for word as Markdown tables, not in a code block. Done when that table is shown.

@@ -87,9 +87,9 @@ kickoff: tell the user `/agent-kit:idea` adds to its backlog, and stop.
    builds on and any open question it waits on, in glossary terms, each fitting one slice as `/agent-kit:idea` sizes
    them.
    - **First, the skeleton**: scaffold the repo in the ADRs' stack; the profile's gates, CI running them, and its
-     Stack commands; a `CLAUDE.md` with the commands and the conventions the ADRs imply; one thin path through every
-     module in the design, end to end, deployed where the ADRs say it runs. It corrects the profile wherever the real
-     commands differ from the planned ones.
+     Stack commands; a `CLAUDE.md` with only the conventions the ADRs imply that the code won't show, as
+     `/agent-kit:prune` keeps them; one thin path through every module in the design, end to end, deployed where the
+     ADRs say it runs. It corrects the profile wherever the real commands differ from the planned ones.
    - **Then the v1 jobs**: the job that tests the most uncertain ADR first, then the rest so earlier items unblock later
      ones. An item that waits on a **[blocking]** open question names it.
 

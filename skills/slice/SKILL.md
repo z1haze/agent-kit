@@ -120,9 +120,8 @@ the user … Stop" returns the matching line instead.
 - **Grill**: don't call the grilling skill, which waits on the user. Take the questions it would ask
   through the decider's steps, those that reach council still as stories. Done when every question has an answer.
 - **Merge** skips the hand-back, its feedback question and the permission to ship, none of them going to the
-  decider, and runs when the driver's queue reaches the slice. The review's declined nits go to
-  no decider and get no backlog item: each goes in the commit body as one line, `declined nit: <file>:<line> <claim>`,
-  above the `decided by` lines, so the spec closing doesn't lose them. Merge's backlog items for defects and repeated
+  decider, and runs when the driver's queue reaches the slice. The review's declined nits go to no decider and get no
+  backlog item: each goes in the commit body as a `declined nit:` line. Merge's backlog items for defects and repeated
   rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
   fetch first, and onto the remote's), and stay green with step 4's smoke runs passing on the rebased tree. On a
@@ -278,12 +277,14 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
      `Rules fixed in review: R<n> (<file>), …`, each file from the repo root (a pack's rule: the pack's path), e.g.
      `Rules fixed in review: R1 (apps/db/AGENTS.md)`, with only the trailers the Commits style puts last (such as
      `Slice:`) below it. Its body also carries each `decided by` line from the spec's
-     Assumptions, word for word, one per line starting `decided by`, above any `Rules fixed in review:` line: the spec
-     is deleted at close, so the commit is where they stay.
+     Assumptions, word for word, one per line starting `decided by`, above any `Rules fixed in review:` line, and above
+     those each declined nit the user didn't keep as a follow-up, one per line, `declined nit: <file>:<line> <claim>`,
+     so `/audit` can find the kinds that repeat: the spec is deleted at close, so the commit is where they stay.
 
    A **repeated rule** is one this review fixed that `git log <base> -F --grep "R<n> (<file>)"` shows an earlier
    slice's review fixed too (a bare `R1`, or `<file> R1`, would also match `R12` and nested `AGENTS.md` paths): its
-   item makes the rule a lint or type check in the gates, or, when no tool can check it, a clearer rule. Write no
+   item makes the rule a lint or type check in the gates, done when the check fails on the code an earlier fix
+   corrected, as it was before that fix; or, when no tool can check it, a clearer rule. Write no
    backlog item, of this kind or another, that the decisions for the change already reject; the report names the
    decision instead.
 

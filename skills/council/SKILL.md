@@ -22,8 +22,8 @@ The config is the first of these that exists: `$CLAUDE_CONFIG_DIR/council.md`, `
   of the **Paid seats** cap (the caller's, from the repo's profile, or one the user states for this run) and
   `budget_usd`; with no cap, it is 0 and no `via: api` seat can run.
 - Never put a different model, instance or effort in a seat than the one the config names, with one exception: from
-  a review's round 2, a seat named above `high` runs at `high`, since that round checks only open ids and changed
-  lines.
+  a review's round 2, a seat named above `high` runs at `high`, since that round checks only the ids it names and
+  changed lines.
 
 ## Seat check
 
@@ -47,9 +47,10 @@ Then:
   and why.
 - Neither: reply `council unavailable: <each seat that failed, and why>` and stop.
 
-The list chosen at round 1 holds for every round; from round 2 the caller may name the seats that run, and the
-rest sit the round out. If a seat fails in a later round, retry it once; if it still fails,
-switch to fallback from that round and say so.
+The list chosen at round 1 holds for every round; in any round the caller may name the seats that run, and the
+rest sit the round out. When the caller names a seat at round 1, only the named seats are checked, and one that can't
+run makes the reply `council unavailable`, so the caller's own fallback keeps its breadth. If a seat fails in a later
+round, retry it once; if it still fails, switch to fallback from that round and say so.
 
 A seat refused for a usage limit (`You've hit your … limit · resets <when>`) can't run until that reset: don't retry
 it. In any round, stop the other seats of the list it is in and check the lists again as above, that seat counting as
