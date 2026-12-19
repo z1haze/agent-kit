@@ -85,7 +85,8 @@ Every doc `/slice`'s Docs step checks against the diff, with when each applies.
 
 ## Commits
 
-- **Style**: subject and body conventions, any trailer.
+- **Style**: subject and body conventions, any trailer. Default: one change per commit, a subject under 72
+  characters, and a body only when the subject leaves a question, saying what was wrong and what's different now.
 - **Audit commit**: the prefix an audit commit's subject starts with (e.g. `audit:`). The kit finds the last one
   with `git log <base> -1 -E --grep='^<prefix>'`, which matches any line of the message, so a host that rewrites the
   merge or squash subject (Bitbucket's `Merged in audit/... (pull request #N)`) doesn't hide it.

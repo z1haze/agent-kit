@@ -121,7 +121,7 @@ the user … Stop" returns the matching line instead.
   through the decider's steps, those that reach council still as stories. Done when every question has an answer.
 - **Merge** skips the hand-back, its feedback question and the permission to ship, none of them going to the
   decider, and runs when the driver's queue reaches the slice. The review's declined nits go to no decider and get no
-  backlog item: each goes in the commit body as a `declined nit:` line. Merge's backlog items for defects and repeated
+  backlog item: each goes in the commit as a `Declined-nit:` trailer. Merge's backlog items for defects and repeated
   rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
   fetch first, and onto the remote's), and stay green with step 4's smoke runs passing on the rebased tree. On a
@@ -277,13 +277,13 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
      per defect found outside the slice's scope (a test already failing on the base branch, a file a doc names that
      doesn't exist, output that changes between identical runs), so it is fixed rather than only reported; and one
      per repeated rule, below;
-   - the proposed commit message, in the profile's Commits style. When review fixed a rule finding, its body ends with
-     `Rules fixed in review: R<n> (<file>), …`, each file from the repo root (a pack's rule: the pack's path), e.g.
-     `Rules fixed in review: R1 (apps/db/AGENTS.md)`, with only the trailers the Commits style puts last (such as
-     `Slice:`) below it. Its body also carries each `decided by` line from the spec's
-     Assumptions, word for word, one per line starting `decided by`, above any `Rules fixed in review:` line, and above
-     those each declined nit the user didn't keep as a follow-up, one per line, `declined nit: <file>:<line> <claim>`,
-     so `/audit` can find the kinds that repeat: the spec is deleted at close, so the commit is where they stay.
+   - the proposed commit message, in the profile's Commits style. The ledger goes in its last paragraph as one-line
+     git trailers, never in the prose above, with the Commits style's own trailers (such as `Slice:`): a
+     `Declined-nit: <file>:<line> <claim>` for each declined nit the user didn't keep as a follow-up; a
+     `Decided-by: <decider>: <question> → <answer>` for each `decided by` line in the spec's Assumptions, its reason
+     left out; and, when review fixed a rule finding, `Rules-fixed: R<n> (<file>), …`, each file from the repo root (a
+     pack's rule: the pack's path), e.g. `Rules-fixed: R1 (apps/db/AGENTS.md)`. The spec is deleted at close, so the
+     trailers are where `/audit` finds the kinds that repeat.
 
    A **repeated rule** is one this review fixed that `git log <base> -F --grep "R<n> (<file>)"` shows an earlier
    slice's review fixed too (a bare `R1`, or `<file> R1`, would also match `R12` and nested `AGENTS.md` paths): its
@@ -301,7 +301,8 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    Then commit the tree (`git add -A`, then the commit message) and ship, one of two ways:
    - **Through a PR**, when the user asked for full send or full stop and that skill is available: hand it the
      branch. Tell it this review stands in for its own feedback step, and that the review contract's `## Review`
-     block goes in the PR description. Close the spec as the profile's Tracker says once the PR is merged.
+     block goes in the PR description, followed by the spec's `decided by` lines word for word. Close the spec as the
+     profile's Tracker says once the PR is merged.
    - **Locally** otherwise: `git checkout <base>`, `git merge --ff-only slice/<slug>`, close the spec as the
      profile's Tracker says, then `git branch -d slice/<slug>`.
 

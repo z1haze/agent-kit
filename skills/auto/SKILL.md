@@ -214,5 +214,6 @@ does, headed `This thread:`, then `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice
 after the word start in the last start line, e.g. 2026-12-08 17:45>"`, headed `Whole run:`; show its tables and its
 closing lines as printed, as Markdown tables, not in a code block), each audit with its result,
 each problem the run worked around (the `problem` lines, one for each cause) with what would fix it, and how many
-questions the landed slices settled without the user, by who settled them (`git show -s --format=%b <each landed sha> |
-grep -o '^decided by [a-z]*' | sort | uniq -c`; Merge puts them in each slice's commit body).
+questions the landed slices settled without the user, by who settled them (`git show -s
+--format='%(trailers:key=Decided-by,valueonly)' <each landed sha> | cut -d: -f1 | grep . | sort | uniq -c`; Merge
+puts them in each slice's commit as `Decided-by:` trailers).

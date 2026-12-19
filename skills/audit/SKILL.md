@@ -48,9 +48,10 @@ with one line, `PHASE: <done audit | failed: <why>> audit/<date> — <one line>`
    contract once per group, at most three groups at a time (a group starts when another finishes), with the target the
    scope's diff limited to the group's paths, and as the intent the five things this skill looks for (listed above), so
    it reviews only those. Keep its ledger in the notes. Done when every group's contract stops at agreed or stuck.
-5. **Nits**: collect the scope's declined nits (`git log <last audit commit>..<base> --format=%b | grep '^declined
-   nit:'`) and the findings its slices rejected (the decisions lines added in the scope), and group them by class: one
-   kind of defect, such as a comment that went stale, a name unlike its neighbours' or a missing edge test. A class
+5. **Nits**: collect the scope's declined nits (`git log <last audit commit>..<base> --format=%B | grep -E
+   '^(Declined-nit|declined nit):'`, the second the form older commits used) and the findings its slices rejected
+   (the decisions lines added in the scope), and group them by class: one kind of defect, such as a comment that
+   went stale, a name unlike its neighbours' or a missing edge test. A class
    with two or more lines that no decisions line already rules on gets a proposed outcome: a lint or type check, as a
    backlog item done when the check fails on one of those lines' code as it was; a numbered rule, when no tool can
    check it and it should be fixed; or, when it shouldn't, a class line in the decisions' `general.md`, `<class>: not a

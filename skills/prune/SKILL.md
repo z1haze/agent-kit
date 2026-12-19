@@ -67,8 +67,8 @@ Each section, and each line of a mixed section, goes to exactly one:
    repo. Done when each file is listed with its line count.
 2. **Sort** every section into a home, checking what it claims against the repo: that each named file, command and
    rule exists (`test -e`, the build files), that no other file contradicts it, and whether `git log` shows the
-   mistake a guardrail guards against (a fix, or a review's `Rules fixed in review: R<n> (<file>)` line). Done when
-   every line has a home, and each Keep and Delete has a one-line reason.
+   mistake a guardrail guards against (a fix, or a review's `Rules-fixed: R<n> (<file>)` trailer, `Rules fixed in
+   review:` in older commits). Done when every line has a home, and each Keep and Delete has a one-line reason.
 3. **Agents and skills**: check each file in `.claude/agents/` and `.claude/skills/`. A description says what it does
    and when to use it, and stays short, since it loads every session unless the skill is user-invoked. A subagent's
    body is its whole system prompt, and its `tools` is the narrowest list that does the job. A `SKILL.md` stays under
