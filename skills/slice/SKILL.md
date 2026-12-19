@@ -138,8 +138,17 @@ the user … Stop" returns the matching line instead.
   branch; `pr` uses the PR route below, merged once its checks pass.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
   `wip: parked`, add `parked: <the question as a story, the options, the recommendation, the decider's reasons>`
-  to the ledger, and return `parked`, its `PHASE:` line ending `spec <the spec's path from the checkout's root>`. A
-  ledger line `answer: …` after it is the user's answer: resume from the parked step with it.
+  to the ledger, and return `parked`, its `PHASE:` line ending `spec <the spec's path from the checkout's root>`.
+  Before your closing lines, ask the question in this thread, written for someone who has never read the kit: the
+  question as a story an actor would recognise, each option on its own line with what the user would see change, the
+  recommendation, and why it is theirs to answer. End it with: reply here to answer. A ledger line `answer: …` after
+  the `parked:` line is the user's answer: resume from the parked step with it.
+- **Answered here**: when the user replies in this thread after you parked, add the ledger line `answer: <their
+  reply, in their words>` to the spec, but don't resume: the driver runs the parked step in a fresh agent. Then, when
+  the run file's last `start` line has an `end` line after it, `t3_thread_launch` `/agent-kit:auto` as its **Hand off**
+  launches a driver, without the argument `hand-off`, and say its link in one line. Otherwise `t3_thread_send`
+  `answered <the spec's path from the checkout's root>` to the run file's last `driver` line and say so in one line.
+  Done when that send or launch succeeds.
 
 ## Detect the phase
 

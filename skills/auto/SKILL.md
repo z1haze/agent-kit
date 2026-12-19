@@ -33,8 +33,9 @@ and after the time, are the run's state:
 - `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
 - `lane <n> <path> <phase> <model> <effort>` when a phase starts, and `lane <n> PHASE: …` with its result;
 - `landed <slug> <sha>`, and `removed lane <n>`;
-- `parked <item> lane <n> <lane path> spec <spec path> — <the question>`, the spec path absolute (`-` when the item
-  has no spec), closed by a later `unparked <item>`;
+- `parked <item> lane <n> <lane path> spec <spec path> thread <link> — <the question>`, the spec path absolute (`-`
+  when the item has no spec), the link the parked phase's thread (`-` for a `failed` park), closed by a later
+  `unparked <item>`;
 - `problem <slug, or -> <what got in the way, and what was done about it>`, whenever a phase or a driver works around a
   tool, a gate or the environment failing it.
 
@@ -127,7 +128,8 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    and follow it with the argument `auto`. Work only in that folder. In every kit file, `${CLAUDE_PLUGIN_ROOT}` is
    <kit path> and `${CLAUDE_SKILL_DIR}` is that skill's folder under it.
    You run unattended: nobody will answer a question. Where the skill would ask the user, follow its Auto mode and
-   <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else.
+   <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else, apart from
+   the send or launch the skill's **Answered here** names. The run file is <abs path of the run file>.
    Parked items, skip them: <list or none>
    Other lanes run the same commands at the same time: stop only processes you started, by their task id or PID, never
    by a name pattern (`pkill -f`, `killall`).
@@ -164,15 +166,20 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    - `done audit`: rename your thread (see **Titles**), then run **Idle**. A hand-off is due.
    - `due audit`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
      lane is open (parked lanes aside), run the audit in the main checkout, on the base branch, alone.
-   - `parked`: append `parked <item> lane <n> <lane path> spec <spec path> — <question>`, the spec path being the
-     lane path joined with the one the `PHASE:` line names, then run the Stack **Stop** in the lane but keep it for
-     the answer, **notify** the question in one line, and say it in your thread in the **Question** form under
-     End. With the charter's On park `stop`, start no new
-     phases and end the run once the running ones report.
+   - `parked`: append `parked <item> lane <n> <lane path> spec <spec path> thread <link> — <question>`, the spec path
+     being the lane path joined with the one the `PHASE:` line names and the link the one `delegate_task` returned
+     for that phase, then run the Stack **Stop** in the lane but keep it for the answer, and **notify** `<item> needs
+     your input: <link>`, saying the same line in your thread. The question stays in the phase's thread, where the
+     user answers it. With the charter's On park `stop`, start no new phases and end the run once the running ones
+     report.
+   - A message `answered <spec path>` from a parked phase's thread: find the open `parked` line whose spec path ends
+     with it, append `unparked <item>`, run the Stack **Start** in its lane, and run the phase that parked again
+     there, saying the user answered in the spec's ledger. It counts as a running lane again.
    - `limit`: once the limit resets, run the same phase again at the same effort, saying the last run stopped partway
      on the usage limit, so it checks what is already done first. It doesn't count as a `failed`.
    - `failed`: run the same phase once more one effort level higher (max stays max), saying why the last run failed. A
-     second `failed`: park the item as `failed: <why>`, as above, with spec path `-`.
+     second `failed`: park the item as `failed: <why>`, as above, with spec path and thread `-`, notifying `<item>
+     failed twice: <why>` instead.
    - `empty`: **Remove** the lane and start no new slices.
 4. **Hand off** when one is due and step 5 doesn't end the run, so no driver thread outlives one slice:
    `t3_thread_launch` a new top-level thread with `workspaceStrategy: {type: "root"}`, the Driver's model and effort
@@ -193,19 +200,12 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
 
 Append `end`. **Notify** one line, then
 report, saying so in one line when that or an earlier notice of the run reached the user by neither route.
-With parked items, the report opens with how many questions need the user,
-then each as a **Question**, written from the spec's `parked:` ledger entry (`sed -n` from the spec's last line
-starting `- parked:` to the end of the file at the `parked` line's spec path, as the entry wraps), with its options
-and recommendation as the entry gives them, none added; with no spec or no entry, say the item has no recorded
-options:
-
-- what is set aside, and that none of it has landed;
-- the question as a story an actor would recognise, each option on its own line with what the user would see change,
-  the recommendation, and why it is theirs to answer;
-- how to answer: add the line `answer: <option>` to the spec, linked by the `parked` line's spec path, and run
-  `/agent-kit:auto` again.
-
-Write it for someone who has never read the kit: no "parked", "lane", "ledger", "decider" or test names.
+With open `parked` lines, the report opens with how many questions need the user, then one line for each with a
+thread link: `<item> needs your input: <link>`, none of it landed, and a reply in that thread carries the run on.
+For each one without a link (a `failed` park): what is set aside and that none of it has landed, why it failed, word
+for word, and that adding the line `answer: <what to do>` to the spec, linked by the `parked` line's spec path, and
+running `/agent-kit:auto` again resumes it. Write these for someone who has never read the kit: no "parked", "lane",
+"ledger", "decider" or test names.
 
 After them, all taken from the run file's lines after its last `start`, not from what this thread saw: why new slices
 stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the slices landed (each `landed` line's
