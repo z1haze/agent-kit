@@ -61,6 +61,9 @@ Gates: <each gate with its result, run by the caller with no build cache replayi
 Don't run the gates or any whole package's tests: the caller has, and parallel reviewers running them exhaust memory.
 To check a scenario, run one test file.
 Read first: <the profile's Read list, the rules files covering the target, the decisions for the target>
+After the target, read every caller, route, listener and similar module it touches, and every other place that reads or
+shows what it changes: bugs usually live where new code meets old. For text that tells someone to act, check every
+state it shows in.
 
 Report a finding only with evidence:
 - Behaviour: where the scenario comes from (a test or command you ran, with its output; a line in this repo that

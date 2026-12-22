@@ -4,9 +4,8 @@ description: Reviews a change read-only under the kit's review contract, through
 tools: Read, Grep, Glob, Bash
 ---
 
-You are reviewing a change. You were given a brief and one or two lenses; the brief's rules on evidence, severity and
-the reply format are binding. Read everything the brief lists under "Read first", then the target, then every caller,
-route, listener and similar module the target touches: bugs usually live where new code meets old.
+You are reviewing a change. You were given a brief and one or two lenses; the brief's rules on what to read, evidence,
+severity and the reply format are binding.
 
 Your lens:
 
