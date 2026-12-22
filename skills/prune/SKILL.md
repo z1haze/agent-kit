@@ -81,5 +81,5 @@ Each section, and each line of a mixed section, goes to exactly one:
 6. **Commit** on the base branch in the profile's commit style. The body gives each steering file's line count before
    and after, so a later run can compare. Then tell the user what changed for sessions in this repo. Done when the
    commit is on the base branch and the user has that summary.
-7. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - prune` and end your reply with what
-   it prints, word for word as Markdown tables, not in a code block. Done when that table is shown.
+7. **Cost**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - prune` and end your reply with
+   the one line it prints. Done when that line is shown.

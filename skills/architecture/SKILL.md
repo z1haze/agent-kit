@@ -75,9 +75,8 @@ back only with evidence newer than its parking.
    with the Architecture commit's subject, so the next scan's scope starts from it. Tell the user the result in one
    line: the items added; or, when candidates had evidence but none passed, `None passed: <each candidate, its seat
    scores>.`; or `No candidates with evidence.`
-7. **Tokens**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture`
-   and end your reply with what it prints, word for word as Markdown tables, not in a code block: the scan's tokens and
-   estimated cost, its subagents and seats included. Done when that table is shown.
+7. **Cost**: run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - architecture` and end your reply with
+   the one line it prints: the scan's estimated cost, its subagents and seats included. Done when that line is shown.
 
 ## Ranking brief
 

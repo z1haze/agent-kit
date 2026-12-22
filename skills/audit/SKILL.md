@@ -82,10 +82,9 @@ with one line, `PHASE: <done audit | failed: <why>> audit/<date> — <one line>`
    On yes: commit, `git checkout <base>`, `git merge --ff-only audit/<yyyy-mm-dd>`. A change to the kit itself (its
    skills, criteria or probes) is never edited in the plugin's install folder: list it in the report as a proposal for
    the kit's repo.
-10. **Tokens**, outside Auto mode, once the audit merges or stops: run `python3 -I
-    ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - audit` and end your reply with what it prints, word for word as
-    Markdown tables, not in a code block: the audit's tokens and estimated cost, its subagents and seats included.
-    Done when that table is shown.
+10. **Cost**, outside Auto mode, once the audit merges or stops: run `python3 -I
+    ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - audit` and end your reply with the one line it prints: the
+    audit's estimated cost, its subagents and seats included. Done when that line is shown.
 
 A rule broken in more than one audit is a gap: propose making it a lint or type check in the gates, done when it fails
 on the code an earlier audit fixed, as it was; or, when no tool can check it, a clearer rule. When the user overrules
