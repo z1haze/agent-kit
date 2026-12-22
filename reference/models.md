@@ -21,4 +21,5 @@ both every time. `delegate_task` and `t3_thread_launch` take the full id.
 
 Council seats are not here: each runs as the user's `council.md` says.
 
-The `/slice` driver is the session the user runs it in, so its model is theirs to pick.
+`Driver` is what `/auto`'s slice threads run on, and a coordinator that a late answer starts. The `/slice` driver and
+the `/auto` coordinator are otherwise the session the user runs them in, so their model is theirs to pick.

@@ -61,23 +61,22 @@ yourself, and don't read code or diffs: you carry messages between the agents an
 2. **Log** when a segment finishes (any line but `ask` and `waiting`): run `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py
    log <slug, or -> <segment> --agent <the agentId its Agent result gives> --effort <its effort>`. It appends the
    segment's tokens by model and kind, its T3 seats included, to `agent-kit-tokens.md` in the git dir, untracked and
-   kept across runs so segment sizes can be compared. Show what it prints, word for word as Markdown tables, not in a
-   code block.
+   kept across runs so segment sizes can be compared. Leave what it prints out of your reply, except where step 3 shows it.
 3. **Act** on the agent's last `PHASE:` line:
    - `ask`: show the user everything above that line, word for word, and end your turn. Send their reply, word for
      word, to the same agent with SendMessage. Never answer for them.
    - `waiting`: end your turn. Forward each finished notice for the tasks it names to that agent.
    - `done shape`: start Build. `done build`: start Review and Merge. Say each in one line; the user doesn't
      `/clear` or rerun.
-   - `done merge`: **Title** the thread, report the agent's line and the slice's tokens and estimated cost (log your
-     own session with `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py log <slug> slice --alone`, then show what `python3 -I
-     ${CLAUDE_SKILL_DIR}/tokens.py total <slug>` prints, its tables and closing lines, as Markdown tables, not in a code
-     block), and stop. To title it, in T3 Code only (load `t3_thread_update` with ToolSearch; without it, skip): rename
-     this thread to a short, plain name for what the slice worked on, a few words taken from the slug and the agent's
-     line, e.g. `CSV export for reports`.
+   - `done merge`: **Title** the thread, report the agent's line, then the slice's estimated cost (log your own
+     session with `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py log <slug> slice --alone`, then show the table
+     `python3 -I ${CLAUDE_SKILL_DIR}/tokens.py total <slug>` prints, as Markdown, not in a code block; asked for the breakdown, run it with `--full` and show
+     its tables), and stop. To title it, in T3 Code only (load `t3_thread_update` with ToolSearch; without it, skip):
+     rename this thread to a short, plain name for what the slice
+     worked on, a few words taken from the slug and the agent's line, e.g. `CSV export for reports`.
    - `due audit`, `empty`: tell the user what it says, then log your own session with `python3 -I
-     ${CLAUDE_SKILL_DIR}/tokens.py log - slice --alone` and show what it prints as Markdown tables, not in a code block,
-     and stop.
+     ${CLAUDE_SKILL_DIR}/tokens.py log - slice --alone`, show the line it prints and the one step 2's printed for the
+     segment, and stop.
    - `failed`, or no line: tell the user why, and stop. Rerunning `/slice` resumes from the ledger.
 
 ## Segments
@@ -101,26 +100,27 @@ the user … Stop" returns the matching line instead.
 
 ## Auto mode
 
-`/agent-kit:slice auto` is how `/agent-kit:auto` runs a slice unattended. Every step holds, with these changes:
+`/agent-kit:slice auto` is how `/agent-kit:auto` runs a slice unattended: its **slice thread** starts a fresh agent
+like you for each segment. Every step holds, with these changes:
 
 - **The decider stands in for the user** (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) at every point below or in the
   review contract that asks them something, or waits for them to agree, confirm, pick or settle. Its steps say which
   questions you answer yourself and which go to council.
 - **One segment per run**: the one the phase detection finds (see **Segments**).
-- **T3 delegates** you start (council seats) report to you, not the driver: wait for their notices. Ending your turn
-  while one runs doesn't finish the segment, so write no `PHASE:` line until it is done.
-- **Lanes**: the driver runs each slice in its own worktree, a lane, made detached at the base branch's tip with its
+- **T3 delegates** you start (council seats) report to you, not the slice thread: wait for their notices. Ending your
+  turn while one runs doesn't finish the segment, so write no `PHASE:` line until it is done.
+- **Lanes**: each slice runs in its own worktree, a lane, made detached at the base branch's tip with its
   own environment (the profile's Stack). There, Detect treats the detached HEAD as the base branch, and Pick doesn't
-  pull: it branches `slice/<slug>` from HEAD. Never check out the base branch in a lane; the driver lands the slice.
+  pull: it branches `slice/<slug>` from HEAD. Never check out the base branch in a lane; the run lands the slice.
 - **Return**: one more status, `parked`.
-- **Pick** takes the item the Backlog rule ranks first, skipping each item the driver names as parked and each with
+- **Pick** takes the item the Backlog rule ranks first, skipping each item your task names as parked and each with
   an unmerged `slice/` branch, and states the pick in one line. When no item is pickable by the Backlog rule, it
   returns `empty`, naming what each remaining item waits on. The backlog's order and the charter's order are never a
   decider question.
 - **Grill**: don't call the grilling skill, which waits on the user. Take the questions it would ask
   through the decider's steps, those that reach council still as stories. Done when every question has an answer.
 - **Merge** skips the hand-back, its feedback question and the permission to ship, none of them going to the
-  decider, and runs when the driver's queue reaches the slice. The review's declined nits go to no decider and get no
+  decider, and runs when the slice has the merge turn. The review's declined nits go to no decider and get no
   backlog item: each goes in the commit as a `Declined-nit:` trailer. Merge's backlog items for defects and repeated
   rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
@@ -134,21 +134,15 @@ the user … Stop" returns the matching line instead.
   more than docs (`git range-diff` of the reviewed squash against the rebased commit), it goes to one review round
   under the review contract: the first council seat at `high` (fallback: the **intent** reviewer), with the range-diff
   as the target, and its confirmed findings fixed. Then it returns `done review`, back in the queue. Ship as the
-  charter's Ship line says: `local` closes the spec and returns `done merge`, and the driver fast-forwards the base
+  charter's Ship line says: `local` closes the spec and returns `done merge`, and the run fast-forwards the base
   branch; `pr` uses the PR route below, merged once its checks pass.
 - **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
   `wip: parked`, add `parked: <the question as a story, the options, the recommendation, the decider's reasons>`
   to the ledger, and return `parked`, its `PHASE:` line ending `spec <the spec's path from the checkout's root>`.
-  Before your closing lines, ask the question in this thread, written for someone who has never read the kit: the
-  question as a story an actor would recognise, each option on its own line with what the user would see change, the
-  recommendation, and why it is theirs to answer. End it with: reply here to answer. A ledger line `answer: …` after
-  the `parked:` line is the user's answer: resume from the parked step with it.
-- **Answered here**: when the user replies in this thread after you parked, add the ledger line `answer: <their
-  reply, in their words>` to the spec, but don't resume: the driver runs the parked step in a fresh agent. Then, when
-  the run file's last `start` line has an `end` line after it, `t3_thread_launch` `/agent-kit:auto` as its **Hand off**
-  launches a driver, without the argument `hand-off`, and say its link in one line. Otherwise `t3_thread_send`
-  `answered <the spec's path from the checkout's root>` to the run file's last `driver` line and say so in one line.
-  Done when that send or launch succeeds.
+  Above that line, put the question, which the slice thread shows the user word for word, written for someone who has
+  never read the kit: the question as a story an actor would recognise, each option on its own line with what the user
+  would see change, the recommendation, and why it is theirs to answer. End it with: reply here to answer. A ledger
+  line `answer: …` after the `parked:` line is the user's answer: resume from the parked step with it.
 
 ## Detect the phase
 

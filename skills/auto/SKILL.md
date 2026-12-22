@@ -1,68 +1,72 @@
 ---
 name: auto
-description: Run slices and audits with nobody watching, up to the charter's Parallel slices at once, each in its own worktree and each phase in a fresh agent, the decider answering in the user's place.
+description: Run slices and audits with nobody watching, up to the charter's Parallel slices at once, each slice in its own thread and worktree and each phase in a fresh agent, the decider answering in the user's place.
 disable-model-invocation: true
 argument-hint: "[max slices]"
 ---
 
-`/agent-kit:auto` is a thin **driver**: it runs `/agent-kit:slice` and `/agent-kit:audit`
-with the argument `auto`, each phase in a fresh T3 Code agent with its own model and effort. Up to the charter's
-**Parallel** slices (2 when it has no such line) run at once, each in its own worktree, a **lane**, and they land on
-the base branch one at a time through the **queue**. Questions the user would answer go to the **decider**
-(`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`). The driver never reads code, specs or diffs: it reads each phase's
-one-line result, so it stays small for a whole run.
+`/agent-kit:auto` runs `/agent-kit:slice` and `/agent-kit:audit` with the argument `auto`, in three kinds of T3 Code
+thread:
 
-Read the repo's **profile**, `docs/agents/workflow.md`, and its **charter**, `docs/agents/charter.md`. With no
-profile, tell the user to run `/agent-kit:setup` and stop. With no charter, draft one with the user from
-`${CLAUDE_PLUGIN_ROOT}/templates/charter.md`, the README, the backlog and the decisions, show it, and on approval commit
-it on the base branch: it is the one thing the run asks before it starts. The profile's `## Stack` section says how a
-lane gets its own environment, installs included; without one, tell the user to add it with `/agent-kit:setup` and
-stop, since a lane is a fresh checkout and its gates fail without it.
+- The **coordinator** is the thread the user runs it in, for the whole run. It makes the lanes, starts a slice thread
+  in each, gives out the merge turn, lands the branches, runs the audits and reports. Follow **Coordinator**.
+- A **slice thread** takes one slice from Pick to merge and holds everything about it: its phases, its questions to
+  the user and its cost. A message from the coordinator starts it. Follow **Slice thread**.
+- A **phase** is a fresh agent with its own model and effort, a child of the thread that starts it (see **Phases**).
 
-The **run file** is `.git/agent-kit-auto.md`: untracked, outside every diff, and the same file from every lane. Every
-write appends one line with `>>`, never rewrites it, and starts it with the time (`date +%H:%M`), so two drivers
-writing at once (see **Hand off**) lose nothing and the file shows where the run's time went. Its lines, read in order
-and after the time, are the run's state:
+Up to the charter's **Parallel** slices (2 when it has no such line) run at once, each in its own worktree, a **lane**.
+One is in Shape at a time, so two Picks can't take the same item, and one merges at a time, so the base branch moves
+only by landings. Questions the user would answer go to the **decider**
+(`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`). The coordinator and the slice threads never read code, specs or diffs:
+they read each phase's one-line result, and a parked phase's question, so they stay small.
 
-- `start <YYYY-MM-DD HH:MM>` each time a run starts without the argument `hand-off`: the slices landed and `max`
-  count only from the last one, while open `parked` lines and lanes carry over; `driver <thread link or id>` for each
-  driver: written by the driver handing off with the link `t3_thread_launch` returned, or by the run's first driver
-  for itself at **Start**, the last one current; `end` when the run ends;
-- `kit <path>`, this skill's `${CLAUDE_PLUGIN_ROOT}`, after each `start`: the run's kit, so a plugin update partway
-  through changes nothing until the next run;
-- `max <n>` when the user gives a number; the last one is the run's Max slices, over the charter's;
-- `lane <n> <path> <phase> <model> <effort>` when a phase starts, and `lane <n> PHASE: …` with its result;
-- `landed <slug> <sha>`, and `removed lane <n>`;
-- `parked <item> lane <n> <lane path> spec <spec path> thread <link> — <the question>`, the spec path absolute (`-`
-  when the item has no spec), the link the parked phase's thread (`-` for a `failed` park), closed by a later
-  `unparked <item>`;
-- `problem <slug, or -> <what got in the way, and what was done about it>`, whenever a phase or a driver works around a
-  tool, a gate or the environment failing it.
+The repo's **profile** is `docs/agents/workflow.md`, its `## Stack` section saying how a lane gets its own environment.
+Its **charter** is `docs/agents/charter.md`. Read both. Every model and effort comes from
+`${CLAUDE_PLUGIN_ROOT}/reference/models.md`, with the repo's own overrides it names.
 
-Create it on the first run.
+## Run file
 
-## Models
+The **run file** is `.git/agent-kit-auto.md` in the main checkout: untracked, outside every diff, the same file for
+every thread, and the run's only state. Append a line to it first, then message the thread that needs it: a message is
+only a wake-up, and whoever gets one reads the file and acts on that. Every write appends one line with `>>`, never
+rewrites the file, and starts it with the time (`date +%H:%M`), so threads writing at once lose nothing. Its lines,
+after the time:
 
-Every model and effort below comes from `${CLAUDE_PLUGIN_ROOT}/reference/models.md`, with the repo's own overrides it
-names.
+| Line | Written by | When |
+|---|---|---|
+| `start <YYYY-MM-DD HH:MM>` | coordinator | a run starts; landings, `max` and `stop` count only from the last one, while open lanes carry over |
+| `kit <path>` | coordinator | after `start`: this skill's `${CLAUDE_PLUGIN_ROOT}`, the kit for the whole run, so a plugin update partway changes nothing |
+| `coordinator <thread id>` | coordinator | after `kit`; the last one is the run's |
+| `max <n>` | coordinator | the user gives a number: the run's Max slices, over the charter's |
+| `lane <n> made <path>` | coordinator | a lane is made; a lane's lines are those from its last `made` on that name it or its item |
+| `lane <n> thread <link>` | coordinator | its slice thread is launched; the last one is the lane's |
+| `lane <n> <phase> <model> <effort> thread <link>` | slice thread | a phase starts (an audit: `audit <model> <effort> thread <link>`, by the coordinator) |
+| `lane <n> PHASE: …` | slice thread | that phase's result (an audit: `audit PHASE: …`, by the coordinator) |
+| `lane <n> queued`, `lane <n> turn` | slice thread, coordinator | the slice is ready to merge; it may merge now |
+| `landed <slug> <sha>`, `removed lane <n>` | coordinator | the slice is on the base branch; its lane is gone |
+| `parked <item> lane <n> spec <absolute path, or -> — <question>` | slice thread | the slice waits for the user |
+| `unparked <item> — <answer>` | slice thread | the user answered |
+| `stop <why>` | either | the whole run must stop |
+| `problem <slug, or -> <what got in the way, and what was done about it>` | any, phases too | a tool, a gate or the environment failed and was worked around |
+| `end` | coordinator | the run ended |
+
+A lane's **last line** is the last of its lines other than `thread` and `problem`. A lane is **open** until its `removed
+lane`, and **parked** while its `parked` line has no `unparked` after it. The run is **stopped** when a `stop` or `end`
+line follows the last `start`, or, with the charter's On park `stop`, when an open `parked` line does. In a stopped run
+no phase starts, nobody gets the merge turn and no lane is made; phases already running finish, and a finished merge
+still lands.
+
+After your context is compacted, read this file again at the `kit` path.
 
 ## Titles
 
-Every thread the run makes is named for its work and numbered by slices landed, never by drivers, so the thread list
-reads as the run's story. `n` counts the `landed` lines since the run file's last `start`, and `max` is the run's Max
-slices.
+`n` counts the run's `landed` lines, and `max` is its Max slices.
 
-- A phase's thread, set by `delegate_task`'s `title`: `<slug> · <phase>`, e.g. `csv-export · build`. Shape, whose Pick
-  has named no slug yet, starts as `lane <k> · shape`; on its `done shape` result, `t3_thread_update` renames it
-  `<slug> · shape`, using the thread id `delegate_task` returned. An audit: `audit`.
-- A driver at launch: `auto: <repo> · <n>/<max> landed`.
-- A driver once its event is done: on landing, `slice <n>/<max> · <name>`, `name` a few plain words for what the slice
-  worked on, from the slug and the Merge result's line, e.g. `slice 3/10 · CSV export for reports`; on `done audit`,
-  `audit after slice <n>`.
-
-A driver also hosts the phases of other lanes that were running when it handed off, and T3 counts their cost on its
-thread, so its closing table is the thread's cost, split by slug and phase, and not a slice's: a slice's phases can
-run under several drivers. The landing driver shows the slice's own cost from the token log (see **Land**).
+- The coordinator: `auto: <repo> · <n>/<max> landed`, set at Start and after each landing.
+- A slice thread: `lane <k> · shape` at launch, `<slug>` once Shape names one, and once landed `slice <n>/<max> ·
+  <name>`, `name` a few plain words for what the slice worked on, from the slug and the Merge result's line, e.g.
+  `slice 3/10 · CSV export for reports`. One whose Pick found nothing: `no slice · <audit due | nothing to pick>`.
+- A phase: its name, e.g. `build`. An audit: `audit after slice <n>`.
 
 ## Notify
 
@@ -71,65 +75,41 @@ user's phone without Remote Control, and, when it exits non-zero, `PushNotificat
 
 ## Lanes
 
-A lane is a worktree at `<repo>-lanes/<n>` beside the repo, `n` the lowest number no lane uses, holding one slice from
-Pick to landing. The driver makes lanes itself, not with `delegate_task`'s `isolation: "worktree"`, because a slice's
-phases are separate agents that must share one checkout. With Stack `None`, skip every Stack command below.
+A lane is a worktree at `<repo>-lanes/<n>` beside the repo, `n` the lowest number no open lane uses. The coordinator
+makes it itself, not with T3's own worktree options, because a slice's phases are separate agents that must share one
+checkout, which it removes after landing. With Stack `None`, skip every Stack command below.
 
 Run every Stack command as the profile writes it, with its output redirected to a file and never piped: a reader that
 exits early (`| head`) can leave the command running for good.
 
-- **Make**: `git worktree add --detach <path> <base>`, link each Stack **Shared** path from the main checkout into it
-  (`ln -s <main>/<p> <path>/<p>`), and run the Stack **Start** there. Done when its **Health** passes.
-- **Check**: before every phase, run the Stack **Health** in the checkout the phase runs in: its exit code decides,
-  and its output is kept for the report. On a failure, run
-  its **Start**, then **Health** again. Still failing: start no more phases, and end the run once the running ones
-  report, with the Health output in the report.
+- **Make**: `git worktree add --detach <path> <base>`, append `lane <n> made <path>`, link each Stack **Shared** path
+  from the main checkout into it (`ln -s <main>/<p> <path>/<p>`), and run the Stack **Start** there. Done when
+  **Check** passes in it.
+- **Check**: run the Stack **Health** in the checkout a phase is about to run in: its exit code decides. On a failure,
+  run its **Start**, then **Health** again. Still failing: append `stop Health failed in <path>: <the output's file>`.
 - **Remove**: the Stack **Stop** in the lane, `git worktree remove <path>`, then, when the lane has a slice branch,
   `git branch -d slice/<slug>` (`-D` when Ship is `pr`: the branch was squash-merged). Not before: the branch is
   checked out in the lane until it's removed. Append `removed lane <n>`.
-- **Idle**: when the Stack has an Idle line, run it in the main checkout at Start and after each audit or scan, so the
-  lanes have its resources; **Check** brings it back before the next audit.
+- **Idle**: when the Stack has an Idle line, run it in the main checkout, so the lanes have its resources; **Check**
+  brings it back before an audit.
 
-## Start
+## Phases
 
-With the argument `hand-off`, when the run file's last `kit` line isn't this skill's `${CLAUDE_PLUGIN_ROOT}` and that
-folder still exists, read its `skills/auto/SKILL.md` and follow that instead, with that folder as
-`${CLAUDE_PLUGIN_ROOT}`. When the folder is gone, append `kit` with this one and carry on.
+How a slice thread runs Shape, Build, Review and Merge, and the coordinator an audit.
 
-1. Check: the `t3-code` tools are listed (load `delegate_task` with ToolSearch first) and `orchestrator_capabilities` resolves the models above on this session's provider instance.
-   Missing: tell the user `/agent-kit:auto` needs T3 Code, and stop. The main checkout is on the base branch with a
-   clean tree, apart from the run file.
-2. Read the run file. For each open `parked` line, check the spec at its spec path for a ledger line `answer: …` the
-   user added: those resume first, in their lanes (Stack **Start** there first), and get `unparked <item>`.
-3. A lane whose last line starts a phase with no result: that phase belongs to the driver in the last `driver` line
-   above it. With the argument `hand-off`, when that thread still reads (`t3_thread_read`, `limit: 1`), it forwards
-   the phase's result (see **Hand off**): wait for it. When it doesn't, or without the argument `hand-off`, the phase
-   died with its driver: run it again, saying the last run stopped partway, so it checks what is already done first.
-   Lanes whose last line is `done review` are queued, in the order of those lines.
-4. A number argument (`/agent-kit:auto 4`) sets Max slices for this run: append `max <n>`.
-5. Without the argument `hand-off`: append `driver <this thread's id>`, the `parentThreadId`
-   `orchestrator_capabilities` reported.
-6. State in one line: the slices landed so far against Max slices, the lanes running, the parked count, and the base
-   branch. Run **Idle**.
-
-## Loop
-
-1. **Fill**, only when no lane has a phase ready to start, so a finished phase's next phase starts before a new lane
-   is made: while fewer lanes exist than Parallel (parked lanes aside), no lane is in Shape, and nothing below has
-   stopped new slices, **Make** a lane and run Shape in it. One Shape at a time keeps two Picks from taking the same
-   item: Pick skips each item an unmerged `slice/` branch holds, which covers every running lane past Pick. New
-   slices stop once the slices landed plus the lanes running reach Max slices.
-2. **Run** a phase: **Check**, append `lane <n> <path> <phase> <model> <effort>`, then `delegate_task` with
-   `mode: "async"`, `isolation: "shared"`, the `title` from **Titles**, the phase's model and `options: {effort}` from
-   **Models**, `role: "implementation"`, a new `clientRequestId`, and this task, filled in:
+1. **Run**: read the run file. When the run is stopped, or a **Check** now stops it, don't start the phase: a slice
+   thread wakes the coordinator and ends its turn. Otherwise `delegate_task` with `mode: "async"`, `isolation:
+   "shared"`, the `title` from **Titles**, the phase's model and `options: {effort}`, `role: "implementation"`, a new
+   `clientRequestId`, and this task, filled in:
 
    ```
    In <abs path of the lane, or of the main checkout for an audit>, read <kit path>/skills/<slice|audit>/SKILL.md
    and follow it with the argument `auto`. Work only in that folder. In every kit file, `${CLAUDE_PLUGIN_ROOT}` is
    <kit path> and `${CLAUDE_SKILL_DIR}` is that skill's folder under it.
+   <on a rerun: The last run of this phase <stopped partway | failed: <why> | parked, and the user answered: <answer>>.
+   Check what is already done first.>
    You run unattended: nobody will answer a question. Where the skill would ask the user, follow its Auto mode and
-   <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else, apart from
-   the send or launch the skill's **Answered here** names. The run file is <abs path of the run file>.
+   <kit path>/reference/decider.md; you may start the subagents and delegates they name, nothing else.
    Parked items, skip them: <list or none>
    Other lanes run the same commands at the same time: stop only processes you started, by their task id or PID, never
    by a name pattern (`pkill -f`, `killall`).
@@ -137,83 +117,171 @@ folder still exists, read its `skills/auto/SKILL.md` and follow that instead, wi
    of the run file>: `<HH:MM> problem <slug, or -> <what got in the way, and what you did>`, with no secret in it. Nobody
    answers it during the run; the final report shows it to the user.
    Just before your last line, run `python3 -I <kit path>/skills/slice/tokens.py log <slug> <phase>`, the slug being
-   the slice's once Pick has named one, else `-`.
-   End your reply with the `Logged as` line it prints, then the one PHASE: line the skill defines.
+   the slice's once Pick has named one, else `-`, and leave what it prints out of your reply.
+   End your reply with the one PHASE: line the skill defines.
    ```
 
-   `<kit path>` is this skill's `${CLAUDE_PLUGIN_ROOT}`, written out as an absolute path. Don't poll. On each finished
-   notice, read only its result's `Logged as <id>` line and last `PHASE:` line. With the first, run `python3 -I
-   <kit path>/skills/slice/tokens.py show <id>` in the main checkout and show what it prints, word for word as
-   Markdown tables, not in a code block: the phase is over, so its last reply is counted. Append the second as `lane <n>
-   PHASE: …`, and act on it. A message from an earlier driver holding a `lane <n> PHASE: …` line (see **Hand off**) is
-   already in the run file: act on it without appending it, and with no `Logged as` line there is nothing to show. A
-   missing `PHASE:` line is `failed`, or `limit — resets <time>` when the notice says the run stopped on the usage limit
-   (`Claude API rate limit reached`, `You've hit your 5-hour limit · resets 9:30pm`).
-3. **Act** on the status:
-   - `done shape`: rename its thread (see **Titles**), then run Build next in that lane, at the effort the spec's
-     `Build effort:` ledger line names first (`grep` it; don't read the spec).
-   - `done build`: run Review next.
-   - `done review`: join the **queue**: run Merge in that lane when no other lane is in Merge, first come first
-     served. Only one lane merges at a time and audits run with no lane open, so the base branch moves only by
-     landings, and the fast-forward below always applies.
-   - `done merge`: **Land**: in the main checkout, `git merge --ff-only slice/<slug>` (Ship `pr`: `git pull
-     --ff-only`, the PR already merged), push the base branch when the charter's Push line says yes, append
-     `landed <slug> <sha>`, rename your thread with `t3_thread_update` (see **Titles**), **Remove** the lane, and start
-     the next queued Merge. Then show the slice's cost: every phase logged under its slug, whichever driver ran it.
-     Run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <slug>` and show what it prints, headed
-     `Slice <n>/<max> · <slug>, all phases:`, word for word as Markdown tables, not in a code block. A hand-off is due.
-   - `conflict`: the rebase onto the base branch conflicted. Run Build next in that lane; it leaves the queue.
-   - `done audit`: rename your thread (see **Titles**), then run **Idle**. A hand-off is due.
-   - `due audit`: **Remove** the lane (its Pick made no branch) and start no new slices. Once no
-     lane is open (parked lanes aside), run the audit in the main checkout, on the base branch, alone.
-   - `parked`: append `parked <item> lane <n> <lane path> spec <spec path> thread <link> — <question>`, the spec path
-     being the lane path joined with the one the `PHASE:` line names and the link the one `delegate_task` returned
-     for that phase, then run the Stack **Stop** in the lane but keep it for the answer, and **notify** `<item> needs
-     your input: <link>`, saying the same line in your thread. The question stays in the phase's thread, where the
-     user answers it. With the charter's On park `stop`, start no new phases and end the run once the running ones
-     report.
-   - A message `answered <spec path>` from a parked phase's thread: find the open `parked` line whose spec path ends
-     with it, append `unparked <item>`, run the Stack **Start** in its lane, and run the phase that parked again
-     there, saying the user answered in the spec's ledger. It counts as a running lane again.
-   - `limit`: once the limit resets, run the same phase again at the same effort, saying the last run stopped partway
-     on the usage limit, so it checks what is already done first. It doesn't count as a `failed`.
-   - `failed`: run the same phase once more one effort level higher (max stays max), saying why the last run failed. A
-     second `failed`: park the item as `failed: <why>`, as above, with spec path and thread `-`, notifying `<item>
-     failed twice: <why>` instead.
-   - `empty`: **Remove** the lane and start no new slices.
-4. **Hand off** when one is due and step 5 doesn't end the run, so no driver thread outlives one slice:
-   `t3_thread_launch` a new top-level thread with `workspaceStrategy: {type: "root"}`, the Driver's model and effort
-   from **Models** on this session's provider instance, its title from **Titles**, and the message
-   `/agent-kit:auto hand-off`. Append `driver <its link>`, say its link in one line, and start no more phases. A phase
-   this thread started still reports here: append its `lane <n> PHASE: …` line and `t3_thread_send` that line to the
-   current driver (the run file's last `driver` line), nothing else. When that send fails because the thread is
-   gone, read the last `driver` line again and send there if it changed; if not, launch a new driver as above, append
-   its `driver` line, **notify** its link in one line, and send the line to it. Once every phase this thread
-   started has reported, log this thread's own tokens:
-   `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - driver --alone`, then count it with the phases it
-   started: `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <the id in its Logged as line>`. End your
-   reply with what the second prints, headed `This thread, with every phase it started, any slice:`, word for word as
-   Markdown tables, not in a code block. Done when that table is shown.
-5. Done when no lane is open (parked lanes aside), no phase is running, and new slices have stopped.
+   Append the phase's start line with the link `delegate_task` returned, and end your turn: its finished notice wakes
+   you. Done when that line is in the run file.
+2. **Result**, on its finished notice: append the last `PHASE:` line of its reply, and act on it. A missing one is `failed`, or `limit —
+   resets <time>` when the notice says the run stopped on the usage limit (`Claude API rate limit reached`, `You've hit
+   your 5-hour limit · resets 9:30pm`).
+   - `limit`: run the phase again at the same effort, as stopped partway, once the limit has reset. When that is still
+     ahead, `schedule_task` one message to this thread for then (`schedule: {type: "once", runAt}`,
+     `bindToCurrentThread: true`), saying to carry on, and end your turn. It doesn't count as a `failed`.
+   - `failed`: run the phase once more, one effort level higher (max stays max). A second `failed` in a row, counted
+     since the last `start` or `unparked`, parks the slice (see **Park**). For an audit, or a Shape that named no slug,
+     whose item the next Pick would only take again, append `stop <phase> failed twice: <why>` instead; a slice thread
+     then wakes the coordinator.
+3. **Pick up** a phase whose start line has no result, on any other wake-up, such as a rerun's: `t3_thread_wait` on its thread with
+   `untilDelegatedWorkSettled: true`. Still running: leave it to finish. When you started it, end your turn, since its
+   notice will come; otherwise keep waiting as that tool's reply says. Finished: its last `PHASE:` line is the
+   **Result**. Finished without one, or the thread is gone: it died, so **Run** it again as stopped partway.
 
-## End
+## Coordinator
 
-Append `end`. **Notify** one line, then
-report, saying so in one line when that or an earlier notice of the run reached the user by neither route.
-With open `parked` lines, the report opens with how many questions need the user, then one line for each with a
-thread link: `<item> needs your input: <link>`, none of it landed, and a reply in that thread carries the run on.
-For each one without a link (a `failed` park): what is set aside and that none of it has landed, why it failed, word
-for word, and that adding the line `answer: <what to do>` to the spec, linked by the `parked` line's spec path, and
-running `/agent-kit:auto` again resumes it. Write these for someone who has never read the kit: no "parked", "lane",
-"ledger", "decider" or test names.
+### Start
 
-After them, all taken from the run file's lines after its last `start`, not from what this thread saw: why new slices
-stopped (Max slices, or the `PHASE:` line that stopped them, word for word), the slices landed (each `landed` line's
-slug and commit), the run's tokens and estimated cost (log this thread and show its table as **Hand off**
-does, headed `This thread:`, then `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the date and time
-after the word start in the last start line, e.g. 2026-12-08 17:45>"`, headed `Whole run:`; show its tables and its
-closing lines as printed, as Markdown tables, not in a code block), each audit with its result,
-each problem the run worked around (the `problem` lines, one for each cause) with what would fix it, and how many
-questions the landed slices settled without the user, by who settled them (`git show -s
---format='%(trailers:key=Decided-by,valueonly)' <each landed sha> | cut -d: -f1 | grep . | sort | uniq -c`; Merge
-puts them in each slice's commit as `Decided-by:` trailers).
+With no profile, tell the user to run `/agent-kit:setup` and stop. With no `## Stack` section, tell them to add it with
+`/agent-kit:setup` and stop, since a lane is a fresh checkout and its gates fail without it. With no charter, draft one
+with the user from `${CLAUDE_PLUGIN_ROOT}/templates/charter.md`, the README, the backlog and the decisions, show it,
+and on approval commit it on the base branch: it is the one thing the run asks before it starts.
+
+1. Check: the `t3-code` tools are listed (load `delegate_task` with ToolSearch first) and `orchestrator_capabilities`
+   resolves every model on this session's provider instance. Missing: tell the user `/agent-kit:auto` needs T3 Code,
+   and stop. The main checkout is on the base branch with a clean tree, unless an audit is partway: an `audit` line in
+   the run file with no `done audit` after it.
+2. Create the run file on the first run. Append `start`, `kit`, `coordinator <this thread's id>` (the `parentThreadId`
+   `orchestrator_capabilities` reported) and, for a number argument (`/agent-kit:auto 4`), `max <n>`. Set your title.
+3. Carry over what the last run left, ended or died partway:
+   - an audit partway: act on its last line as **Phases** says, a start line by **Pick up**;
+   - each open lane: **Wake** its slice thread, which finds its own place, except where the lane waits on you (its last
+     line is `queued`, or a result **Loop** acts on).
+4. Run **Idle**, unless an audit is partway. State in one line: the slices landed so far against Max slices, the lanes
+   open, the parked count, and the base branch. Then run **Loop**.
+
+To **Wake** a lane's slice thread, `t3_thread_send` this message to its thread; when the lane has none, or it is gone,
+`t3_thread_launch` a new one with it (`workspaceStrategy: {type: "root"}`, models.md's `Driver` model and effort on
+this session's provider instance, its title from **Titles**) and append `lane <n> thread <its link>`:
+
+```
+Read <kit path>/skills/auto/SKILL.md and follow it as the slice thread of lane <n>: everything above its Coordinator
+section, then its Slice thread section. In every kit file, `${CLAUDE_PLUGIN_ROOT}` is <kit path>.
+Lane: <abs path of the lane>. Main checkout: <abs path>. Run file: <abs path>.
+```
+
+### Loop
+
+Every message from a slice thread and every audit's notice wakes you: read the run file, take the audit's **Result**,
+and do each of these that is due, in order, then end your turn. When the run has ended, just end your turn. When the
+last `coordinator` line isn't this thread, another thread runs it now: say so and stop.
+
+1. **Land** each lane whose last result is `done merge`: in the main checkout, `git merge --ff-only slice/<slug>` (Ship
+   `pr`: `git pull --ff-only`, the PR already merged), push the base branch when the charter's Push line says yes,
+   append `landed <slug> <sha>`, title its thread and yours, and **Remove** the lane, skipping each part a run that
+   died partway already did. Then run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <slug>` and
+   show the table it prints, as Markdown, not in a code block, after the slice thread's link.
+2. **Remove** each lane whose last result is `due audit` or `empty`: its Pick made no branch.
+3. **Resume** after an `unparked` that lifted a stop: **Wake** each open lane left waiting by it (its last line is a
+   result it acts on itself).
+4. **Merge turn**: when no lane holds it and no audit is partway, append `lane <n> turn` for the lane with the oldest
+   `queued` line and no `turn` after it, and **Wake** it. A lane holds the turn from its `turn` until it is landed,
+   parked or returns `conflict`.
+5. **Audit**: one is due from a `due audit` after the last `start` until a `done audit`. Once no lane is open (parked
+   lanes aside) and none is running, run it in the main checkout, on the base branch, alone, as **Phases** says. On
+   `done audit`, run **Idle**.
+6. **Fill**: while fewer lanes are open than Parallel (parked lanes aside), none of them is without its `done shape`, and
+   new slices haven't stopped, **Make** a lane and **Wake** its slice thread. New slices stop once the slices landed plus
+   the lanes open (parked aside) reach Max slices, or a Pick returned `empty` since the last `start`, and wait while an
+   audit is due or partway.
+7. **End**, when no phase is running and either the run is stopped, or new slices have stopped with no lane open (parked
+   lanes aside) and no audit due or partway. Done when the run has ended, or every open lane and audit has a phase
+   running, a question open, a merge turn to wait for or a `limit` to wait out.
+
+### End
+
+Log this thread with `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log - coordinator --alone`, append `end`,
+**notify** one line, then report, saying so in one line when that or an earlier notice of the run reached the user by
+neither route.
+
+With open `parked` lines, the report opens with how many questions need the user, then one line for each: `<item> needs
+your input: <its slice thread's link>`, none of it landed, and a reply in that thread carries the run on. Then each
+other lane the run stopped partway, with its thread's link: it isn't landed, and running `/agent-kit:auto` again carries
+it on. Write these for someone who has never read the kit: no "parked", "lane", "ledger", "decider" or test names.
+
+After them, all taken from the run file's lines after its last `start`, not from memory:
+
+- why new slices stopped: Max slices, or the `stop` or `PHASE:` line that stopped them, word for word;
+- the slices landed (each `landed` line's slug and commit), and each audit with its result;
+- each problem the run worked around (the `problem` lines, one for each cause) with what would fix it;
+- how many questions the landed slices settled without the user, by who settled them (`git show -s
+  --format='%(trailers:key=Decided-by,valueonly)' <each landed sha> | cut -d: -f1 | grep . | sort | uniq -c`; Merge
+  puts them in each slice's commit as `Decided-by:` trailers);
+- last, the run's cost: the one line `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total "<the date and time
+  after the word start in the last start line, e.g. 2026-12-08 17:45>"` prints. When the user asks for the breakdown,
+  here or after a landing, run that `total` again with `--full` and show its tables.
+
+Done when the report ends with that line.
+
+## Slice thread
+
+You own the slice in one lane. On a phase's finished notice, take its **Result**. On any other wake-up (the
+coordinator's message, a scheduled one), read the run file and act on your lane's last line. Once you have acted on your
+slice's `done merge`, `due audit` or `empty`, your part is over: on any later wake-up run nothing, since a later slice may
+reuse the lane's number.
+
+- no phase yet: **Run** Shape;
+- a phase's start line: **Pick up** that phase;
+- `queued`: end your turn, since the coordinator wakes you when it's your turn. `turn`: **Run** Merge;
+- `parked`: end your turn, with the question as your reply when this thread hasn't shown it (the `parked:` line in the
+  spec's ledger, else the run file's). `unparked`: go on at **Answer** step 3;
+- a result: act on it, below.
+
+To **wake the coordinator**, `t3_thread_send` `lane <n>: <what changed>` to the thread in the run file's last
+`coordinator` line. When that thread is gone, **notify** `the auto run lost its main thread: run /agent-kit:auto again`,
+and carry on with whatever doesn't need it.
+
+To **log yourself**, run `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py log <slug, or -> slice --alone`,
+without showing what it prints: the slice's phases log their own.
+
+What each result leads to; `limit` and `failed` are in **Phases**:
+
+- `done shape`: title this thread with the slug, wake the coordinator, which can now start another slice, and **Run**
+  Build, at the effort the spec's `Build effort:` ledger line names first (`grep` it; don't read the spec).
+- `done build`: **Run** Review.
+- `done review`: append `lane <n> queued`, wake the coordinator, and end your turn.
+- `conflict`: the rebase onto the base branch conflicted. Wake the coordinator, which gives the turn to the next slice,
+  and **Run** Build, which resolves it; Review and the queue follow as before.
+- `done merge`: log yourself, wake the coordinator, which lands the slice, and end your reply with the table `python3 -I
+  ${CLAUDE_PLUGIN_ROOT}/skills/slice/tokens.py total <slug>` prints, as Markdown, not in a code block.
+- `due audit`, `empty`: title this thread, log yourself, wake the coordinator, and end your turn.
+- `parked`: **Park**.
+
+### Park
+
+1. Append `parked <item> lane <n> spec <path> — <question>`: the item is the slug, and the spec path the lane's joined
+   with the one the `PHASE:` line names (`-` when the slice has no spec). For a second `failed`, the question is
+   `failed twice: <why>`.
+2. Run the Stack **Stop** in the lane but keep it for the answer, log yourself, **notify** `<item> needs your input:
+   <this thread's link>`, the link in your lane's `thread` line, and wake the coordinator.
+3. End your reply with the question, which the user answers here: everything the phase wrote above its `PHASE:` line,
+   word for word. For a second `failed`: what is set aside, that none of it has landed, why it failed, word for word,
+   and what they want done, for someone who has never read the kit. Done when the question is in this thread.
+
+### Answer
+
+The user's reply in this thread, not a message T3 marks as another thread's, answers the question. When it asks
+something back or leaves the choice open, settle that with them first.
+
+1. Add the line `- answer: <their reply, in their words>` to the end of the spec, its ledger, when there is one.
+2. Append `unparked <item> — <their reply, on one line>`.
+3. Carry the slice on, by the run file's lines after its last `start`:
+   - The run has ended: `t3_thread_launch` a new coordinator with the message `/agent-kit:auto`, `workspaceStrategy:
+     {type: "root"}`, and models.md's `Driver` model and effort. Say its link in one line and end your turn: it wakes
+     you.
+   - The run is stopped but hasn't ended: say in one line that running `/agent-kit:auto` again carries the slice on,
+     and end your turn.
+   - Otherwise run the Stack **Start** in the lane and wake the coordinator. When the slice parked in Merge, append
+     `lane <n> queued` before waking it, and end your turn; else **Run** the phase that parked again, with the answer.
+
+   Done when the phase runs again, or the user knows what will start it.

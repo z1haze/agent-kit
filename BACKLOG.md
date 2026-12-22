@@ -32,14 +32,14 @@ Depends on: 2.
 Done when: a trial answers that question, and either those parts are gone with auto's notices arriving through T3,
 or the result is recorded in the research doc and this item closed unbuilt.
 
-## 5. Investigate T3 Workflows for the auto driver
+## 5. Investigate T3 Workflows for auto
 
-Research spike, while Workflows are in Labs: could a T3 Workflow replace auto's run file and hand-off drivers?
+Research spike, while Workflows are in Labs: could a T3 Workflow replace auto's run file, coordinator and slice threads?
 
 Depends on: 2.
 
 Done when: `docs/research/t3code-native.md` answers its Open question 4 with a trial's evidence and recommends keeping
-or replacing the run file and hand-offs.
+or replacing them.
 
 ## 6. Close a slice before its local merge
 
