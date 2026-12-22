@@ -3,7 +3,7 @@
   "owner": {
     "name": "Stephen Hendricks"
   },
-  "description": "Stephen's agent workflow kit",
+  "description": "Stephen's agent workflow kit, for use in T3 Code",
   "allowCrossMarketplaceDependenciesOn": [
     "mattpocock"
   ],
