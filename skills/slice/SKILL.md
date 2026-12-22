@@ -120,8 +120,7 @@ like you for each segment. Every step holds, with these changes:
 - **Grill**: don't call the grilling skill, which waits on the user. Take the questions it would ask
   through the decider's steps, those that reach council still as stories. Done when every question has an answer.
 - **Merge** skips the hand-back, its feedback question and the permission to ship, none of them going to the
-  decider, and runs when the slice has the merge turn. The review's declined nits go to no decider and get no
-  backlog item: each goes in the commit as a `Declined-nit:` trailer. Merge's backlog items for defects and repeated
+  decider, and runs when the slice has the merge turn. Merge's backlog items for defects and repeated
   rules (below) are written without asking. Then squash the slice into one commit
   (`git reset --soft $(git merge-base HEAD <base>)`, then commit), rebase it onto the base branch's tip (Ship `pr`:
   fetch first, and onto the remote's), and stay green with step 4's smoke runs passing on the rebased tree. On a
@@ -276,13 +275,13 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    - every gate and smoke run with its result, and any not run with the reason;
    - the review contract's report;
    - every line added to the rules, the criteria or the decisions;
-   - every backlog item this slice writes, or `none`: the follow-ups the user keeps from the declined nits; one item
+   - every backlog item this slice writes, or `none`: one item
      per defect found outside the slice's scope (a test already failing on the base branch, a file a doc names that
      doesn't exist, output that changes between identical runs), so it is fixed rather than only reported; and one
      per repeated rule, below;
    - the proposed commit message, in the profile's Commits style. The ledger goes in its last paragraph as one-line
      git trailers, never in the prose above, with the Commits style's own trailers (such as `Slice:`): a
-     `Declined-nit: <file>:<line> <claim>` for each declined nit the user didn't keep as a follow-up; a
+     `Declined-nit: <file>:<line> <claim>` for each declined nit; a
      `Decided-by: <decider>: <question> → <answer>` for each `decided by` line in the spec's Assumptions, its reason
      left out; and, when review fixed a rule finding, `Rules-fixed: R<n> (<file>), …`, each file from the repo root (a
      pack's rule: the pack's path), e.g. `Rules-fixed: R1 (apps/db/AGENTS.md)`. The spec is deleted at close, so the

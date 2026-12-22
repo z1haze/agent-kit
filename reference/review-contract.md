@@ -73,8 +73,10 @@ Anything settled in the decisions stays settled. Style is not a finding unless a
 
 Severity:
 - blocker: an intended case (a spec story or test plan row) is wrong.
-- should: a bug a real caller or actor hits on a path that exists today; a broken rule; a doc that says otherwise;
-  an untestable intended behaviour; in an audit, any confirmed consistency, duplication, drift or dead-code finding.
+- should: damage, however rare (data lost or corrupted, a security hole, money wrong, a destructive command acting on
+  the wrong target); a bug a real caller or actor hits on a path that exists today; a broken rule; a doc that says
+  otherwise; an untestable intended behaviour; in an audit, any confirmed consistency, duplication, drift or dead-code
+  finding.
 - nit: everything else.
 
 Reply:
@@ -107,7 +109,8 @@ seats got a copy of the code and hold nothing up.
 
 Every finding, before acting on it:
 
-1. **Re-rate it yourself.** Another path, a rare case or a small cost is a nit, whatever label it came with, except an
+1. **Re-rate it yourself**, by damage first: what the brief's should line calls damage is at least a should, however
+   rare the case. Otherwise another path, a rare case or a small cost is a nit, whatever label it came with, except an
    audit's own targets, which stay should. A finding without the evidence the brief asks for is rejected, and so is one
    any file in `docs/agents/decisions/` already settles, by the instance or by its class, citing its line.
 2. **Behaviour**: write the test it names and run it. Red: confirmed, and the test stays only when the criteria keep
@@ -120,8 +123,8 @@ Every finding, before acting on it:
 4. **Nit**: never starts another round, and is never fixed while rounds run, since that grows the diff the next round
    must re-review. Once the review has stopped, fix each nit that is true and takes only a change to a comment or a
    doc, leaving alone what a rule, an ADR or a decisions line decides: nothing has to re-review it, and `/slice`'s
-   **Green** says which few gates run again. Decline the rest in one line each and list them as follow-ups in the
-   report; the user picks which to do afterwards.
+   **Green** says which few gates run again. Decline the rest in the ledger; the report gives only their
+   count, and `/audit` brings back the kinds that repeat.
 5. **Disagree**: say why with evidence (file:line, test, output). Never agree just to end the loop.
 
 Rerun the gates `/slice`'s **Green** doesn't let you skip, with no build cache replaying them, one run at a time, then
@@ -158,8 +161,8 @@ would apply again go to the decisions.
 The mode, the rounds, and a table with a row per reviewer and a column per round holding its verdict and score: every
 reviewer that ran, in every round, with `no score` when one gave none, `no reply` when one failed and `stands` when
 a round wasn't sent to it. A missing row
-means the review didn't run as this contract says; say so. Then the findings fixed and rejected, one line each; the
-nits declined, as follow-ups; and the diff size before and after review. When the mode was fallback because council
+means the review didn't run as this contract says; say so. Then the findings fixed and rejected, one line each; how
+many nits were declined; and the diff size before and after review. When the mode was fallback because council
 replied `council unavailable: no council.md`, end with: `No council configured; run /agent-kit:setup to add one.` On
 any other `council unavailable`, end with its reason instead (e.g. a seat's usage limit and when it resets), and no
 setup line: the council is configured, and rerunning setup changes nothing.
