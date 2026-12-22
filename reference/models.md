@@ -7,13 +7,13 @@ by what it reports.
 | Agent | Model | Effort |
 |---|---|---|
 | Driver | `claude-sonnet-5-5` | medium |
-| Shape (Pick, Grill, Test plan, Spec) | `claude-opus-5-5` | max |
-| Build (TDD, Tidy, Smoke, Docs) | `claude-opus-5-5` | the spec ledger's `Build effort`, default medium |
-| Review and Merge | `claude-opus-5-5` | high |
-| Audit | `claude-opus-5-5` | high |
-| Reviewer, first round (and ranking) | `claude-opus-5-5` | high |
-| Reviewer, later rounds | `claude-opus-5-5` | medium |
-| Decider seat, without council | `claude-opus-5-5` | xhigh |
+| Shape (Pick, Grill, Test plan, Spec) | `claude-opus-5-6` | max |
+| Build (TDD, Tidy, Smoke, Docs) | `claude-opus-5-6` | the spec ledger's `Build effort`, default medium |
+| Review and Merge | `claude-opus-5-6` | high |
+| Audit | `claude-opus-5-6` | high |
+| Reviewer, first round (and ranking) | `claude-opus-5-6` | high |
+| Reviewer, later rounds | `claude-opus-5-6` | medium |
+| Decider seat, without council | `claude-opus-5-6` | xhigh |
 | Tiebreak | `claude-fable-5-2` | max |
 
 The native Agent tool takes the short name (`sonnet`, `opus`, `fable`) as `model`, and the effort as `effort`: pass

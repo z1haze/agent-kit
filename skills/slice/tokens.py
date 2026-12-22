@@ -33,6 +33,7 @@ SESSIONS = os.path.join(CONFIG, "projects", "*")
 # input, cache write 5m, cache write 1h, cache read, output
 RATES = {
     "claude-fable-5-2": (8, 10, 16, 0.20, 40),
+    "claude-opus-5-6": (4, 5, 8, 0.20, 20),
     "claude-opus-5-5": (4, 5, 8, 0.20, 20),
     "claude-sonnet-5-5": (2, 2.50, 4, 0.10, 10),
 }

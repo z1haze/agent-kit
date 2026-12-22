@@ -15,7 +15,7 @@ members:
   - name: Claude Opus
     via: t3
     instance: Claude
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     effort: high
   - name: GPT
     via: api
@@ -32,19 +32,19 @@ fallback:
   - name: Claude Opus
     via: t3
     instance: Claude
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     effort: high
     lens: intent
   - name: Claude Opus
     via: t3
     instance: Claude
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     effort: high
     lens: rules
   - name: Claude Opus
     via: t3
     instance: Claude
-    model: claude-opus-5-5
+    model: claude-opus-5-6
     effort: high
     lens: simplicity
 ---
