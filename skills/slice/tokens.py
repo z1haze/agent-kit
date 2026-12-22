@@ -29,12 +29,13 @@ import datetime as dt, glob, json, os, re, subprocess, sys
 CONFIG = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude")
 SESSIONS = os.path.join(CONFIG, "projects", "*")
 
-# $ per million tokens, Anthropic API list prices as of 2026-11-03 (claude-api skill):
+# $ per million tokens, Anthropic API list prices as of 2026-12-22 (claude-api skill):
 # input, cache write 5m, cache write 1h, cache read, output
 RATES = {
     "claude-fable-5-2": (8, 10, 16, 0.20, 40),
     "claude-opus-5-6": (4, 5, 8, 0.20, 20),
     "claude-opus-5-5": (4, 5, 8, 0.20, 20),
+    "claude-sonnet-5-6": (2, 2.50, 4, 0.10, 10),
     "claude-sonnet-5-5": (2, 2.50, 4, 0.10, 10),
 }
 KINDS = ("input", "cache write 5m", "cache write 1h", "cache read", "output")  # then thinking, part of output
@@ -402,7 +403,7 @@ def total(key):
 
     if latest:
         title = f"driver {key} and the phases it started" if driver else key
-        print(f"Tokens for {title}, with the estimated cost at Anthropic API list prices of 2026-11-03."
+        print(f"Tokens for {title}, with the estimated cost at Anthropic API list prices of 2026-12-22."
               + (" +? marks a sum with tokens of a model that has no rate." if dollars(every)[1] else "") + "\n")
         by_kind(every)
 

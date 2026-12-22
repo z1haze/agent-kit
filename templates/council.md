@@ -29,22 +29,22 @@ members:
 # Runs instead of members when a member can't. Same shape, plus the review contract's lens (intent, rules,
 # simplicity), since the seats are likely all one model maker.
 fallback:
-  - name: Claude Opus
+  - name: Claude Sonnet
     via: t3
     instance: Claude
-    model: claude-opus-5-6
+    model: claude-sonnet-5-6
     effort: high
     lens: intent
-  - name: Claude Opus
+  - name: Claude Sonnet
     via: t3
     instance: Claude
-    model: claude-opus-5-6
+    model: claude-sonnet-5-6
     effort: high
     lens: rules
-  - name: Claude Opus
+  - name: Claude Sonnet
     via: t3
     instance: Claude
-    model: claude-opus-5-6
+    model: claude-sonnet-5-6
     effort: high
     lens: simplicity
 ---
