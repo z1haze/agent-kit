@@ -22,7 +22,7 @@ the owner wants, how they usually decide, and the topics they always decide them
    - one that adds, changes or departs from a rule or an ADR, or departs from a decisions line already there
      (recording this answer as a new one doesn't count);
    - options that tie on the criteria, or a recommendation resting on something you couldn't check;
-   - a disagreement: a review left stuck.
+   - a disagreement: a review or a read-back left stuck.
 4. **Council**: invoke `agent-kit:council` with the decide brief below, every question left for it in the step in one
    request. On `council unavailable`, start two seats yourself, in parallel: `delegate_task` on this session's
    provider instance (`role: "design"`), or, without T3 tools, two `agent-kit:reviewer` agents with the lens `ranking`,

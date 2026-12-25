@@ -62,4 +62,4 @@ Anything else.
 
 ## Progress
 
-- Shape: done
+- Build effort: <effort>

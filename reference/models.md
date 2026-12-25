@@ -7,7 +7,8 @@ by what it reports.
 | Agent | Model | Effort |
 |---|---|---|
 | Driver | `claude-sonnet-5-6` | medium |
-| Shape (Pick, Grill, Test plan, Spec) | `claude-opus-5-6` | max |
+| Shape (Pick, Grill, Test plan, Spec, Read-back) | `claude-opus-5-6` | max |
+| Spec reader | `claude-sonnet-5-6` | medium |
 | Build (TDD, Tidy, Smoke, Docs) | `claude-sonnet-5-6`; `claude-opus-5-6` at `xhigh` or `max` | the spec ledger's `Build effort`, default medium |
 | Review and Merge | `claude-sonnet-5-6` | high |
 | Audit | `claude-opus-5-6` | high |
@@ -18,6 +19,8 @@ by what it reports.
 
 The native Agent tool takes the short name (`sonnet`, `opus`, `fable`) as `model`, and the effort as `effort`: pass
 both every time. `delegate_task` and `t3_thread_launch` take the full id.
+
+`Spec reader` is Build's default on purpose: a line only a stronger model reads right is one Build may get wrong.
 
 Council seats are not here: each runs as the user's `council.md` says.
 

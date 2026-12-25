@@ -12,7 +12,7 @@ repo describes itself in a few files under `docs/agents/`.
 | `/agent-kit:idea` | Adds an idea to the backlog as one slice-ready item |
 | `/agent-kit:prune` | Cuts the repo's `CLAUDE.md`/`AGENTS.md` down to the preferences and guardrails every session needs: procedures become skills, repo facts go to the profile, rules a tool could check go to the backlog, and the rest is deleted. Shows every change before writing |
 | `/agent-kit:prune-tests [path]` | Cuts the test suite down to the tests that guard its critical paths and Severe failures: agrees the critical paths with you, proves each "covered elsewhere" cut by breaking the code and watching the covering test go red, lifts low-seam tests to the right seam, and deletes the rest with the code only they used. Shows every cut before deleting |
-| `/agent-kit:slice` | Walks the next slice: pick, grill, test plan, spec, build, review, merge, in one session. Run it on Sonnet: it hands each segment to an agent on the model and effort in `reference/models.md` and relays their questions to you. A rerun resumes where the last stopped |
+| `/agent-kit:slice` | Walks the next slice: pick, grill, test plan, spec, read-back, build, review, merge, in one session. Run it on Sonnet: it hands each segment to an agent on the model and effort in `reference/models.md` and relays their questions to you. A rerun resumes where the last stopped |
 | `/agent-kit:audit [full]` | When `/slice` asks for it, at the profile's Audit Every (default 6 slices or 1,500 changed lines): reviews what the slices changed together, for what a per-slice review can't see, and fixes what's confirmed. `full` reviews the whole codebase instead |
 | `/agent-kit:auto [max slices]` | Runs slices and audits unattended (needs the profile's Stack section): two slices at once by default, each in its own thread, worktree and environment, landing one at a time. Your thread coordinates; a slice's thread holds its phases, its questions to you and its cost. Each phase runs in a fresh agent with its own model and effort, questions answered from the repo's charter, by the phase's agent or, for the harder ones, by council or stronger models, stopping only for what only you can answer |
 | `/agent-kit:architecture` | Only when you start it, e.g. after a big feature lands or when changes keep feeling harder than they should (no schedule: 9 scheduled scans on one repo added nothing): finds deepening opportunities with evidence in recently changed code, has council rank them, and adds the top ones to the backlog. `/slice` then builds them with council settling the design |
@@ -46,6 +46,16 @@ Then run `/agent-kit:setup` inside the repo.
 | Who reviews for you: council seats (models, where they run, effort) and your own spend cap | `council.md` in your Claude folder (`$CLAUDE_CONFIG_DIR`, or `~/.claude`) | only you |
 
 Only the profile is required. Without `council.md`, every review uses the kit's own reviewers, which need no setup.
+
+## Specs
+
+A spec isn't done when it's written. The agent that shaped it records its answers to a set of questions about it, then
+two fresh agents answer the same questions from the spec, the docs and the code alone. Where an answer differs from the
+recorded one, or a reader had to guess, the spec is fixed and two new readers get every question again. Readers also
+call out what the questions missed: the shaping agent checks each callout, drops the ones that don't hold, and either
+updates the spec or brings it to you when it needs a decision. Build starts only after a round in which every answer
+matches; after three without one, you're asked, or in `/agent-kit:auto` the decider is. See
+`skills/slice/read-back.md`.
 
 ## Reviews
 

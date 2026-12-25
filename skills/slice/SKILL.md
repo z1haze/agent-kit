@@ -103,9 +103,9 @@ the user … Stop" returns the matching line instead.
 `/agent-kit:slice auto` is how `/agent-kit:auto` runs a slice unattended: its **slice thread** starts a fresh agent
 like you for each segment. Every step holds, with these changes:
 
-- **The decider stands in for the user** (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) at every point below or in the
-  review contract that asks them something, or waits for them to agree, confirm, pick or settle. Its steps say which
-  questions you answer yourself and which go to council.
+- **The decider stands in for the user** (`${CLAUDE_PLUGIN_ROOT}/reference/decider.md`) at every point below, in
+  read-back.md or in the review contract that asks them something, or waits for them to agree, confirm, pick or settle.
+  Its steps say which questions you answer yourself and which go to council.
 - **One segment per run**: the one the phase detection finds (see **Segments**).
 - **T3 delegates** you start (council seats) report to you, not the slice thread: wait for their notices. Ending your
   turn while one runs doesn't finish the segment, so write no `PHASE:` line until it is done.
@@ -135,13 +135,14 @@ like you for each segment. Every step holds, with these changes:
   as the target, and its confirmed findings fixed. Then it returns `done review`, back in the queue. Ship as the
   charter's Ship line says: `local` closes the spec and returns `done merge`, and the run fast-forwards the base
   branch; `pr` uses the PR route below, merged once its checks pass.
-- **Park** on the decider's `needs owner`, or a gate still red after three fix attempts: commit the tree as
-  `wip: parked`, add `parked: <the question as a story, the options, the recommendation, the decider's reasons>`
-  to the ledger, and return `parked`, its `PHASE:` line ending `spec <the spec's path from the checkout's root>`.
-  Above that line, put the question, which the slice thread shows the user word for word, written for someone who has
-  never read the kit: the question as a story an actor would recognise, each option on its own line with what the user
-  would see change, the recommendation, and why it is theirs to answer. End it with: reply here to answer. A ledger
-  line `answer: …` after the `parked:` line is the user's answer: resume from the parked step with it.
+- **Park** on the decider's `needs owner`, a gate still red after three fix attempts, or a read-back that read-back.md
+  says to park: commit the tree as `wip: parked`, add `parked: <the question as a story, the options, the
+  recommendation, the decider's reasons>` to the ledger, and return `parked`, its `PHASE:` line ending `spec <the spec's
+  path from the checkout's root>`. Above that line, put the question, which the slice thread shows the user word for
+  word, written for someone who has never read the kit: the question as a story an actor would recognise, each option on
+  its own line with what the user would see change, the recommendation, and why it is theirs to answer. End it with:
+  reply here to answer. A ledger line `answer: …` after the `parked:` line is the user's answer: resume from the parked
+  step with it.
 
 ## Detect the phase
 
@@ -149,7 +150,9 @@ like you for each segment. Every step holds, with these changes:
 2. On `audit/<date>`: tell the user to run `/agent-kit:audit`. Stop.
 3. On `slice/<slug>`: find its spec as the profile's Tracker says.
    - No spec: **Shape**.
-   - Spec found: **Build**, resuming at the first step its ledger doesn't record as done.
+   - Its ledger says `Shape: done`: **Build**, resuming at the first step the ledger doesn't record as done.
+   - It doesn't, but has the `Build effort:` line, so the spec is written: **Shape**, from its step 6.
+   - It has neither, as when Shape parked before writing the spec: **Shape**, from the step it parked at.
 4. On any other branch: tell the user `/agent-kit:slice` runs from the base branch or a `slice/` branch. Stop.
 
 State the phase, the branch, the spec (if any) and the last ledger line in one line, then run the phase.
@@ -171,10 +174,10 @@ State the phase, the branch, the spec (if any) and the last ledger line in one l
 Name the slice's kind in one line: **feature**, **bug**, **architecture** (a backlog item `/agent-kit:architecture`
 marked so), or **no-code** (docs, config, tooling only).
 
-An **architecture** slice changes no behaviour an actor would notice, so council stands in for the user in Grill and
-Test plan, below. The user is asked only what council leaves open: options the seats split on, an ADR the design would
-contradict, a can't-produce row no design change reaches. When the design turns out to change what an actor sees, it
-is a feature: say so, and shape it with the user.
+An **architecture** slice changes no behaviour an actor would notice, so council stands in for the user in Grill, Test
+plan and Read-back, below. The user is asked only what council leaves open: options the seats split on, an ADR the
+design would contradict, a can't-produce row no design change reaches. When the design turns out to change what an actor
+sees, it is a feature: say so, and shape it with the user.
 
 The rules are settled too. A spec line, or a test plan row's **Test lives in**, that departs from one is a question,
 asked with the rule quoted, with `amend R<n> in <file>` as one option.
@@ -224,17 +227,21 @@ asked with the rule quoted, with `amend R<n> in <file>` as one option.
    slice's fixed cost again. This slice keeps the first part; the rest go to the backlog the way `/idea` writes items.
    Done when the user agrees the scope.
 5. **Spec**: write it from the conversation with [spec-template.md](spec-template.md) and what the profile's Spec
-   contents add to it, without re-interviewing. Its first line is `Branch: slice/<slug>`, and its ledger records Shape
-   as done, with the line `Build effort: <effort>`. When the repo's `docs/agents/models.md` has a `## Build effort`
-   section, its criteria decide, applied as it says. Otherwise: `medium`; `high` when the slice changes behaviour in
-   more than two audit areas (counted by their names in `docs/agents/audit-areas.md`), touches security, auth or
-   permission logic, or changes SQL functions, policies or grants without a schema change; `max` for concurrency, a
-   schema change (a table, column or constraint added, changed or dropped), a change to what stored data means, or
-   when Shape found it harder than its item suggested. Above the default, the line ends with ` — ` and the reason, in
-   one clause, naming the criterion that decided it (and the areas, when they are the reason). Write an ADR for each
-   hard-to-reverse decision, as the criteria define it. A rule that will hold beyond this slice goes in the doc that
-   owns it, not only in the spec. Publish the spec as the profile's Tracker says.
-6. Return `done shape`.
+   contents add to it, without re-interviewing. Its first line is `Branch: slice/<slug>`, and its ledger opens with the
+   line `Build effort: <effort>`. When the repo's `docs/agents/models.md` has a `## Build effort` section, its criteria
+   decide, applied as it says. Otherwise: `medium`; `high` when the slice changes behaviour in more than two audit areas
+   (counted by their names in `docs/agents/audit-areas.md`), touches security, auth or permission logic, or changes SQL
+   functions, policies or grants without a schema change; `max` for concurrency, a schema change (a table, column or
+   constraint added, changed or dropped), a change to what stored data means, or when Shape found it harder than its
+   item suggested. Above the default, the line ends with ` — ` and the reason, in one clause, naming the criterion that
+   decided it (and the areas, when they are the reason). Write an ADR for each hard-to-reverse decision, as the criteria
+   define it. A rule that will hold beyond this slice goes in the doc that owns it, not only in the spec. Write the
+   read-back's key ([read-back.md](read-back.md), step 1), then publish the spec as the profile's Tracker says.
+6. **Read-back**, for every kind of slice: follow read-back.md. You record your answers to questions about the spec, two
+   fresh agents answer the same questions from the spec, and the spec is fixed until their answers match yours. You
+   judge whatever else they call out: a valid callout goes into the spec, or to the user when nobody has decided it.
+   Done when a round is clean, as it defines, and the ledger says `Shape: done`.
+7. Return `done shape`, its line saying how many rounds the read-back took and what it cleared up.
 
 ## Build
 
